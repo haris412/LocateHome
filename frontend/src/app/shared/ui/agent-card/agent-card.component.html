@@ -2,13 +2,20 @@
 
 <article class="agent-card" [attr.aria-labelledby]="'agent-name-' + agent.id">
   <div class="agent-card__top">
-    <img
-      class="agent-card__avatar"
-      [src]="agent.avatarUrl"
-      width="56"
-      height="56"
-      [alt]="'Portrait of ' + agent.name"
-    />
+    @if (agent.avatarUrl && !avatarFailed()) {
+      <img
+        class="agent-card__avatar"
+        [src]="agent.avatarUrl"
+        (error)="onAvatarError()"
+        width="56"
+        height="56"
+        [alt]="'Portrait of ' + agent.name"
+      />
+    } @else {
+      <span class="agent-card__avatar-placeholder" aria-hidden="true">
+        <mat-icon fontSet="material-symbols-outlined">person</mat-icon>
+      </span>
+    }
 
     <div class="agent-card__header">
       <h3 class="agent-card__name" [id]="'agent-name-' + agent.id">

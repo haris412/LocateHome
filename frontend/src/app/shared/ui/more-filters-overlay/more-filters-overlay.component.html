@@ -25,11 +25,12 @@
       <section class="more-filters-overlay__section">
         <h3>Price Range</h3>
         <div class="more-filters-overlay__range more-filters-overlay__range--price">
-          <mat-form-field appearance="outline" class="listing-page-fields" subscriptSizing="dynamic">
+          <mat-form-field appearance="outline" class="listing-page-fields select-with-chevron" subscriptSizing="dynamic">
             <mat-label>Currency</mat-label>
             <mat-select formControlName="currency">
               <mat-option value="PKR">PKR</mat-option>
             </mat-select>
+            <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
           </mat-form-field>
           <mat-form-field appearance="outline" class="listing-page-fields" subscriptSizing="dynamic">
             <mat-label>Min price</mat-label>
@@ -92,7 +93,7 @@
       </section>
 
       <section class="more-filters-overlay__section">
-        <mat-form-field appearance="outline" class="listing-page-fields" subscriptSizing="dynamic">
+        <mat-form-field appearance="outline" class="listing-page-fields select-with-chevron" subscriptSizing="dynamic">
           <mat-label>Amenities</mat-label>
           <mat-select formControlName="amenity">
             <mat-option value="">Any amenity</mat-option>
@@ -101,11 +102,12 @@
             <mat-option value="Pet friendly">Pet friendly</mat-option>
             <mat-option value="Garden">Garden</mat-option>
           </mat-select>
+          <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
         </mat-form-field>
       </section>
 
       <section class="more-filters-overlay__section">
-        <mat-form-field appearance="outline" class="listing-page-fields" subscriptSizing="dynamic">
+        <mat-form-field appearance="outline" class="listing-page-fields select-with-chevron" subscriptSizing="dynamic">
           <mat-label>Property Features</mat-label>
           <mat-select formControlName="feature">
             <mat-option value="">Any feature</mat-option>
@@ -114,6 +116,7 @@
             <mat-option value="Ready to move">Ready to move</mat-option>
             <mat-option value="Video tours">Video tours</mat-option>
           </mat-select>
+          <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
         </mat-form-field>
       </section>
 

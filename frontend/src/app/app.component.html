@@ -4,3 +4,15 @@
 <router-outlet />
 <app-footer-section />
 <app-root-overlay-host />
+
+@if (showBackToTop()) {
+  <button
+    class="back-to-top"
+    type="button"
+    aria-label="Back to top"
+    title="Back to top"
+    (click)="scrollToTop()"
+  >
+    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">keyboard_arrow_up</mat-icon>
+  </button>
+}

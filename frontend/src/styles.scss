@@ -379,6 +379,15 @@ textarea,
   justify-content: center;
 }
 
+/* Use one consistent suffix chevron for every application dropdown. */
+.select-with-chevron .mat-mdc-select-arrow {
+  display: none;
+}
+
+.select-with-chevron .mat-mdc-form-field-icon-suffix {
+  color: var(--font-secondary);
+}
+
 /* Keep Material controls on the LocateHome brand palette with readable
    selected, hover, focus, and disabled states. */
 .mat-mdc-checkbox,
@@ -642,34 +651,30 @@ section .tel-form:has(.mat-form-field-appearance-fill):hover {
   border-left: 4px solid var(--primary);
 }
 
-/** Appointment / booking success — top, theme gradient (coral + peach) */
+/** Appointment / booking success — clean confirmation toaster */
 .mat-mdc-snack-bar-container.locatehome-snackbar,
 .locatehome-snackbar.mdc-snackbar {
   margin-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
 
   .mdc-snackbar__surface {
-    background: linear-gradient(
-      125deg,
-      var(--primary) 0%,
-      var(--snackbar-accent) 42%,
-      var(--secondary) 100%
-    ) !important;
-    color: var(--surface) !important;
+    background: var(--surface) !important;
+    color: var(--font-main) !important;
     border-radius: var(--radius-lg) !important;
     box-shadow: var(--shadow-soft) !important;
-    border: 1px solid var(--border-white-soft);
+    border: 1px solid var(--border-soft);
+    border-left: 4px solid var(--success);
     padding: 14px 18px !important;
     min-width: min(440px, calc(100vw - 32px));
   }
 
   .mat-mdc-snack-bar-label,
   .mdc-snackbar__label {
-    color: var(--surface) !important;
+    color: var(--font-main) !important;
     font-weight: 600;
   }
 
   .mat-mdc-snack-bar-action .mdc-button__label {
-    color: var(--surface) !important;
+    color: var(--primary) !important;
     font-weight: 700;
     letter-spacing: 0.02em;
   }

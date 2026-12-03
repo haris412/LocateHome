@@ -14,11 +14,18 @@
   </div>
 
   <section class="agent-profile-shell__hero" [attr.aria-labelledby]="'profile-name-' + profile.id">
-    <img
-      class="agent-profile-shell__avatar"
-      [src]="profile.avatarUrl || 'assets/svgs/agent_avatar.svg'"
-      [alt]="'Portrait of ' + profile.name"
-    />
+    @if (profile.avatarUrl && !avatarFailed()) {
+      <img
+        class="agent-profile-shell__avatar"
+        [src]="profile.avatarUrl"
+        (error)="onAvatarError()"
+        [alt]="'Portrait of ' + profile.name"
+      />
+    } @else {
+      <span class="agent-profile-shell__avatar-placeholder" aria-hidden="true">
+        <mat-icon fontSet="material-symbols-outlined">person</mat-icon>
+      </span>
+    }
 
     <div class="agent-profile-shell__identity">
       <div class="agent-profile-shell__eyebrow-row">

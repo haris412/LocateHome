@@ -11,13 +11,14 @@
     </div>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <mat-form-field appearance="outline" class="report-issue__field">
+      <mat-form-field appearance="outline" class="report-issue__field select-with-chevron">
         <mat-label>Issue Type</mat-label>
         <mat-select formControlName="issueType">
           @for (option of issueTypeOptions; track option.value) {
             <mat-option [value]="option.value">{{ option.label }}</mat-option>
           }
         </mat-select>
+        <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
         @if (fieldError('issueType')) {
           <mat-error>{{ fieldError('issueType') }}</mat-error>
         }

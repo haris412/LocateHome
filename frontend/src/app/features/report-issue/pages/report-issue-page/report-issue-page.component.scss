@@ -1,5 +1,7 @@
 .report-issue {
-  &__card { padding: 2.25rem; }
+  &__card {
+    padding: 2.25rem;
+  }
 
   &__card-heading {
     margin-bottom: 1.75rem;
@@ -11,7 +13,9 @@
       font-size: var(--font-size-h3);
     }
 
-    p { font-size: var(--font-size-body-sm); }
+    p {
+      font-size: var(--font-size-body-sm);
+    }
   }
 
   &__field {
@@ -58,7 +62,9 @@
     background: var(--status-selected-bg-subtle);
     list-style: none;
 
-    li + li { margin-top: 0.25rem; }
+    li + li {
+      margin-top: 0.25rem;
+    }
   }
 
   &__success {
@@ -102,5 +108,7 @@
 }
 
 @media (max-width: 575.98px) {
-  .report-issue__card { padding: 1.5rem; }
+  .report-issue__card {
+    padding: 1.5rem;
+  }
 }

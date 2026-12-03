@@ -30,7 +30,9 @@
       border-top: 0;
     }
 
-    &:last-child { padding-bottom: 0; }
+    &:last-child {
+      padding-bottom: 0;
+    }
   }
 
   &__section-number {
@@ -54,14 +56,21 @@
   &__paragraph {
     font-size: var(--font-size-body-sm);
 
-    & + & { margin-top: 0.75rem; }
+    & + & {
+      margin-top: 0.75rem;
+    }
   }
 }
 
 @media (max-width: 575.98px) {
   .privacy-policy {
-    &__body { padding: 1.5rem; }
-    &__intro { padding: 1rem; }
+    &__body {
+      padding: 1.5rem;
+    }
+
+    &__intro {
+      padding: 1rem;
+    }
 
     &__section {
       grid-template-columns: 1fr;

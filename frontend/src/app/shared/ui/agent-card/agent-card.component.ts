@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { AgentItem } from '../../../core/models/agent.model';
 import { MatIcon } from "@angular/material/icon";
 import { RouterLink } from '@angular/router';
@@ -12,4 +12,9 @@ import { RouterLink } from '@angular/router';
 })
 export class AgentCardComponent {
   readonly item = input.required<AgentItem>();
+  readonly avatarFailed = signal(false);
+
+  onAvatarError(): void {
+    this.avatarFailed.set(true);
+  }
 }

@@ -19,8 +19,13 @@
   &__container {
     width: min(100%, 960px);
 
-    &--narrow { width: min(100%, 760px); }
-    &--wide { width: min(100%, 1200px); }
+    &--narrow {
+      width: min(100%, 760px);
+    }
+
+    &--wide {
+      width: min(100%, 1200px);
+    }
   }
 
   &__heading {
@@ -94,8 +99,13 @@
   .content-page-shell {
     padding-bottom: 3rem;
 
-    &__hero { padding: 3rem 0 4rem; }
-    &__heading { gap: 1rem; }
+    &__hero {
+      padding: 3rem 0 4rem;
+    }
+
+    &__heading {
+      gap: 1rem;
+    }
 
     &__icon {
       width: 3rem;
@@ -108,11 +118,18 @@
       }
     }
 
-    &__title { font-size: var(--font-size-h2); }
-    &__subtitle { font-size: var(--font-size-body); }
+    &__title {
+      font-size: var(--font-size-h2);
+    }
+
+    &__subtitle {
+      font-size: var(--font-size-body);
+    }
   }
 }
 
 @media (max-width: 479.98px) {
-  .content-page-shell__icon { display: none; }
+  .content-page-shell__icon {
+    display: none;
+  }
 }

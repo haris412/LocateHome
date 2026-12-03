@@ -80,6 +80,11 @@
 }
 
 @media (max-width: 767.98px) {
-  .guides-page__grid { grid-template-columns: 1fr; }
-  .guide-card { padding: 1.5rem; }
+  .guides-page__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-card {
+    padding: 1.5rem;
+  }
 }

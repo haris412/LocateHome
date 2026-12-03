@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Output, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Output, input, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
@@ -27,7 +27,12 @@ import { StatCardComponent } from '../../../../shared/ui/stat-card/stat-card.com
 export class AgentProfileShellComponent {
   readonly agent = input.required<AgentItem>();
   readonly listings = input<ListingItem[]>([]);
+  readonly avatarFailed = signal(false);
 
   @Output() readonly back = new EventEmitter<void>();
   @Output() readonly listingSelected = new EventEmitter<string>();
+
+  onAvatarError(): void {
+    this.avatarFailed.set(true);
+  }
 }

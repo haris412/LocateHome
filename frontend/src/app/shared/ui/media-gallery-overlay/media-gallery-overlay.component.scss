@@ -42,8 +42,13 @@
     border: none;
     cursor: pointer;
 
-    &.prev { left: 20px; }
-    &.next { right: 20px; }
+    &.prev {
+      left: 20px;
+    }
+
+    &.next {
+      right: 20px;
+    }
   }
 
   &__thumbs {

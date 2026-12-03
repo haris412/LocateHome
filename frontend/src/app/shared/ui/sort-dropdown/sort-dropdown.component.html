@@ -1,5 +1,5 @@
 <div class="sort-select">
-  <mat-form-field appearance="outline" class="sort-select__field">
+  <mat-form-field appearance="outline" class="sort-select__field select-with-chevron">
     <mat-select
       [value]="value()"
       (valueChange)="valueChanged.emit($event)"
@@ -10,5 +10,6 @@
         </mat-option>
       }
     </mat-select>
+    <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
   </mat-form-field>
 </div>
