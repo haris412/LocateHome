@@ -109,7 +109,7 @@ export class ListingsPageComponent {
     this.searchQuery.set(value);
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { page: 1, limit: PAGE_SIZE, locationName: value.trim() || null },
+      queryParams: { page: 1, limit: PAGE_SIZE, locationName: value?.trim() || null },
       queryParamsHandling: 'merge'
     });
   }

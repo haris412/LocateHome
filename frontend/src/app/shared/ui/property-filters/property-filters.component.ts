@@ -452,9 +452,9 @@ export class PropertyFiltersComponent {
 
   updateSearch(searchObj: any): void {
     console.log('Updating search with:', searchObj);
-    this.searchQuery.set(searchObj.query);
-    this.syncSearchFieldValue(searchObj.query);
-    this.searchQueryChange.emit(searchObj.query);
+    this.searchQuery.set(searchObj?.structuredFormat?.mainText?.text ?? searchObj);
+    this.syncSearchFieldValue(searchObj?.structuredFormat?.mainText?.text ?? searchObj);
+    this.searchQueryChange.emit(searchObj?.structuredFormat?.mainText?.text ?? searchObj);
   }
 
   runSearch(): void {
