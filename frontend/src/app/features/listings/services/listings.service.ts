@@ -33,6 +33,8 @@ export interface ListingsQueryParams {
   placeId?:string;
   minPrice?: number;
   maxPrice?: number;
+  /** Number of bedrooms picked in the Bedrooms dropdown (0 = Studio). */
+  bedrooms?: number;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   /** Listing owner/agent id, used by agent profiles. */
@@ -267,6 +269,7 @@ export class ListingsService {
       ['locationName', params.locationName],
       ['minPrice', params.minPrice],
       ['maxPrice', params.maxPrice],
+      ['bedrooms', params.bedrooms],
       ['sortBy', params.sortBy],
       ['sortOrder', params.sortOrder],
       ['userId', params.userId]

@@ -273,6 +273,7 @@ export class ListingsPageComponent {
       locationName: params.get('locationName') ?? undefined,
       minPrice: this.toNumber(params.get('minPrice')),
       maxPrice: this.toNumber(params.get('maxPrice')),
+      bedrooms: this.toNumber(params.get('bedrooms')),
       sortBy: params.get('sortBy') ?? 'createdAt',
       sortOrder: (params.get('sortOrder') as 'asc' | 'desc' | null) ?? 'desc',
       isHot: params.get('isHot') === 'true'
@@ -299,11 +300,12 @@ export class ListingsPageComponent {
     const locationName = params.get('locationName') ?? '';
     const buyPrice = this.priceIdFromParams(params, 'buy');
     const rentPrice = this.priceIdFromParams(params, 'rent');
+    const beds = params.get('bedrooms') ?? 'any';
     this.buyFields.update((fields) =>
-      this.patchCategoryTypeFields(fields, primary, subtype, locationName, buyPrice)
+      this.patchCategoryTypeFields(fields, primary, subtype, locationName, buyPrice, beds)
     );
     this.rentFields.update((fields) =>
-      this.patchCategoryTypeFields(fields, primary, subtype, locationName, rentPrice)
+      this.patchCategoryTypeFields(fields, primary, subtype, locationName, rentPrice, beds)
     );
   }
 
@@ -323,7 +325,8 @@ export class ListingsPageComponent {
     category: string,
     subtype: string,
     locationName: string = '',
-    price: string = 'any'
+    price: string = 'any',
+    beds: string = 'any'
   ): FilterSelectConfig[] {
     const typeOpts = this.filtersCatalog.propertyTypeOptions();
     const catValue = typeOpts.some((o) => o.id === category) ? category : 'any';
@@ -343,6 +346,11 @@ export class ListingsPageComponent {
       if (field.id === 'price') {
         return { ...field, value: price };
       }
+      if (field.id === 'beds') {
+        // Fall back to 'any' if the URL value isn't an option in this mode (e.g. 4 in rent).
+        const bedsValue = field.options.some((o) => o.id === beds) ? beds : 'any';
+        return { ...field, value: bedsValue };
+      }
       return field;
     });
   }
@@ -356,20 +364,21 @@ export class ListingsPageComponent {
     const subtypeOpts = this.filtersCatalog.getSubtypeOptions(category);
     const subtypeValue = subtypeOpts.some((o) => o.id === subtype) ? subtype : 'any';
 
-    const bedsDefault = mode === 'buy' ? '3plus' : '2plus';
+    // Option id = number of bedrooms sent to the API as `bedrooms`.
+    const bedsDefault = 'any';
     const bedsOptionsBuy: FilterSelectConfig['options'] = [
       { id: 'any', label: 'Any' },
-      { id: '1plus', label: '1+ Beds' },
-      { id: '2plus', label: '2+ Beds' },
-      { id: '3plus', label: '3+ Beds' },
-      { id: '4plus', label: '4+ Beds' }
+      { id: '1', label: '1+ Beds' },
+      { id: '2', label: '2+ Beds' },
+      { id: '3', label: '3+ Beds' },
+      { id: '4', label: '4+ Beds' }
     ];
     const bedsOptionsRent: FilterSelectConfig['options'] = [
       { id: 'any', label: 'Any' },
-      { id: 'studio', label: 'Studio' },
-      { id: '1plus', label: '1+ Beds' },
-      { id: '2plus', label: '2+ Beds' },
-      { id: '3plus', label: '3+ Beds' }
+      { id: '0', label: 'Studio' },
+      { id: '1', label: '1+ Beds' },
+      { id: '2', label: '2+ Beds' },
+      { id: '3', label: '3+ Beds' }
     ];
 
     const priceBuy: FilterSelectConfig = {
@@ -492,6 +501,7 @@ export class ListingsPageComponent {
     const primaryType = fieldValue('primaryType');
     const subtype = fieldValue('subtype');
     const price = fieldValue('price');
+    const beds = fieldValue('beds');
     const areaRaw = fieldValue('area');
     const area =
       areaRaw && typeof areaRaw === 'string' && areaRaw.trim() !== '' ? areaRaw.trim() : null;
@@ -519,6 +529,7 @@ export class ListingsPageComponent {
       category: null,
       minPrice: minPrice ?? null,
       maxPrice: maxPrice ?? null,
+      bedrooms: !beds || beds === 'any' ? null : beds,
       placeId: this.route.snapshot.queryParamMap.get('placeId'),
       isHot: this.route.snapshot.queryParamMap.get('isHot') === 'true' ? 'true' : null
     };
