@@ -131,8 +131,8 @@ export class LocationSearchFieldComponent {
   }
 
   onOptionSelected(event: MatAutocompleteSelectedEvent): void {
-    const prediction  = event.option.value as GooglePlacePrediction;
-    const displayName = prediction.structuredFormat.mainText.text;
+    const prediction  = event?.option?.value as GooglePlacePrediction;
+    const displayName = prediction?.structuredFormat?.mainText?.text;
     this.draft.set(displayName);
     this.searchCommitted.emit(prediction);
   }

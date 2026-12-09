@@ -141,7 +141,7 @@ export class PropertyFiltersComponent {
 
   @Output() readonly searchSubmitted = new EventEmitter<PropertyFilterPayload>();
   @Output() readonly filtersChanged = new EventEmitter<PropertyFilterPayload>();
-  @Output() readonly searchQueryChange = new EventEmitter<string>();
+  @Output() readonly searchQueryChange = new EventEmitter<{ name: string; placeId: string | null }>();
 
   readonly mode = signal<FilterMode>('buy');
   readonly showMoreFilters = signal(false);
@@ -451,10 +451,13 @@ export class PropertyFiltersComponent {
   }
 
   updateSearch(searchObj: any): void {
-    console.log('Updating search with:', searchObj);
-    this.searchQuery.set(searchObj?.structuredFormat?.mainText?.text ?? searchObj);
-    this.syncSearchFieldValue(searchObj?.structuredFormat?.mainText?.text ?? searchObj);
-    this.searchQueryChange.emit(searchObj?.structuredFormat?.mainText?.text ?? searchObj);
+    // searchObj is either typed text (string) or a selected Google place prediction.
+    const name: string = searchObj?.structuredFormat?.mainText?.text ?? searchObj;
+    const placeId: string | null = searchObj?.placeId ?? null;
+
+    this.searchQuery.set(name);
+    this.syncSearchFieldValue(name);
+    this.searchQueryChange.emit({ name, placeId });
   }
 
   runSearch(): void {

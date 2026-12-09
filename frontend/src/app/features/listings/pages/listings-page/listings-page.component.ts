@@ -105,11 +105,17 @@ export class ListingsPageComponent {
     );
   });
 
-  onSearchQueryChange(value: string): void {
-    this.searchQuery.set(value);
+  onSearchQueryChange(search: { name: string; placeId: string | null }): void {
+    this.searchQuery.set(search.name);
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { page: 1, limit: PAGE_SIZE, locationName: value?.trim() || null },
+      queryParams: {
+        page: 1,
+        limit: PAGE_SIZE,
+        locationName: search.name?.trim() || null,
+        // Selected suggestion → its placeId; typed text → clear the old placeId.
+        placeId: search.placeId
+      },
       queryParamsHandling: 'merge'
     });
   }
@@ -291,19 +297,33 @@ export class ListingsPageComponent {
     }
 
     const locationName = params.get('locationName') ?? '';
+    const buyPrice = this.priceIdFromParams(params, 'buy');
+    const rentPrice = this.priceIdFromParams(params, 'rent');
     this.buyFields.update((fields) =>
-      this.patchCategoryTypeFields(fields, primary, subtype, locationName)
+      this.patchCategoryTypeFields(fields, primary, subtype, locationName, buyPrice)
     );
     this.rentFields.update((fields) =>
-      this.patchCategoryTypeFields(fields, primary, subtype, locationName)
+      this.patchCategoryTypeFields(fields, primary, subtype, locationName, rentPrice)
     );
+  }
+
+  /** Finds which price preset (low/mid/high) matches minPrice/maxPrice in the URL; 'any' if none. */
+  private priceIdFromParams(params: import('@angular/router').ParamMap, mode: 'buy' | 'rent'): string {
+    const min = this.toNumber(params.get('minPrice'));
+    const max = this.toNumber(params.get('maxPrice'));
+    for (const id of ['low', 'mid', 'high']) {
+      const range = this.mapPriceRange(id, mode);
+      if (range.minPrice === min && range.maxPrice === max) return id;
+    }
+    return 'any';
   }
 
   private patchCategoryTypeFields(
     fields: FilterSelectConfig[],
     category: string,
     subtype: string,
-    locationName: string = ''
+    locationName: string = '',
+    price: string = 'any'
   ): FilterSelectConfig[] {
     const typeOpts = this.filtersCatalog.propertyTypeOptions();
     const catValue = typeOpts.some((o) => o.id === category) ? category : 'any';
@@ -319,6 +339,9 @@ export class ListingsPageComponent {
       }
       if (field.id === 'locationName') {
         return { ...field, value: locationName };
+      }
+      if (field.id === 'price') {
+        return { ...field, value: price };
       }
       return field;
     });
@@ -371,9 +394,9 @@ export class ListingsPageComponent {
       value: 'any',
       options: [
         { id: 'any', label: 'Any' },
-        { id: 'low', label: 'Under $1,500' },
-        { id: 'mid', label: '$1,500 - $3,500' },
-        { id: 'high', label: '$3,500+' }
+        { id: 'low', label: 'Under 30000' },
+        { id: 'mid', label: '50000 - 70000' },
+        { id: 'high', label: '100000+' }
       ]
     };
 
