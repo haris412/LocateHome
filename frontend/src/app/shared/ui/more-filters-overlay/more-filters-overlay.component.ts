@@ -24,7 +24,6 @@ import {
   MoreFiltersOverlayData,
   MoreFiltersOverlayResult
 } from '../../../core/models/filter.models';
-import { FilterChipGroupComponent } from '../filter-chip-group/filter-chip-group.component';
 
 @Component({
   selector: 'app-more-filters-overlay',
@@ -37,8 +36,7 @@ import { FilterChipGroupComponent } from '../filter-chip-group/filter-chip-group
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
-    MatSelectModule,
-    FilterChipGroupComponent
+    MatSelectModule
   ],
   templateUrl: './more-filters-overlay.component.html',
   styleUrl: './more-filters-overlay.component.scss',
@@ -55,6 +53,7 @@ export class MoreFiltersOverlayComponent {
     maxPrice: new FormControl('', { nonNullable: true }),
     minArea: new FormControl('', { nonNullable: true }),
     maxArea: new FormControl('', { nonNullable: true }),
+    bedrooms: new FormControl('any', { nonNullable: true }),
     bathrooms: new FormControl('any', { nonNullable: true }),
     purpose: new FormControl('any', { nonNullable: true }),
     furnishing: new FormControl('any', { nonNullable: true }),
@@ -65,19 +64,14 @@ export class MoreFiltersOverlayComponent {
   });
 
   readonly formValue = signal<MoreFiltersFormValue>({ ...EMPTY_MORE_FILTERS });
-  readonly selectedChipIds = signal<readonly string[]>([]);
   readonly priceError = signal('');
-
-  readonly chips = computed(() => {
-    const selected = new Set(this.selectedChipIds());
-    return this.data().chips.map((chip) => ({ ...chip, selected: selected.has(chip.id) }));
-  });
 
   readonly filterCount = computed(() => {
     const filters = this.formValue();
-    let count = this.selectedChipIds().length;
+    let count = 0;
     if (filters.minPrice || filters.maxPrice) count += 1;
     if (filters.minArea || filters.maxArea) count += 1;
+    if (filters.bedrooms !== 'any') count += 1;
     if (filters.bathrooms !== 'any') count += 1;
     if (filters.purpose !== 'any') count += 1;
     if (filters.furnishing !== 'any') count += 1;
@@ -93,7 +87,6 @@ export class MoreFiltersOverlayComponent {
       const data = this.data();
       this.form.reset(data.filters, { emitEvent: false });
       this.formValue.set({ ...data.filters });
-      this.selectedChipIds.set([...data.selectedChipIds]);
       this.priceError.set('');
     });
 
@@ -116,15 +109,8 @@ export class MoreFiltersOverlayComponent {
     }
   }
 
-  toggleChip(id: string): void {
-    this.selectedChipIds.update((ids) =>
-      ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]
-    );
-  }
-
   reset(): void {
     this.form.reset(EMPTY_MORE_FILTERS);
-    this.selectedChipIds.set([]);
     this.priceError.set('');
   }
 
@@ -147,8 +133,7 @@ export class MoreFiltersOverlayComponent {
     }
 
     this.applied.emit({
-      filters,
-      selectedChipIds: [...this.selectedChipIds()]
+      filters
     });
   }
 

@@ -46,6 +46,7 @@ export interface PropertyFilterPayload {
 interface AppliedDrawerChip {
   id:
     | 'minArea'
+    | 'bedrooms'
     | 'bathrooms'
     | 'purpose'
     | 'furnishing'
@@ -205,6 +206,11 @@ export class PropertyFiltersComponent {
         label: `Area: ${filters.minArea || 'Any'} – ${filters.maxArea || 'Any'}`
       });
     }
+    if (filters.bedrooms !== 'any') {
+      const field = this.bedsField();
+      const label = field?.options.find((option) => option.id === filters.bedrooms)?.label ?? filters.bedrooms;
+      chips.push({ id: 'bedrooms', label: `${label} Bedrooms` });
+    }
     if (filters.bathrooms !== 'any') {
       chips.push({ id: 'bathrooms', label: `${filters.bathrooms}+ Bathrooms` });
     }
@@ -239,7 +245,8 @@ export class PropertyFiltersComponent {
         field.id !== 'city' &&
         field.id !== 'location' &&
         field.id !== 'area' &&
-        field.id !== 'price'
+        field.id !== 'price' &&
+        field.id !== 'beds'
     )
   );
 
@@ -342,8 +349,7 @@ export class PropertyFiltersComponent {
     this.moreFiltersOverlay.open(
       {
         filters: { ...this.appliedDrawerFilters() },
-        chips: this.activeChips().map((chip) => ({ ...chip })),
-        selectedChipIds: this.selectedMoreFilters().map((chip) => chip.id)
+        bedroomOptions: this.bedsField()?.options ?? []
       },
       {
         onApplied: (result) => this.applyMoreFiltersResult(result)
@@ -434,6 +440,7 @@ export class PropertyFiltersComponent {
     this.localBuyChips.update(clearSelections);
     this.localRentChips.update(clearSelections);
     this.appliedDrawerFilters.set({ ...EMPTY_MORE_FILTERS });
+    this.resetBedroomField();
     this.emitFiltersChanged();
   }
 
@@ -441,6 +448,10 @@ export class PropertyFiltersComponent {
     this.appliedDrawerFilters.update((filters) => {
       if (id === 'priceRange') return { ...filters, minPrice: '', maxPrice: '' };
       if (id === 'minArea') return { ...filters, minArea: '', maxArea: '' };
+      if (id === 'bedrooms') {
+        this.resetBedroomField();
+        return { ...filters, bedrooms: 'any' };
+      }
       if (id === 'verifiedOnly' || id === 'withPhotos') return { ...filters, [id]: false };
       return {
         ...filters,
@@ -517,12 +528,18 @@ export class PropertyFiltersComponent {
     }
 
     this.appliedDrawerFilters.set({ ...filters });
-    const selected = new Set(result.selectedChipIds);
-    const store = this.mode() === 'buy' ? this.localBuyChips : this.localRentChips;
-    store.update((chips) =>
-      chips.map((chip) => ({ ...chip, selected: selected.has(chip.id) }))
+    const fields = this.mode() === 'buy' ? this.localBuyFields : this.localRentFields;
+    fields.update((current) =>
+      current.map((field) => field.id === 'beds' ? { ...field, value: filters.bedrooms } : field)
     );
     this.emitFiltersChanged();
+  }
+
+  private resetBedroomField(): void {
+    const fields = this.mode() === 'buy' ? this.localBuyFields : this.localRentFields;
+    fields.update((current) =>
+      current.map((field) => field.id === 'beds' ? { ...field, value: 'any' } : field)
+    );
   }
 
   private buildPayload(): PropertyFilterPayload {

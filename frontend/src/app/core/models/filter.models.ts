@@ -39,6 +39,7 @@ export interface MoreFiltersFormValue {
   maxPrice: string;
   minArea: string;
   maxArea: string;
+  bedrooms: string;
   bathrooms: string;
   purpose: string;
   furnishing: string;
@@ -50,13 +51,11 @@ export interface MoreFiltersFormValue {
 
 export interface MoreFiltersOverlayData {
   filters: MoreFiltersFormValue;
-  chips: FilterChipItem[];
-  selectedChipIds: string[];
+  bedroomOptions: FilterOption[];
 }
 
 export interface MoreFiltersOverlayResult {
   filters: MoreFiltersFormValue;
-  selectedChipIds: string[];
 }
 
 export const EMPTY_MORE_FILTERS: MoreFiltersFormValue = {
@@ -65,6 +64,7 @@ export const EMPTY_MORE_FILTERS: MoreFiltersFormValue = {
   maxPrice: '',
   minArea: '',
   maxArea: '',
+  bedrooms: 'any',
   bathrooms: 'any',
   purpose: 'any',
   furnishing: 'any',

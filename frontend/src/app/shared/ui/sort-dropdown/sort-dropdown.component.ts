@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { SortOption } from '../../../core/models/filter.models';
-import { MatIcon } from "@angular/material/icon";
+import { MatIconModule } from "@angular/material/icon";
 
 @Component({
   selector: 'app-sort-dropdown',
-  imports: [MatFormFieldModule, MatSelectModule],
+  imports: [MatFormFieldModule, MatSelectModule, MatIconModule],
   templateUrl: './sort-dropdown.component.html',
   styleUrl: './sort-dropdown.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

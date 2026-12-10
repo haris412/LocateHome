@@ -48,6 +48,18 @@
       </section>
 
       <section class="more-filters-overlay__section">
+        <h3>Bedrooms</h3>
+        <mat-form-field appearance="outline" class="listing-page-fields select-with-chevron" subscriptSizing="dynamic">
+          <mat-select formControlName="bedrooms" aria-label="Bedrooms">
+            @for (option of data().bedroomOptions; track option.id) {
+              <mat-option [value]="option.id">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+          <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
+        </mat-form-field>
+      </section>
+
+      <section class="more-filters-overlay__section">
         <h3>Area (Marla/Kanal)</h3>
         <div class="more-filters-overlay__range">
           <mat-form-field appearance="outline" class="listing-page-fields" subscriptSizing="dynamic">
@@ -118,11 +130,6 @@
           </mat-select>
           <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
         </mat-form-field>
-      </section>
-
-      <section class="more-filters-overlay__section">
-        <h3>Additional filters</h3>
-        <app-filter-chip-group [items]="chips()" (toggled)="toggleChip($event)" />
       </section>
 
       <section class="more-filters-overlay__section">

@@ -757,3 +757,9 @@ section .tel-form:has(.mat-form-field-appearance-fill):hover {
 .mat-select-search-input {
   background-color: white !important;
 }
+
+.filter-chip-bar {
+  .mat-mdc-standard-chip .mdc-evolution-chip__action--primary::before {
+    border: none;
+  }
+}

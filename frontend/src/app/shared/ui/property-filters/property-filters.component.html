@@ -76,14 +76,6 @@
           </div>
           }
 
-          @if (bedsField(); as field) {
-          <div class="property-filters__toolbar-field">
-            <app-filter-select [config]="field"
-                               [listingPageField]="true"
-                               (valueChanged)="updateField($event)" />
-          </div>
-          }
-
           @if (showMoreFiltersToggle()) {
           <div class="property-filters__more-control">
             <button type="button"
@@ -191,6 +183,13 @@
       }
     </div>
 
+    @if (variant() === 'toolbar') {
+    <div class="property-filters__chip-row" aria-label="Quick filters">
+      <app-filter-chip-group [items]="activeChips()"
+                             (toggled)="toggleChip($event)" />
+    </div>
+    }
+
     @if (variant() === 'hero') {
     <div class="property-filters__advanced-grid row g-3">
       @for (field of advancedFields(); track field.id) {
@@ -217,7 +216,7 @@
         </div>
       </div>
     </div>
-    } @else if (selectedMoreFilters().length || appliedDrawerChips().length) {
+    } @else if (appliedDrawerChips().length) {
     <div class="property-filters__selected-filters"
          aria-label="Selected additional filters">
       @for (chip of appliedDrawerChips(); track chip.id) {
@@ -225,19 +224,6 @@
               class="property-filters__selected-chip"
               (click)="removeAppliedDrawerFilter(chip.id)"
               [attr.aria-label]="'Remove ' + chip.label + ' filter'">
-        <span>{{ chip.label }}</span>
-        <mat-icon fontSet="material-symbols-outlined" inline>close</mat-icon>
-      </button>
-      }
-
-      @for (chip of selectedMoreFilters(); track chip.id) {
-      <button type="button"
-              class="property-filters__selected-chip"
-              (click)="toggleChip(chip.id)"
-              [attr.aria-label]="'Remove ' + chip.label + ' filter'">
-        @if (chip.icon) {
-        <mat-icon [fontIcon]="chip.icon" />
-        }
         <span>{{ chip.label }}</span>
         <mat-icon fontSet="material-symbols-outlined" inline>close</mat-icon>
       </button>
