@@ -37,6 +37,7 @@ export interface AgentDto {
   languages?: string[];
   licenseNumber?: string;
   isVerified?: boolean;
+  isIdentityVerified?: boolean;
 }
 
 export interface AgentsResponse {
@@ -157,7 +158,7 @@ export class AgentsService {
         experienceYears: a.experienceYears,
         languages:       a.languages,
         licenseNumber:   a.licenseNumber,
-        verified:        a.isVerified
+        verified:        a.isIdentityVerified === true || a.isVerified === true
       }
     };
   }

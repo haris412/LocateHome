@@ -27,6 +27,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { catchError, finalize, throwError } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from "@angular/material/icon";
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 export interface ContactAgentFormData {
   name: string;
@@ -46,7 +47,8 @@ export interface ContactAgentFormData {
     MatInputModule,
     InfoCardComponent,
     NgxMaterialIntlTelInputComponent,
-    MatIcon
+    MatIcon,
+    MatTooltipModule
 ],
   templateUrl: './contact-agent-form.component.html',
   styleUrl: './contact-agent-form.component.scss',

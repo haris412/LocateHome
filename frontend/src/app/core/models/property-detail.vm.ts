@@ -27,6 +27,8 @@ export interface PropertyAgent {
   responseTime?: string;
   email?: string;
   phone?: string;
+  /** Identity documents approved by an admin. */
+  verified?: boolean;
 }
 
 /**

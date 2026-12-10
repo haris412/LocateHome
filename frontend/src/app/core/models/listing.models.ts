@@ -13,6 +13,7 @@ export interface ListingsApiPropertyOwnerRef {
   email?: string;
   firstName?: string;
   lastName?: string;
+  isIdentityVerified?: boolean;
 }
 
 export interface ListingsApiProperty {

@@ -19,9 +19,24 @@
   }
 
   &__name {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
     color: var(--font-main);
     font-size: var(--font-size-h4);
     font-weight: 800;
+  }
+
+  &__verified {
+    cursor: help;
+    font-size: 1.15rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    color: var(--font-secondary);
+
+    &--yes {
+      color: var(--success, #1b8a4a);
+    }
   }
 
   &__role,

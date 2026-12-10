@@ -7,7 +7,26 @@
       <!-- <img class="agent-form__avatar" [src]="agent().imageUrl" [alt]="agent().name" /> -->
 
       <div>
-        <h3 class="agent-form__name mb-0">{{ agent().name }}</h3>
+        <h3 class="agent-form__name mb-0">
+          {{ agent().name }}
+          @if (agent().verified) {
+            <mat-icon
+              class="agent-form__verified agent-form__verified--yes"
+              fontSet="material-symbols-outlined"
+              inline
+              matTooltip="Verified agent"
+              aria-label="Verified agent"
+            >verified</mat-icon>
+          } @else {
+            <mat-icon
+              class="agent-form__verified"
+              fontSet="material-symbols-outlined"
+              inline
+              matTooltip="Unverified agent"
+              aria-label="Unverified agent"
+            >gpp_bad</mat-icon>
+          }
+        </h3>
         <p class="agent-form__role mb-0">{{ agent().role }}</p>
       </div>
     </div>

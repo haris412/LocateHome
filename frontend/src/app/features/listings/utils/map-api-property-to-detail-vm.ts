@@ -24,6 +24,25 @@ function ownerUserId(property: ListingsApiProperty): string | undefined {
   return undefined;
 }
 
+function ownerIsVerified(property: ListingsApiProperty): boolean {
+  const u = property.userId;
+  return !!u && typeof u === 'object' && u.isIdentityVerified === true;
+}
+
+function ownerDisplayName(property: ListingsApiProperty): string {
+  const u = property.userId;
+  if (!u || typeof u !== 'object') return '';
+  return [u.firstName, u.lastName].filter(Boolean).join(' ').trim();
+}
+
+/** The badge belongs to the verified account, not a different contact name typed on the listing. */
+function shownAgentIsVerified(property: ListingsApiProperty): boolean {
+  if (!ownerIsVerified(property)) return false;
+  const contact = property.contactName?.trim().toLowerCase();
+  const owner = ownerDisplayName(property).toLowerCase();
+  return !!contact && !!owner && contact === owner;
+}
+
 function amenityItems(property: ListingsApiProperty): PropertyAmenityItem[] {
   const rows: Array<{ flag?: boolean; icon: string; label: string }> = [
     { flag: property.hasWifi, icon: 'wifi', label: 'Wi‑Fi' },
@@ -126,7 +145,8 @@ export function mapApiPropertyToDetailView(property: ListingsApiProperty): Prope
       userId: ownerUserId(property),
       blurb: '',
       email: property.contactEmail,
-      phone: property.contactPhoneNumber
+      phone: property.contactPhoneNumber,
+      verified: shownAgentIsVerified(property)
     },
     inquiry: {
       submitLabel: 'Request a tour',
