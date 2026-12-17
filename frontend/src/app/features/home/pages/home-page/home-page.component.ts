@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { CategoryItem } from '@/core/models/home.models';
 import { SearchPayload } from '@/core/interfaces/search-payload.interface';
+import { AgentItem } from '@/core/models/agent.model';
 import { ListingItem } from '@/core/models/listing.models';
 import { AgentsService } from '../../../agents/services/agents.service';
 import { ListingsService } from '../../../listings/services/listings.service';
@@ -31,10 +34,9 @@ export class HomePageComponent {
   private readonly router = inject(Router);
   private readonly agentsService = inject(AgentsService);
   private readonly listingsService = inject(ListingsService);
+  private readonly agentLocation$ = new Subject<string | undefined>();
 
-  readonly agents = toSignal(this.agentsService.getFeaturedAgents(), {
-    initialValue: []
-  });
+  readonly agents = signal<AgentItem[]>([]);
   readonly hotListings = signal<ListingItem[]>([]);
   readonly lastPlaceId = signal('');
   readonly lastLocationName = signal('');
@@ -62,6 +64,20 @@ export class HomePageComponent {
 
   constructor() {
     const last = this.listingsService.readLastPlace();
+    this.agentLocation$
+      .pipe(
+        switchMap((location) =>
+          this.agentsService.getAgents({
+            page: 1,
+            limit: 3,
+            location
+          })
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe((result) => this.agents.set(result.items));
+    this.agentLocation$.next(last?.locationName || undefined);
+
     if (last?.placeId) {
       this.lastPlaceId.set(last.placeId);
       this.lastLocationName.set(last.locationName);
@@ -78,6 +94,13 @@ export class HomePageComponent {
     this.router.navigate(['/listings'], {
       queryParams: this.buildListingsRouteQuery(payload)
     });
+  }
+
+  onAgentLocationSelected(locationName: string): void {
+    const location = locationName.trim();
+    if (location) {
+      this.agentLocation$.next(location);
+    }
   }
 
   onCategoryCtaClicked(category: CategoryItem): void {

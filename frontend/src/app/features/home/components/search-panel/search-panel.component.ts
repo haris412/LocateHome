@@ -104,6 +104,7 @@ export class SearchPanelComponent {
   private readonly filtersCatalog  = inject(FiltersCatalogService);
 
   readonly search = output<SearchPayload>();
+  readonly locationSelected = output<string>();
 
   // ── Tab / mode ──────────────────────────────────────────────────────────
 
@@ -237,6 +238,7 @@ export class SearchPanelComponent {
     const pred = event.option.value as GooglePlacePrediction;
     if (!pred?.placeId) return;
     this.locationName.set(pred.structuredFormat.mainText.text);
+    this.locationSelected.emit(pred.structuredFormat.mainText.text);
   }
 
   onPriceRangeChange(range: PriceRange): void {
