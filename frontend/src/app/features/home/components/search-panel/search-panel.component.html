@@ -8,6 +8,13 @@
                           (changed)="setActiveTab($event)" />
     </div>
 
+    @if (catalogError() || priceRangesError()) {
+      <div class="px-3 py-2 text-center">
+        <p class="text-danger mb-1">Could not load search filters.</p>
+        <button type="button" class="btn btn-link" (click)="retryCatalog()">Retry</button>
+      </div>
+    }
+
     <div class="search-panel__command-bar">
       <div class="search-panel__location-field">
         <mat-icon fontSet="material-symbols-outlined"

@@ -4,6 +4,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 
+import { finalize } from 'rxjs';
 import { ContactService, ContactErrorResponse } from '../../../../core/services/contact.service';
 import { ContentPageShellComponent } from '../../../../shared/ui/content-page-shell/content-page-shell.component';
 
@@ -42,9 +43,10 @@ export class ContactPageComponent {
     this.successMessage.set(null);
     this.serverErrors.set([]);
 
-    this.contactService.send(this.form.getRawValue()).subscribe({
+    this.contactService.send(this.form.getRawValue()).pipe(
+      finalize(() => this.isSubmitting.set(false))
+    ).subscribe({
       next: (res) => {
-        this.isSubmitting.set(false);
         if (res.success) {
           this.successMessage.set(res.message);
           this.formDirective.resetForm(); // resets values + clears submitted state
@@ -53,7 +55,6 @@ export class ContactPageComponent {
         }
       },
       error: () => {
-        this.isSubmitting.set(false);
         this.serverErrors.set(['Something went wrong. Please try again.']);
       }
     });

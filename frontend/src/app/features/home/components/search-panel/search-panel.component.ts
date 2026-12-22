@@ -104,6 +104,13 @@ export class SearchPanelComponent {
   private readonly filtersCatalog  = inject(FiltersCatalogService);
 
   readonly search = output<SearchPayload>();
+  readonly catalogError = this.filtersCatalog.hasError;
+  readonly priceRangesError = this.filtersCatalog.priceRangesError;
+
+  retryCatalog(): void {
+    this.filtersCatalog.loadCatalog();
+    this.filtersCatalog.loadPriceRanges();
+  }
 
   // ── Tab / mode ──────────────────────────────────────────────────────────
 

@@ -14,6 +14,7 @@ import {
   Validators
 } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -95,10 +96,10 @@ export class ReportIssuePageComponent {
       description,
       reporterName:  reporterName  || undefined,
       reporterEmail: reporterEmail || undefined
-    }).subscribe({
+    }).pipe(
+      finalize(() => this.isSubmitting.set(false))
+    ).subscribe({
       next: (res) => {
-        this.isSubmitting.set(false);
-
         if (res.success) {
           this.successMessage.set(res.message);
           this.formDirective.resetForm();
@@ -109,8 +110,6 @@ export class ReportIssuePageComponent {
         }
       },
       error: (err: HttpErrorResponse) => {
-        this.isSubmitting.set(false);
-
         const message = err.status === 429
           ? 'Too many reports submitted. Please try again later.'
           : 'Something went wrong. Please try again.';

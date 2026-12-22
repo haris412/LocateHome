@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { CategoryItem } from '@/core/models/home.models';
 import { SearchPayload } from '@/core/interfaces/search-payload.interface';
 import { ListingItem } from '@/core/models/listing.models';
+import { AgentItem } from '@/core/models/agent.model';
 import { AgentsService } from '../../../agents/services/agents.service';
 import { ListingsService } from '../../../listings/services/listings.service';
 import { HeroSectionComponent } from '../../components/hero-section/hero-section.component';
@@ -32,10 +33,10 @@ export class HomePageComponent {
   private readonly agentsService = inject(AgentsService);
   private readonly listingsService = inject(ListingsService);
 
-  readonly agents = toSignal(this.agentsService.getFeaturedAgents(), {
-    initialValue: []
-  });
+  readonly agents = signal<AgentItem[]>([]);
+  readonly agentsError = signal<string | null>(null);
   readonly hotListings = signal<ListingItem[]>([]);
+  readonly hotListingsError = signal<string | null>(null);
   readonly lastPlaceId = signal('');
   readonly lastLocationName = signal('');
 
@@ -61,14 +62,34 @@ export class HomePageComponent {
   ]);
 
   constructor() {
+    this.loadFeaturedAgents();
     const last = this.listingsService.readLastPlace();
     if (last?.placeId) {
       this.lastPlaceId.set(last.placeId);
       this.lastLocationName.set(last.locationName);
-      this.listingsService.getHotCarousel({ placeId: last.placeId }).subscribe((items) => {
-        this.hotListings.set(items);
-      });
+      this.loadHotListings(last.placeId);
     }
+  }
+
+  loadFeaturedAgents(): void {
+    this.agentsError.set(null);
+    this.agentsService.getFeaturedAgents().pipe(
+      catchError(() => {
+        this.agentsError.set('Could not load featured agents.');
+        return of([]);
+      })
+    ).subscribe((items) => this.agents.set(items));
+  }
+
+  loadHotListings(placeId = this.lastPlaceId()): void {
+    if (!placeId) return;
+    this.hotListingsError.set(null);
+    this.listingsService.getHotCarousel({ placeId }).pipe(
+      catchError(() => {
+        this.hotListingsError.set('Could not load hot listings.');
+        return of([] as ListingItem[]);
+      })
+    ).subscribe((items) => this.hotListings.set(items));
   }
 
   onSearchRequested(payload: SearchPayload): void {

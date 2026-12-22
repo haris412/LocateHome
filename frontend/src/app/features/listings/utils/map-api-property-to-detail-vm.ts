@@ -62,7 +62,7 @@ function amenityItems(property: ListingsApiProperty): PropertyAmenityItem[] {
 }
 
 export function mapApiPropertyToDetailView(property: ListingsApiProperty): PropertyDetailViewModel {
-  const sortedImages = [...property.images].sort((a, b) => a.orderIndex - b.orderIndex);
+  const sortedImages = [...(property.images ?? [])].sort((a, b) => a.orderIndex - b.orderIndex);
   const thumb = sortedImages.find((img) => img.isThumbnail) ?? sortedImages[0];
   const imageUrls = sortedImages.map((img) => resolvePropertyImageUrlForDisplay(img.url));
   const primaryImage = resolvePropertyImageUrlForDisplay(thumb?.url ?? '');

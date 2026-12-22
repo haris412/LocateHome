@@ -31,6 +31,11 @@
           </div>
         }
       </div>
+    } @else if (loadError(); as err) {
+      <div class="agents-empty">
+        <p>{{ err }}</p>
+        <button type="button" class="btn btn-outline-primary" (click)="retryLoad()">Retry</button>
+      </div>
     } @else if (agents().length === 0) {
       <div class="agents-empty">
         <p>No agents found. Try adjusting your filters.</p>

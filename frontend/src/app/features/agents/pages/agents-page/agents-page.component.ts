@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { map, switchMap, tap, catchError } from 'rxjs/operators';
+import { map, switchMap, tap, catchError, finalize } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { AgentFilters, AgentItem } from '@/core/models/agent.model';
@@ -30,6 +30,7 @@ export class AgentsPageComponent {
   readonly total     = signal(0);
   readonly page      = signal(1);
   readonly loading   = signal(false);
+  readonly loadError = signal<string | null>(null);
 
   protected readonly skeletons = new Array<null>(PAGE_SIZE).fill(null);
 
@@ -37,7 +38,10 @@ export class AgentsPageComponent {
     this.route.queryParamMap
       .pipe(
         takeUntilDestroyed(),
-        tap(() => this.loading.set(true)),
+        tap(() => {
+          this.loading.set(true);
+          this.loadError.set(null);
+        }),
         switchMap((params) => {
           const p = Number(params.get('page')) || 1;
           this.page.set(p);
@@ -49,16 +53,33 @@ export class AgentsPageComponent {
             agencyName: params.get('agencyName') ?? undefined,
             minRating:  params.get('minRating')  ? Number(params.get('minRating')) : undefined,
           }).pipe(
-            catchError(() => of({ items: [] as AgentItem[], page: 1, totalPages: 1, total: 0 }))
+            catchError(() => {
+              this.loadError.set('Could not load agents. Please try again.');
+              return of({ items: [] as AgentItem[], page: 1, totalPages: 1, total: 0 });
+            }),
+            finalize(() => this.loading.set(false))
           );
-        }),
-        tap(() => this.loading.set(false))
+        })
       )
-      .subscribe((result) => {
-        this.agents.set(result.items);
-        this.pageCount.set(result.totalPages);
-        this.total.set(result.total);
+      .subscribe({
+        next: (result) => {
+          this.agents.set(result.items);
+          this.pageCount.set(result.totalPages);
+          this.total.set(result.total);
+        },
+        error: () => {
+          this.loading.set(false);
+          this.loadError.set('Could not load agents. Please try again.');
+        }
       });
+  }
+
+  protected retryLoad(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { retry: Date.now() },
+      queryParamsHandling: 'merge'
+    });
   }
 
   protected onFiltersChange(next: AgentFilters): void {

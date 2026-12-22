@@ -184,8 +184,7 @@ export class ListingsService {
     }
 
     return this.http.get<ListingsApiResponse>(`${this.baseUrl}/hot`, { params: httpParams }).pipe(
-      map((response) => (response.data?.properties ?? []).map((property) => this.mapToListingItem(property))),
-      catchError(() => of([]))
+      map((response) => (response.data?.properties ?? []).map((property) => this.mapToListingItem(property)))
     );
   }
 
@@ -207,8 +206,7 @@ export class ListingsService {
         page: response.data?.page ?? params.page ?? 1,
         totalPages: response.data?.totalPages ?? 0,
         total: response.data?.total ?? 0
-      })),
-      catchError(() => of({ items: [], page: 1, totalPages: 0, total: 0 }))
+      }))
     );
   }
 

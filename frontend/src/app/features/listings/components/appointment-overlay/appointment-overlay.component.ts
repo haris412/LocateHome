@@ -19,7 +19,7 @@ import { MatNativeDateModule, provideNativeDateAdapter } from '@angular/material
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatIconModule } from '@angular/material/icon';
 import { Observable, Subscription, forkJoin, of, throwError } from 'rxjs';
-import { switchMap, tap } from 'rxjs/operators';
+import { finalize, switchMap, tap } from 'rxjs/operators';
 
 import { ListingsService } from '../../services/listings.service';
 
@@ -232,9 +232,10 @@ export class AppointmentOverlayComponent {
           availability: this.appointmentApi.getUserAvailability(trimmed),
           appointments: this.appointmentApi.getAppointmentsForUser(trimmed),
           profile: this.appointmentApi.getUserProfile(trimmed)
-        }).subscribe({
+        }).pipe(
+          finalize(() => this.scheduleLoading.set(false))
+        ).subscribe({
           next: ({ availability, appointments, profile }) => {
-            this.scheduleLoading.set(false);
             const weekly = parseWeeklyAvailabilityResponse(availability);
             this.weeklyAvailabilityCache.set(weekly);
             const apMap = parseAppointmentsResponse(appointments);
@@ -254,7 +255,6 @@ export class AppointmentOverlayComponent {
             if (agent) this.resolvedAgentName.set(agent);
           },
           error: () => {
-            this.scheduleLoading.set(false);
             this.scheduleError.set('Could not load availability. Using sample slots if present.');
             this.liveSchedule.set(null);
             this.weeklyAvailabilityCache.set(null);
@@ -462,16 +462,15 @@ export class AppointmentOverlayComponent {
         tap((appointmentsRaw) => {
           this.mergeAppointmentsIntoLiveSchedule(appointmentsRaw);
           this.selectedSlotId.set(null);
-        })
+        }),
+        finalize(() => this.confirmLoading.set(false))
       )
       .subscribe({
         next: () => {
-          this.confirmLoading.set(false);
           this.showBookingToast('Appointment created successfully.', 6000);
           this.confirmed.emit(payload);
         },
         error: () => {
-          this.confirmLoading.set(false);
           this.confirmError.set('Could not confirm appointment. Try again.');
         }
       });

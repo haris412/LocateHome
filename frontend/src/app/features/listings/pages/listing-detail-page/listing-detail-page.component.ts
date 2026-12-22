@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
-import { map, switchMap, tap } from 'rxjs/operators';
+import { catchError, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ListingDetailShellComponent } from '../../components/listing-detail-shell/listing-detail-shell.component';
@@ -94,32 +94,61 @@ export class ListingDetailPageComponent {
                 });
               }
 
-              const vm = mapApiPropertyToDetailView(api);
-              return this.listingsService.getSimilarListings(api).pipe(
-                map(items => ({
-                  vm: {
-                    ...vm,
-                    nearby: {
-                      title: 'Similar Properties',
-                      items
-                    }
-                  },
-                  err: null as string | null
-                }))
-              );
+              try {
+                const vm = mapApiPropertyToDetailView(api);
+                return this.listingsService.getSimilarListings(api).pipe(
+                  map(items => ({
+                    vm: {
+                      ...vm,
+                      nearby: {
+                        title: 'Similar Properties',
+                        items
+                      }
+                    },
+                    err: null as string | null
+                  })),
+                  catchError(() => of({
+                    vm: {
+                      ...vm,
+                      nearby: {
+                        title: 'Similar Properties',
+                        items: []
+                      }
+                    },
+                    err: null as string | null
+                  }))
+                );
+              } catch {
+                return of({
+                  vm: null as PropertyDetailViewModel | null,
+                  err: 'Could not load this property.' as string | null
+                });
+              }
             }),
-            tap(() => this.detailLoading.set(false))
+            catchError(() => of({
+              vm: null as PropertyDetailViewModel | null,
+              err: 'Could not load this property.' as string | null
+            })),
+            finalize(() => this.detailLoading.set(false))
           );
         }),
         takeUntilDestroyed()
       )
-      .subscribe(({ vm, err }) => {
-        this.detail.set(vm);
-        this.detailError.set(err);
+      .subscribe({
+        next: ({ vm, err }) => {
+          this.detail.set(vm);
+          this.detailError.set(err);
 
-        if (vm) {
-          this.recentlyViewedService.add(this.detailToListingItem(vm));
-        } else {
+          if (vm) {
+            this.recentlyViewedService.add(this.detailToListingItem(vm));
+          } else {
+            this.appointmentOverlay.close();
+          }
+        },
+        error: () => {
+          this.detailLoading.set(false);
+          this.detail.set(null);
+          this.detailError.set('Could not load this property.');
           this.appointmentOverlay.close();
         }
       });

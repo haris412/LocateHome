@@ -83,8 +83,7 @@ export class AgentsService {
   getFeaturedAgents(): Observable<AgentItem[]> {
     const params = new HttpParams().set('limit', '3');
     return this.http.get<AgentsResponse>(this.featuredUrl, { params }).pipe(
-      map(res => res.data.agents.map(a => this.toAgentItem(a))),
-      catchError(() => of([]))
+      map(res => res.data.agents.map(a => this.toAgentItem(a)))
     );
   }
 
@@ -97,8 +96,7 @@ export class AgentsService {
         page:       res.page,
         totalPages: res.totalPages,
         total:      res.total
-      })),
-      catchError(() => of({ items: [], page: 1, totalPages: 0, total: 0 }))
+      }))
     );
   }
 
