@@ -1,6 +1,6 @@
 .hero-section {
   position: relative;
-  min-height: 48rem;
+  min-height: 40rem;
   overflow: visible;
 
   &__image,
@@ -29,8 +29,8 @@
     justify-items: center;
     align-content: center;
     gap: 2.25rem;
-    min-height: 48rem;
-    padding: 7rem 2rem 5rem;
+    min-height: 40rem;
+    padding: 5.5rem 2rem 4rem;
     text-align: center;
   }
 
@@ -45,7 +45,7 @@
     max-width: 68rem;
     color: var(--surface);
     font-size: var(--font-size-display);
-    font-weight: 800;
+    font-weight: var(--font-weight-semibold);
     line-height: 0.98;
     letter-spacing: -0.05em;
   }
@@ -66,10 +66,10 @@
 
 @media (max-width: 991.98px) {
   .hero-section {
-    min-height: 38rem;
+    min-height: 33rem;
 
     &__content {
-      min-height: 38rem;
+      min-height: 33rem;
       gap: 1.5rem;
       padding: 5rem 1.25rem 4rem;
     }
@@ -82,10 +82,10 @@
 
 @media (max-width: 767.98px) {
   .hero-section {
-    min-height: 42rem;
+    min-height: 36rem;
 
     &__content {
-      min-height: 42rem;
+      min-height: 36rem;
       padding: 4.5rem 1rem 3rem;
     }
   }

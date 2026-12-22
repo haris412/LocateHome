@@ -13,17 +13,9 @@
 
   &__container {
     position: relative;
-    width: min(100%, 1440px);
+    width: min(100%, var(--content-max-width));
     margin-inline: auto;
-    padding-inline: 1rem;
-
-    @media (min-width: 768px) {
-      padding-inline: 1.5rem;
-    }
-
-    @media (min-width: 1200px) {
-      padding-inline: 2rem;
-    }
+    padding-inline: var(--content-gutter);
   }
 
   &__inner {
@@ -100,7 +92,7 @@
   &__btn {
     min-height: 2.8rem;
     padding: 0.5rem 1rem;
-    border-radius: 0.7rem;
+    border-radius: var(--radius-field);
     font-size: var(--font-size-body);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-compact);
@@ -110,6 +102,10 @@
     justify-content: center;
     gap: 0.45rem;
     white-space: nowrap;
+
+    .mat-icon {
+      color: currentColor;
+    }
 
     .mat-icon {
       width: 1.1rem;
@@ -139,7 +135,7 @@
     width: 2.8rem;
     height: 2.8rem;
     border: 1px solid var(--surface-white-72);
-    border-radius: 0.7rem;
+    border-radius: var(--radius-field);
     background: transparent;
     color: var(--font-main);
     align-items: center;

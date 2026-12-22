@@ -1,99 +1,108 @@
 @let agent = item();
 
-<article class="agent-card" [attr.aria-labelledby]="'agent-name-' + agent.id">
-  <div class="agent-card__top">
+<article
+  class="agent-card"
+  [attr.aria-labelledby]="'agent-name-' + agent.id">
+  <div class="agent-card__top d-flex align-items-center gap-2">
     @if (agent.avatarUrl && !avatarFailed()) {
       <img
         class="agent-card__avatar"
         [src]="agent.avatarUrl"
         (error)="onAvatarError()"
-        width="56"
-        height="56"
-        [alt]="'Portrait of ' + agent.name"
-      />
+        width="76"
+        height="84"
+        [alt]="'Portrait of ' + agent.name" />
     } @else {
       <span class="agent-card__avatar-placeholder" aria-hidden="true">
-        <mat-icon fontSet="material-symbols-outlined">person</mat-icon>
+        <mat-icon class="icon-person" fontSet="material-symbols-outlined">person</mat-icon>
       </span>
     }
 
-    <div class="agent-card__header">
+    <div class="agent-card__header d-flex flex-column gap-1 flex-grow-1">
       <h3 class="agent-card__name" [id]="'agent-name-' + agent.id">
-        {{ agent.name }}
+        <span>{{ agent.name }}</span>
+        @if (agent.meta?.verified === true) {
+          <mat-icon class="icon-verification" fontSet="material-symbols-outlined" aria-label="Verified agent" title="Verified agent">verified</mat-icon>
+        }
+        @if (agent.meta?.verified === false) {
+          <mat-icon class="icon-warning" fontSet="material-symbols-outlined" aria-label="Unverified agent" title="Unverified agent">gpp_bad</mat-icon>
+        }
       </h3>
 
+      @if (agent.contact?.location) {
+        <p class="agent-card__location">
+          <mat-icon class="icon-location" fontSet="material-symbols-outlined" aria-hidden="true">location_on</mat-icon>
+          <span>{{ agent.contact?.location }}</span>
+        </p>
+      }
+
       @if (agent.agencyName) {
-        <p class="agent-card__agency">{{ agent.agencyName }}</p>
+        <p class="agent-card__agency">
+          @if (agent.agencyLogoUrl && !agencyLogoFailed()) {
+            <img
+              class="agent-card__agency-logo"
+              [src]="agent.agencyLogoUrl"
+              (error)="onAgencyLogoError()"
+              alt="" />
+          } @else {
+            <mat-icon class="icon-agency" fontSet="material-symbols-outlined" aria-hidden="true">business</mat-icon>
+          }
+          <span>{{ agent.agencyName }}</span>
+        </p>
       }
     </div>
+
   </div>
 
-  @if (agent.stats.rating != null) {
-    <div class="agent-card__rating">
-      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">star</mat-icon>
-      <span>{{ agent.stats.rating }}</span>
-      @if (agent.stats.ratingCount != null) {
-        <span class="agent-card__rating-count">({{ agent.stats.ratingCount }} reviews)</span>
-      }
-    </div>
-  }
-
-  <div class="agent-card__info">
-    @if (agent.contact?.phone) {
-      <div class="agent-card__info-row">
-        <span class="agent-card__info-icon" aria-hidden="true">
-          <mat-icon fontSet="material-symbols-outlined">call</mat-icon>
-        </span>
-
-        <div class="agent-card__info-text">
-          <span class="agent-card__info-label">Phone</span>
-          <a
-            class="agent-card__info-value"
-            [href]="'tel:' + agent.contact?.phone"
-            [attr.aria-label]="'Call ' + agent.name"
-          >
-            {{ agent.contact?.phone }}
-          </a>
-        </div>
-      </div>
-    }
-
-    @if (agent.contact?.location) {
-      <div class="agent-card__info-row">
-        <span class="agent-card__info-icon" aria-hidden="true">
-          <mat-icon fontSet="material-symbols-outlined">location_on</mat-icon>
-        </span>
-
-        <div class="agent-card__info-text">
-          <span class="agent-card__info-label">Location</span>
-          <span class="agent-card__info-value">{{ agent.contact?.location }}</span>
-        </div>
-      </div>
-    }
-
+  <div class="agent-card__details">
     @if (agent.stats.publishedListings != null) {
-      <div class="agent-card__info-row">
+      <div class="agent-card__info-row agent-card__info-row--listings">
         <span class="agent-card__info-icon" aria-hidden="true">
-          <mat-icon fontSet="material-symbols-outlined">home</mat-icon>
+          <mat-icon class="icon-property" fontSet="material-symbols-outlined">home</mat-icon>
         </span>
-
-        <div class="agent-card__info-text">
-          <span class="agent-card__info-label">Listings</span>
-          <span class="agent-card__info-value">{{ agent.stats.publishedListings }} properties</span>
-        </div>
+        <span class="agent-card__info-label">Published listings</span>
+        <span class="agent-card__info-value">{{ agent.stats.publishedListings }}</span>
       </div>
     }
-  </div>
 
-  <div class="agent-card__actions">
-    <a class="agent-card__btn agent-card__btn--primary" [routerLink]="['/agents', agent.id]">
-      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">person</mat-icon>
-      <span>View Profile</span>
-    </a>
+    @if (presentation() !== 'home') {
+      @if (agent.stats.rating != null) {
+      <div class="agent-card__rating">
+        <mat-icon class="icon-rating" fontSet="material-symbols-outlined" aria-hidden="true">star</mat-icon>
+        <span>{{ agent.stats.rating }}</span>
+        @if (agent.stats.ratingCount != null) {
+          <span class="agent-card__rating-count">({{ agent.stats.ratingCount }} reviews)</span>
+        }
+      </div>
+      }
+    }
 
-    <button type="button" class="agent-card__btn">
-      <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">calendar_month</mat-icon>
-      <span>Book</span>
-    </button>
+    @if (agent.contact?.phone) {
+      <div class="agent-card__info-row agent-card__info-row--phone">
+        <span class="agent-card__info-icon" aria-hidden="true">
+          <mat-icon class="icon-contact" fontSet="material-symbols-outlined">call</mat-icon>
+        </span>
+        <a
+          class="agent-card__info-value"
+          [href]="'tel:' + agent.contact?.phone"
+          [attr.aria-label]="'Call ' + agent.name">
+          {{ agent.contact?.phone }}
+        </a>
+      </div>
+    }
+
+    <div class="agent-card__actions">
+      <a class="agent-card__profile-link" [routerLink]="['/agents', agent.id]">
+        <span>View profile</span>
+        <mat-icon class="icon-primary" fontSet="material-symbols-outlined" aria-hidden="true">arrow_forward</mat-icon>
+      </a>
+
+      @if (presentation() !== 'home') {
+        <button type="button" class="agent-card__btn" aria-label="Book an appointment">
+          <mat-icon class="icon-calendar" fontSet="material-symbols-outlined" aria-hidden="true">calendar_month</mat-icon>
+          <span>Book</span>
+        </button>
+      }
+    </div>
   </div>
 </article>

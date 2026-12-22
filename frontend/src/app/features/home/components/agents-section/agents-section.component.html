@@ -1,16 +1,19 @@
 <section class="agents-section">
-  <app-section-heading
-    title="Top real estate agents"
-    subtitle="Connect with trusted experts and specialists with strong ratings."
-    linkLabel="Browse all agents"
-    linkHref="/agents"
-  />
+  <div class="container agents-section__inner">
+    <app-section-heading
+      eyebrow="Local expertise"
+      title="Top real estate agents"
+      subtitle="Meet experienced professionals ready to help you find your next place."
+      linkLabel="View all agents"
+      linkHref="/agents"
+      size="large" />
 
-  <div class="row g-4">
+  <div class="row g-4 agents-section__grid">
     @for (item of items(); track item.id) {
       <div class="col-12 col-md-6 col-xl-4">
-        <app-agent-card [item]="item" />
+        <app-agent-card [item]="item" presentation="home" />
       </div>
     }
+  </div>
   </div>
 </section>

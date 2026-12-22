@@ -6,27 +6,9 @@
       {{ title() }}
     </h2>
 
-    <p class="app-download-card__brand">LocateHome</p>
-
     <p class="app-download-card__description">
       {{ description() }}
     </p>
-
-    <ul class="app-download-card__features">
-      @for (bullet of bullets(); track bullet; let featureIndex = $index) {
-        <li class="app-download-card__feature">
-          <span class="app-download-card__feature-icon" aria-hidden="true">
-            <mat-icon fontSet="material-symbols-outlined">
-              {{ featureIcons[featureIndex] || 'check_circle' }}
-            </mat-icon>
-          </span>
-          <h3>{{ bullet }}</h3>
-          @if (featureDescriptions()[featureIndex]) {
-            <p>{{ featureDescriptions()[featureIndex] }}</p>
-          }
-        </li>
-      }
-    </ul>
 
     <div class="app-download-card__actions" aria-label="Download the LocateHome mobile app">
       <a
@@ -55,14 +37,32 @@
         />
       </a>
     </div>
+
+    <ul class="app-download-card__features">
+      @for (bullet of bullets(); track bullet; let featureIndex = $index) {
+        <li class="app-download-card__feature">
+          <span class="app-download-card__feature-icon" aria-hidden="true">
+            <mat-icon [class]="featureIconClasses[featureIndex] || 'icon-primary'" fontSet="material-symbols-outlined">
+              {{ featureIcons[featureIndex] || 'check_circle' }}
+            </mat-icon>
+          </span>
+          <div class="app-download-card__feature-copy">
+            <h3>{{ bullet }}</h3>
+            @if (featureDescriptions()[featureIndex]) {
+              <p>{{ featureDescriptions()[featureIndex] }}</p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
   </div>
 
-  <div class="app-download-card__visual" aria-hidden="true">
+  <div class="app-download-card__visual">
     <div class="app-download-card__visual-glow"></div>
     <img
       class="app-download-card__phones"
       [src]="phoneImageUrl()"
-      alt=""
+      alt="Two LocateHome mobile app screens showing property search and property details"
     />
   </div>
 </section>

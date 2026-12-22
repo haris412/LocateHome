@@ -11,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class SectionHeadingComponent {
   readonly title = input.required<string>();
+  readonly eyebrow = input<string>('');
   readonly subtitle = input<string>('');
   readonly linkLabel = input<string>('');
   readonly linkHref  = input<string>('');
@@ -19,6 +20,7 @@ export class SectionHeadingComponent {
   readonly imgSrc = input<string>('');
   readonly actionLabel = input<string>('');
   readonly isBorderless = input<boolean>(false);
+  readonly size = input<'default' | 'large'>('default');
 
   @Output() readonly actionClick = new EventEmitter<void>();
 }

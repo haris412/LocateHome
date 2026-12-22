@@ -1,4 +1,15 @@
 .agents-section {
-  display: grid;
-  gap: 1.5rem;
+  padding-block: 0;
+
+  &__inner {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  &__grid {
+    --bs-gutter-x: var(--grid-gap);
+    --bs-gutter-y: var(--grid-gap);
+    align-items: stretch;
+  }
 }
+

@@ -10,7 +10,7 @@
 
     <div class="search-panel__command-bar">
       <div class="search-panel__location-field">
-        <mat-icon fontSet="material-symbols-outlined"
+        <mat-icon class="icon-location" fontSet="material-symbols-outlined"
                   inline
                   aria-hidden="true">
           location_on
@@ -47,7 +47,7 @@
                 (click)="startVoiceSearch()"
                 [attr.aria-label]="isListening() ? 'Stop voice search' : 'Start voice search'"
                 [attr.aria-expanded]="showVoicePanel()">
-          <mat-icon fontSet="material-symbols-outlined"
+          <mat-icon class="icon-primary" fontSet="material-symbols-outlined"
                     inline>
             {{ isListening() ? 'graphic_eq' : 'mic' }}
           </mat-icon>
@@ -72,7 +72,7 @@
       <div class="search-panel__voice-panel-head">
         <span class="search-panel__voice-icon"
               aria-hidden="true">
-          <mat-icon fontSet="material-symbols-outlined"
+          <mat-icon class="icon-primary" fontSet="material-symbols-outlined"
                     inline>
             {{ isListening() ? 'graphic_eq' : 'mic' }}
           </mat-icon>

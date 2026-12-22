@@ -18,6 +18,7 @@
 
   &__container {
     width: min(100%, 960px);
+    padding-inline: var(--content-gutter);
 
     &--narrow {
       width: min(100%, 760px);

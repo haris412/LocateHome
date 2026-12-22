@@ -186,7 +186,6 @@
     }
 
     &:hover:not(:disabled) {
-      transform: translateY(-1px);
       color: var(--primary);
       background: var(--primary-soft);
     }
@@ -297,10 +296,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition:
-      color 0.2s ease,
-      background-color 0.2s ease,
-      transform 0.2s ease;
+    transition: color 0.2s ease, background-color 0.2s ease;
 
     &:hover,
     &:focus-visible {
@@ -310,7 +306,6 @@
         var(--primary-soft) 78%,
         var(--surface) 22%
       );
-      transform: translateY(-1px);
     }
 
     &:focus-visible {

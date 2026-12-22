@@ -33,7 +33,7 @@
             class="listing-card__favorite"
             [class.listing-card__favorite--active]="item().favorite"
             (click)="onFavoriteClick($event)">
-      <mat-icon fontSet="material-symbols-outlined"
+      <mat-icon class="icon-favourite" fontSet="material-symbols-outlined"
                 class="listing-card__favorite-icon"
                 [class.is-active]="item().favorite"
                 inline>
@@ -63,7 +63,7 @@
       </h3>
 
       <p class="listing-card__address">
-        <mat-icon fontSet="material-symbols-outlined"
+        <mat-icon class="icon-location" fontSet="material-symbols-outlined"
                   inline>
           location_on
         </mat-icon>
@@ -79,19 +79,19 @@
 
     <div class="listing-card__meta">
       <span>
-        <mat-icon fontSet="material-symbols-outlined"
+        <mat-icon class="icon-specification" fontSet="material-symbols-outlined"
                   inline>bed</mat-icon>
         {{ item().beds }} Beds
       </span>
 
       <span>
-        <mat-icon fontSet="material-symbols-outlined"
+        <mat-icon class="icon-specification" fontSet="material-symbols-outlined"
                   inline>bathtub</mat-icon>
         {{ item().baths }} Baths
       </span>
 
       <span>
-        <mat-icon fontSet="material-symbols-outlined"
+        <mat-icon class="icon-specification" fontSet="material-symbols-outlined"
                   inline>straighten</mat-icon>
         {{ item().area }}
       </span>

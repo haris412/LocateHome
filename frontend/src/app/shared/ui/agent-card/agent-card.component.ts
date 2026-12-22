@@ -12,9 +12,15 @@ import { RouterLink } from '@angular/router';
 })
 export class AgentCardComponent {
   readonly item = input.required<AgentItem>();
+  readonly presentation = input<'default' | 'home'>('default');
   readonly avatarFailed = signal(false);
+  readonly agencyLogoFailed = signal(false);
 
   onAvatarError(): void {
     this.avatarFailed.set(true);
+  }
+
+  onAgencyLogoError(): void {
+    this.agencyLogoFailed.set(true);
   }
 }

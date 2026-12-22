@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { HeaderComponent } from './shared/ui/header/header.component';
 import { FooterSectionComponent } from './shared/ui/footer-section/footer-section.component';
 import { RootOverlayHostComponent } from './shared/ui/root-overlay-host/root-overlay-host.component';
+import { MaterialIconColorService } from './core/services/material-icon-color.service';
 
 @Component({
   selector: 'app-root',
@@ -14,6 +15,8 @@ import { RootOverlayHostComponent } from './shared/ui/root-overlay-host/root-ove
 })
 export class AppComponent {
   private router = inject(Router);
+  // Initialises the global glyph-to-colour mapping once for the whole app.
+  private readonly materialIconColor = inject(MaterialIconColorService);
   readonly showBackToTop = signal(false);
 
   @HostListener('window:scroll')

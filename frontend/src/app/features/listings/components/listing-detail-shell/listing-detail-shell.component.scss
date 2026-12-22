@@ -4,10 +4,14 @@
 
 .listing-detail-shell {
   &__topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
     margin-bottom: 1rem;
   }
 
-  &__back-link,
   &__utility-btn,
   &__schedule-btn {
     display: inline-flex;
@@ -27,6 +31,38 @@
       border-color: var(--primary);
       color: var(--primary);
     }
+  }
+
+  &__back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 0;
+    padding: 0.35rem 0;
+    color: var(--primary);
+    background: transparent;
+    font-size: var(--font-size-body-sm);
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--primary-hover);
+    }
+  }
+
+  &__status-actions,
+  &__utility-actions,
+  &__chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  &__status-actions {
+    justify-content: flex-end;
   }
 
   &__purpose-chip {

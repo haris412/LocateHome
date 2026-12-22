@@ -1,7 +1,7 @@
 <section class="valuation-section"
          aria-labelledby="valuation-title">
   <div class="valuation-section__copy">
-    <app-info-chip [dark]="true"
+    <app-info-chip
                    icon="finance_mode"
                    label="Property valuations" />
 
@@ -16,43 +16,50 @@
     </p>
 
     <div class="valuation-section__cta-group">
-      <button type="button"
-              class="valuation-section__btn valuation-section__btn--primary">
+      <button type="button" class="valuation-section__btn valuation-section__btn--primary">
+        <mat-icon class="icon-financial" fontSet="material-symbols-outlined" aria-hidden="true">arrow_forward</mat-icon>
         Start Valuation
       </button>
-      <button type="button"
-              class="valuation-section__btn valuation-section__btn--ghost">
+      <button type="button" class="valuation-section__btn valuation-section__btn--ghost">
         How it works
       </button>
     </div>
   </div>
 
   <div class="valuation-section__proof">
-    <div class="valuation-section__stats">
+    <div class="valuation-section__stats" aria-label="Valuation highlights">
       @for (stat of stats; track stat.label) {
-      <app-stat-tile [dark]="true"
-                     [label]="stat.label"
-                     [value]="stat.value" />
+      <div class="valuation-section__stat-row">
+        <mat-icon [class]="stat.iconClass" fontSet="material-symbols-outlined" aria-hidden="true">{{ stat.icon }}</mat-icon>
+        <div>
+          <strong>{{ stat.value }}</strong>
+          <span>{{ stat.label }}</span>
+        </div>
+      </div>
       }
     </div>
 
-    <div class="valuation-section__insight-grid">
-      <article class="valuation-section__insight-card">
-        <span class="valuation-section__insight-kicker">Core details</span>
-        <h3 class="valuation-section__insight-title">Quick valuation form</h3>
-        <p class="valuation-section__insight-copy">
+    <div class="valuation-section__details">
+      <div class="valuation-section__detail">
+        <mat-icon class="icon-property" fontSet="material-symbols-outlined" aria-hidden="true">home_work</mat-icon>
+        <div>
+          <h3>Quick valuation form</h3>
+          <p>
           Enter core details to estimate current market value or rental potential.
-        </p>
-      </article>
+          </p>
+        </div>
+      </div>
 
-      <article class="valuation-section__insight-card valuation-section__insight-card--accent">
-        <span class="valuation-section__insight-kicker">Coverage</span>
-        <h3 class="valuation-section__insight-title">Multi-market ready</h3>
-        <p class="valuation-section__insight-copy">
+      <div class="valuation-section__detail">
+        <mat-icon class="icon-location" fontSet="material-symbols-outlined" aria-hidden="true">public</mat-icon>
+        <div>
+          <h3>Multi-market ready</h3>
+          <p>
           Built for different regions and currencies so you can present value ranges
           without locking the experience to one market.
-        </p>
-      </article>
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </section>

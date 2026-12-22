@@ -7,14 +7,11 @@
   height: 100%;
   overflow: hidden;
   border: 1px solid var(--border-field);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 3px 8px var(--shadow-ink-sm);
+  box-shadow: var(--shadow-soft);
   cursor: pointer;
-  transition:
-    transform 0.22s ease,
-    box-shadow 0.22s ease,
-    border-color 0.22s ease;
+  transition: box-shadow 0.22s ease, border-color 0.22s ease;
 
   &:focus-visible {
     outline: 2px solid var(--primary);
@@ -33,11 +30,6 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.35s ease;
-  }
-
-  &:hover &__image {
-    transform: scale(1.025);
   }
 
   &__badge {
@@ -147,10 +139,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease,
-      transform 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 
     .mat-icon {
       font-size: var(--font-size-body-lg);
@@ -159,7 +148,6 @@
     &:hover {
       background: var(--surface);
       color: var(--primary);
-      transform: scale(1.04);
     }
 
     &--active {
@@ -196,7 +184,7 @@
 
     .listing-card__rent-subtext {
       font-size: var(--font-size-caption);
-      color: var(--font-secondary);
+      color: var(--icon-secondary);
       font-weight: var(--font-weight-medium);
       letter-spacing: 0;
     }
@@ -265,7 +253,7 @@
       width: 0.95rem;
       height: 0.95rem;
       font-size: var(--font-size-body-sm);
-      color: var(--success);
+      color: var(--icon-success);
       flex-shrink: 0;
     }
   }
@@ -322,7 +310,7 @@
 
 @media (max-width: 991.98px) {
   .listing-card {
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
 
     &__media {
       aspect-ratio: 1.45 / 1;

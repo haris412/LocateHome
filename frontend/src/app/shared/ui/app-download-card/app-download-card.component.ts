@@ -16,4 +16,10 @@ export class AppDownloadCardComponent {
   readonly phoneImageUrl = input.required<string>();
 
   readonly featureIcons = ['search', 'favorite', 'forum', 'notifications'] as const;
+  readonly featureIconClasses = [
+    'icon-primary',
+    'icon-favourite',
+    'icon-communication',
+    'icon-notification'
+  ] as const;
 }

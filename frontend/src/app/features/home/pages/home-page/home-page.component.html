@@ -14,9 +14,9 @@
 
   <section class="home-page__band">
     <div class="home-page__container">
-      <div class="home-page__section">
+      <!-- <div class="home-page__section">
         <app-valuation-section />
-      </div>
+      </div> -->
 
       @if (hotListings().length) {
         <div class="home-page__section">
@@ -33,10 +33,12 @@
       <div class="home-page__section">
         <app-agents-section [items]="agents()" />
       </div>
+    </div>
 
-      <div class="home-page__section">
+    <div class="home-page__app-section">
+      <div class="home-page__app-container">
         <app-promo-section
-          title="The easiest way to find your perfect property."
+          title="Find your next home, wherever you are."
           description="Search, explore, and connect with trusted agents. LocateHome brings the entire real estate experience to your fingertips."
           [bullets]="appPromoBullets()"
           [featureDescriptions]="appPromoFeatureDescriptions()"

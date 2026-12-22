@@ -2,6 +2,8 @@ export interface AgentItem {
   id: string;
   name: string;
   agencyName: string;
+  agencyId?: string;
+  agencyLogoUrl?: string;
   avatarUrl: string;
 
   stats: {

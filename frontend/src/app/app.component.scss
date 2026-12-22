@@ -22,8 +22,7 @@
   animation: back-to-top-enter 180ms ease-out;
   transition:
     background-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
+    color 0.2s ease;
 
   .mat-icon {
     width: 1.35rem;
@@ -35,7 +34,6 @@
   &:hover {
     background: var(--primary);
     color: var(--surface);
-    transform: translateY(-2px);
   }
 
   &:focus-visible {

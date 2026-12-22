@@ -1,5 +1,8 @@
-<div class="section-heading">
+<div class="section-heading" [class.section-heading--large]="size() === 'large'">
   <div class="section-heading__copy flex-grow-1">
+    @if (eyebrow()) {
+      <p class="section-heading__eyebrow">{{ eyebrow() }}</p>
+    }
     <h4 class="section-heading__title">{{ title() }}</h4>
 
     @if (subtitle()) {
@@ -9,7 +12,10 @@
 
   @if (linkLabel()) {
   <a class="section-heading__link"
-     [routerLink]="linkHref() || null">{{ linkLabel() }}</a>
+     [routerLink]="linkHref() || null">
+    <span>{{ linkLabel() }}</span>
+    <mat-icon class="icon-primary" fontSet="material-symbols-outlined" aria-hidden="true">arrow_forward</mat-icon>
+  </a>
   }
   @if (subText()) {
   <p class="section-heading__subtext">

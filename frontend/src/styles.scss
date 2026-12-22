@@ -7,7 +7,7 @@
 }
 
 html {
-  color-scheme: light dark;
+  color-scheme: light;
 
   @include mat.theme(
     (
@@ -55,6 +55,12 @@ html {
 :root {
   --font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, sans-serif;
 
+  /* Public layout */
+  --content-max-width: 1440px;
+  --content-gutter: clamp(1rem, 3vw, 2rem);
+  --section-space: clamp(3rem, 6vw, 5.5rem);
+  --grid-gap: clamp(1rem, 2vw, 1.5rem);
+
   /* Typography */
   --font-size-display: clamp(2.25rem, 3.5vw, 3rem);
   --font-size-h1: clamp(2rem, 3vw, 2.5rem);
@@ -84,10 +90,15 @@ html {
   /* Brand */
   --primary: rgb(18, 64, 118); /* #124076 */
   --primary-hover: rgb(15, 54, 100); /* #0F3664 */
-  --primary-strong: rgb(11, 41, 78); /* #0B294E */
-  --primary-soft: rgb(231, 238, 247); /* #E7EEF7 */
-  --primary-soft-hover: rgb(219, 230, 243); /* #DBE6F3 */
-  --primary-cta-hover: rgb(28, 83, 144); /* #1C5390 */
+  --primary-pressed: rgb(11, 41, 78); /* #0B294E */
+  --primary-subtle: rgb(231, 238, 247); /* #E7EEF7 */
+  --primary-contrast: rgb(255, 255, 255); /* #FFFFFF */
+
+  /* Compatibility aliases for existing public component styles. */
+  --primary-strong: var(--primary-pressed);
+  --primary-soft: var(--primary-subtle);
+  --primary-soft-hover: var(--primary-subtle);
+  --primary-cta-hover: var(--primary-hover);
 
   --secondary: rgb(231, 235, 241); /* refined blue-gray */
   --tertiary: rgb(247, 249, 252); /* pale app surface */
@@ -96,11 +107,46 @@ html {
   --font-main: rgb(24, 29, 36); /* refined near-black */
   --font-secondary: rgb(92, 99, 112); /* soft slate gray */
 
+  /* Icon roles */
+  --icon-primary: var(--primary);
+  --icon-secondary: var(--font-secondary);
+  --icon-success: var(--accent-green);
+  --icon-warning: var(--accent-amber);
+  --icon-error: var(--error-strong);
+  --icon-neutral: currentColor;
+  --icon-person: var(--icon-primary);
+  --icon-agency: var(--icon-primary);
+  --icon-location: var(--accent-blue);
+  --icon-contact: var(--accent-green);
+  --icon-communication: var(--accent-cyan);
+  --icon-calendar: var(--accent-violet);
+  --icon-property: var(--icon-primary);
+  --icon-amenity: var(--accent-teal);
+  --icon-financial: var(--accent-green);
+  --icon-notification: var(--accent-amber);
+  --icon-favourite: var(--accent-rose);
+  --icon-verification: var(--accent-green);
+  --icon-search: var(--icon-primary);
+  --icon-rating: var(--accent-amber);
+  --icon-email: var(--accent-cyan);
+  --icon-navigation: currentColor;
+  --icon-specification: var(--accent-teal);
+
+  /* Functional accent primitives */
+  --accent-blue: rgb(37, 99, 235);
+  --accent-green: rgb(21, 128, 61);
+  --accent-cyan: rgb(3, 105, 161);
+  --accent-indigo: rgb(79, 70, 229);
+  --accent-violet: rgb(124, 58, 237);
+  --accent-teal: rgb(15, 118, 110);
+  --accent-amber: rgb(180, 83, 9);
+  --accent-rose: rgb(190, 24, 93);
+
   /* Surfaces */
   --surface: rgb(255, 255, 255); /* #FFFFFF */
   --surface-soft: rgb(249, 250, 252); /* #F9FAFC */
   --surface-muted: rgb(244, 246, 249); /* #F4F6F9 */
-  --surface-page: rgb(248, 249, 251); /* #F8F9FB */
+  --surface-page: rgb(244, 246, 249); /* canonical public page background */
   --surface-disabled: rgb(214, 218, 225); /* #D6DAE1 */
   --surface-footer: rgb(18, 24, 33); /* deep charcoal footer */
 
@@ -279,6 +325,14 @@ html {
   );
 }
 
+/* Bootstrap's utility container is the shared public-page grid. */
+.container {
+  width: min(100%, var(--content-max-width));
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding-inline: var(--content-gutter);
+}
+
 html,
 body {
   height: 100%;
@@ -303,7 +357,7 @@ h5,
 h6 {
   margin: 0;
   color: var(--font-main);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-heading);
 }
 
@@ -373,11 +427,57 @@ textarea,
   font-family: var(--font-family) !important;
 }
 
+button,
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-outlined-button,
+.mat-mdc-unelevated-button {
+  font-weight: var(--font-weight-medium);
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 32%, transparent);
+  outline-offset: 2px;
+}
+
 .mat-icon {
   display: flex !important;
   align-items: center;
   justify-content: center;
+  color: currentColor;
 }
+
+/* The Material icon service assigns this attribute from the actual ligature
+   name, so the same glyph has the same colour in every component. Inline
+   colour is used by the service so component-scoped rules cannot silently
+   change a glyph's semantic colour. Filled controls are explicitly allowed to
+   inherit their foreground for contrast. */
+.mat-icon[data-icon-glyph] {
+  color: var(--icon-navigation);
+}
+
+.icon-primary { color: var(--icon-primary); }
+.icon-secondary { color: var(--icon-secondary); }
+.icon-success { color: var(--icon-success); }
+.icon-warning { color: var(--icon-warning); }
+.icon-error { color: var(--icon-error); }
+.icon-person { color: var(--icon-person); }
+.icon-agency { color: var(--icon-agency); }
+.icon-location { color: var(--icon-location); }
+.icon-contact { color: var(--icon-contact); }
+.icon-communication { color: var(--icon-communication); }
+.icon-calendar { color: var(--icon-calendar); }
+.icon-property { color: var(--icon-property); }
+.icon-amenity { color: var(--icon-amenity); }
+.icon-financial { color: var(--icon-financial); }
+.icon-notification { color: var(--icon-notification); }
+.icon-favourite { color: var(--icon-favourite); }
+.icon-verification { color: var(--icon-verification); }
+.icon-search { color: var(--icon-search); }
+.icon-rating { color: var(--icon-rating); }
+.icon-email { color: var(--icon-email); }
+.icon-navigation { color: var(--icon-navigation); }
+.icon-specification { color: var(--icon-specification); }
 
 /* Use one consistent suffix chevron for every application dropdown. */
 .select-with-chevron .mat-mdc-select-arrow {
@@ -472,7 +572,7 @@ mat-error {
 .section-card {
   background: var(--surface);
   border: 1px solid var(--border-card-soft);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-soft);
 }
 

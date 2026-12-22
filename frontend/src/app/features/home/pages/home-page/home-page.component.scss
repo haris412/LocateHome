@@ -1,16 +1,20 @@
 .home-page {
   &__container {
-    width: min(100%, 1440px);
+    width: min(100%, var(--content-max-width));
     margin-inline: auto;
-    padding-inline: 1rem;
+    padding-inline: var(--content-gutter);
+  }
 
-    @media (min-width: 768px) {
-      padding-inline: 1.5rem;
-    }
+  &__app-section {
+    width: 100%;
+    padding-block: 0;
+    background: var(--primary-subtle);
+  }
 
-    @media (min-width: 1200px) {
-      padding-inline: 2rem;
-    }
+  &__app-container {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 0;
   }
 
   &__hero-band {
@@ -20,15 +24,7 @@
   }
 
   &__section {
-    margin-top: 3rem;
-
-    &:first-child {
-      margin-top: 0;
-    }
-
-    &-heading {
-      margin-bottom: 3rem;
-    }
+    padding-block: 2.5rem;
   }
 
   &__filter {
@@ -39,8 +35,7 @@
 
   &__band {
     width: 100%;
-    padding-block: 3rem;
-    background: var(--surface);
+    padding-block: 0;
 
     &--soft {
       background: color-mix(in srgb, var(--secondary) 58%, var(--surface) 42%);
@@ -59,7 +54,7 @@
 @media (max-width: 767.98px) {
   .home-page {
     &__section {
-      margin-top: 2.5rem;
+      padding-block: 2rem;
     }
 
     &__filter {
@@ -67,7 +62,11 @@
     }
 
     &__band {
-      padding-block: 4.5rem;
+      padding-block: 0;
+    }
+
+    &__app-section {
+      padding-block: 0;
     }
   }
 }

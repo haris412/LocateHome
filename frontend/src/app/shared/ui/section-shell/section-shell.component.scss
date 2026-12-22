@@ -1,6 +1,6 @@
 .section-shell {
-  padding: 2rem;
-  border-radius: 2rem;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   border: 1px solid var(--border-soft);
   height: 100%;
@@ -12,8 +12,8 @@
   &--dark-gradient {
     background: linear-gradient(
       to bottom right,
-      #0f1f1b 0%,
-      #2e839a 100%
+      var(--gradient-primary-start) 0%,
+      var(--gradient-primary-end) 100%
     );
     border: 0;
     color: var(--surface);
@@ -27,6 +27,6 @@
 @media (max-width: 767.98px) {
   .section-shell {
     padding: 1.25rem;
-    border-radius: 1.5rem;
+    border-radius: var(--radius-md);
   }
 }

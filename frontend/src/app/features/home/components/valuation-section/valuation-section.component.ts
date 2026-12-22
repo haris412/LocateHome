@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { StatTileComponent } from '../../../../shared/ui/stat-tile/stat-tile.component';
 import { InfoChipComponent } from '../../../../shared/ui/info-chip/info-chip.component';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-valuation-section',
   standalone: true,
   imports: [
-    StatTileComponent,
-    InfoChipComponent
+    InfoChipComponent,
+    MatIconModule
   ],
   templateUrl: './valuation-section.component.html',
   styleUrl: './valuation-section.component.scss',
@@ -16,9 +16,9 @@ import { InfoChipComponent } from '../../../../shared/ui/info-chip/info-chip.com
 })
 export class ValuationSectionComponent {
   readonly stats = [
-    { label: 'Valuations generated', value: '12,400+' },
-    { label: 'Avg. turnaround', value: 'Under 2 min' },
-    { label: 'Regions covered', value: 'Multi-market' }
+    { label: 'Valuations generated', value: '12,400+', icon: 'query_stats', iconClass: 'icon-financial' },
+    { label: 'Avg. turnaround', value: 'Under 2 min', icon: 'schedule', iconClass: 'icon-calendar' },
+    { label: 'Regions covered', value: 'Multi-market', icon: 'location_on', iconClass: 'icon-location' }
   ];
 
 }

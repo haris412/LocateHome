@@ -62,11 +62,10 @@
     cursor: pointer;
     font-size: var(--font-size-body);
     font-weight: var(--font-weight-semibold);
-    transition: background-color 0.2s ease, transform 0.2s ease;
+    transition: background-color 0.2s ease;
 
     &:hover:not(:disabled) {
       background: var(--primary-hover);
-      transform: translateY(-1px);
     }
 
     &:focus-visible {

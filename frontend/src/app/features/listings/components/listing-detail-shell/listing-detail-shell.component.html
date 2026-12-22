@@ -1,16 +1,17 @@
 <div class="listing-detail-shell container py-3 py-lg-4">
   <!-- Top bar -->
-  <div class="listing-detail-shell__topbar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div class="d-flex flex-wrap align-items-center gap-2">
-      <button type="button"
-              class="listing-detail-shell__back-link"
-              (click)="back.emit()">
-        <mat-icon fontSet="material-symbols-outlined"
-                  inline>arrow_back</mat-icon>
-        <span>{{ vm().breadcrumbLabel || 'Back to Search Results' }}</span>
-      </button>
+  <div class="listing-detail-shell__topbar mb-3">
+    <button type="button"
+            class="listing-detail-shell__back-link"
+            aria-label="Back to listings"
+            (click)="back.emit()">
+      <mat-icon class="icon-navigation" fontSet="material-symbols-outlined"
+                inline>arrow_back</mat-icon>
+      <span>Back to listings</span>
+    </button>
 
-      <div class="listing-detail-shell__chips d-flex flex-wrap align-items-center gap-2">
+    <div class="listing-detail-shell__status-actions">
+      <div class="listing-detail-shell__chips">
         <span class="listing-detail-shell__purpose-chip"
               [class.listing-detail-shell__purpose-chip--rent]="vm().purpose === 'For Rent'"
               [class.listing-detail-shell__purpose-chip--sale]="vm().purpose === 'For Sale'">{{ vm().purpose }}</span>
@@ -18,26 +19,25 @@
           <span class="listing-detail-shell__status-chip">{{ vm().statusChip }}</span>
         }
       </div>
-    </div>
+      <div class="listing-detail-shell__utility-actions">
+        <button type="button"
+                class="listing-detail-shell__utility-btn"
+                (click)="share.emit()">
+          <mat-icon class="icon-communication" fontSet="material-symbols-outlined"
+                    inline>share</mat-icon>
+          <span>{{ vm().shareLabel || 'Share' }}</span>
+        </button>
 
-    <div class="d-flex align-items-center gap-2">
-      <button type="button"
-              class="listing-detail-shell__utility-btn"
-              (click)="share.emit()">
-        <mat-icon fontSet="material-symbols-outlined"
-                  inline>share</mat-icon>
-        <span>{{ vm().shareLabel || 'Share' }}</span>
-      </button>
-
-      <button type="button"
-              class="listing-detail-shell__utility-btn"
-              [class.listing-detail-shell__utility-btn--saved]="isSaved()"
-              (click)="save.emit()">
-        <mat-icon fontSet="material-symbols-outlined" inline>
-          {{ isSaved() ? 'favorite' : 'favorite_border' }}
-        </mat-icon>
-        <span>{{ isSaved() ? 'Saved' : (vm().saveLabel || 'Save') }}</span>
-      </button>
+        <button type="button"
+                class="listing-detail-shell__utility-btn"
+                [class.listing-detail-shell__utility-btn--saved]="isSaved()"
+                (click)="save.emit()">
+          <mat-icon class="icon-favourite" fontSet="material-symbols-outlined" inline>
+            {{ isSaved() ? 'favorite' : 'favorite_border' }}
+          </mat-icon>
+          <span>{{ isSaved() ? 'Saved' : (vm().saveLabel || 'Save') }}</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -72,7 +72,7 @@
                    target="_blank"
                    rel="noopener noreferrer"
                    class="listing-detail-shell__map-link d-inline-flex align-items-center gap-1">
-                  <mat-icon fontSet="material-symbols-outlined" inline>map</mat-icon>
+                  <mat-icon class="icon-location" fontSet="material-symbols-outlined" inline>map</mat-icon>
                   <span>View on map</span>
                 </a>
               }
@@ -81,7 +81,7 @@
             <button type="button"
                     class="listing-detail-shell__schedule-btn"
                     (click)="scheduleVisit.emit()">
-              <mat-icon fontSet="material-symbols-outlined"
+              <mat-icon class="icon-calendar" fontSet="material-symbols-outlined"
                         inline>calendar_month</mat-icon>
               <span>{{ vm().ctaLabel || 'Schedule a visit' }}</span>
             </button>
