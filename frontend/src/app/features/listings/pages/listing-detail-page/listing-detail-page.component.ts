@@ -14,14 +14,6 @@ import { ListingDetailShellComponent } from '../../components/listing-detail-she
 import { ListingsService } from '../../services/listings.service';
 import { mapApiPropertyToDetailView } from '../../utils/map-api-property-to-detail-vm';
 import { PropertyDetailViewModel } from '../../../../core/models/property-detail.vm';
-import {
-  AppointmentBookingPayload,
-  AppointmentOverlayData
-} from '../../../../core/models/appointment.models';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { ConversationService } from '../../services/conversation.service';
-import { CreateConversationDto } from '@/features/auth/models/conversation.model';
-import { ContactAgentFormData } from '@/shared/ui/contact-agent-form/contact-agent-form.component';
 import { AppointmentOverlayService } from '../../../../shared/services/appointment-overlay.service';
 import { SavedPropertiesService } from '../../../../core/services/saved-properties.service';
 import { ShareService } from '../../../../core/services/share.service';
@@ -39,9 +31,6 @@ import { ListingItem } from '../../../../core/models/listing.models';
 export class ListingDetailPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly listingsService = inject(ListingsService);
-  private readonly conversationService = inject(ConversationService);
-  private readonly snackBar = inject(MatSnackBar);
-  ;
   private readonly appointmentOverlay = inject(AppointmentOverlayService);
   private readonly savedService          = inject(SavedPropertiesService);
   private readonly shareService          = inject(ShareService);
@@ -54,23 +43,6 @@ export class ListingDetailPageComponent {
 
   /** Reactively true when the current property is in the saved list */
   readonly isSaved = computed(() => this.savedService.isSaved(this.detail()?.id ?? ''));
-
-  private buildOverlayData(detail: PropertyDetailViewModel): AppointmentOverlayData {
-    return {
-      listing: {
-        propertyId: detail.id,
-        price: detail.price,
-        address: detail.addressLine,
-        imageUrl: detail.gallery.primaryImage
-      },
-      agentName: detail.agent.name,
-      agentUserId: detail.agent.userId,
-      dateSlots: detail.appointmentDateSlots ?? [],
-      initialName: '',
-      initialEmail: detail.agent.email ?? '',
-      initialPhone: detail.agent.phone ?? ''
-    };
-  }
 
   constructor() {
     this.route.paramMap
@@ -162,15 +134,6 @@ export class ListingDetailPageComponent {
     };
   }
 
-  onScheduleVisit(): void {
-    const detail = this.detail();
-    if (!detail) return;
-
-    this.appointmentOverlay.open(this.buildOverlayData(detail), {
-      onConfirmed: payload => this.onAppointmentConfirmed(payload)
-    });
-  }
-
   onOpenGallery(): void {
     console.log('open gallery');
   }
@@ -187,40 +150,8 @@ export class ListingDetailPageComponent {
     console.log('video selected', videoId);
   }
 
-  onInquirySubmitted(inquiry: ContactAgentFormData): void {
-    console.log('inquiry submitted', inquiry);
-    let payload: CreateConversationDto = {
-      propertyId: this.detail()?.id ?? '',
-      propertyTitle: this.detail()?.listingTitle ?? '',
-      propertyPrice: this.detail()?.price ?? '',
-      recipientId: this.detail()?.agent.userId ?? '',
-      sellerName: this.detail()?.agent.name ?? '',
-      senderEmail: inquiry.email ?? '',
-      senderName: inquiry.name ?? '',
-      senderPhone: inquiry.phoneNumber ?? '',
-      message: inquiry.message ?? ''
-    };
-
-    this.conversationService.create(payload).subscribe({
-      next: (res: any) => {
-        if (res?.success) {
-          this.snackBar.open(res.message ?? 'Inquiry sent successfully.', 'Close', { duration: 4000 });
-          this.resetInquiryForm.update(v => v + 1);
-        } else {
-          this.snackBar.open(res?.message ?? 'Failed to send inquiry. Please try again.', 'Close', { duration: 4000 });
-        }
-      },
-      error: (err) => {
-        this.snackBar.open(err?.error?.message ?? 'Failed to send inquiry. Please try again.', 'Close', { duration: 4000 });
-      }
-    });
-  }
-
   onNearbyFavoriteToggled(id: string): void {
     console.log('favorite toggled', id);
   }
 
-  onAppointmentConfirmed(payload: AppointmentBookingPayload): void {
-    console.log('appointment booked', payload);
-  }
 }

@@ -52,31 +52,29 @@
       }
     </div>
 
+    <div class="agent-card__status-cluster" aria-label="Agent status">
+      @if (agent.stats.publishedListings != null) {
+        <span class="agent-card__status-item"
+              [matTooltip]="'Published listings: ' + agent.stats.publishedListings"
+              [attr.aria-label]="'Published listings: ' + agent.stats.publishedListings">
+          <mat-icon class="icon-property" fontSet="material-symbols-outlined" aria-hidden="true">home</mat-icon>
+          <strong>{{ agent.stats.publishedListings }}</strong>
+        </span>
+      }
+
+      @if (agent.stats.rating != null) {
+        <span class="agent-card__status-item"
+              [matTooltip]="'Average rating: ' + agent.stats.rating"
+              [attr.aria-label]="'Average rating: ' + agent.stats.rating">
+          <mat-icon class="icon-rating" fontSet="material-symbols-outlined" aria-hidden="true">star</mat-icon>
+          <strong>{{ agent.stats.rating }}</strong>
+        </span>
+      }
+    </div>
+
   </div>
 
   <div class="agent-card__details">
-    @if (agent.stats.publishedListings != null) {
-      <div class="agent-card__info-row agent-card__info-row--listings">
-        <span class="agent-card__info-icon" aria-hidden="true">
-          <mat-icon class="icon-property" fontSet="material-symbols-outlined">home</mat-icon>
-        </span>
-        <span class="agent-card__info-label">Published listings</span>
-        <span class="agent-card__info-value">{{ agent.stats.publishedListings }}</span>
-      </div>
-    }
-
-    @if (presentation() !== 'home') {
-      @if (agent.stats.rating != null) {
-      <div class="agent-card__rating">
-        <mat-icon class="icon-rating" fontSet="material-symbols-outlined" aria-hidden="true">star</mat-icon>
-        <span>{{ agent.stats.rating }}</span>
-        @if (agent.stats.ratingCount != null) {
-          <span class="agent-card__rating-count">({{ agent.stats.ratingCount }} reviews)</span>
-        }
-      </div>
-      }
-    }
-
     @if (agent.contact?.phone) {
       <div class="agent-card__info-row agent-card__info-row--phone">
         <span class="agent-card__info-icon" aria-hidden="true">

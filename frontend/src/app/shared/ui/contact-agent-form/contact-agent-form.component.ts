@@ -5,7 +5,8 @@ import {
   Output,
   effect,
   inject,
-  input
+  input,
+  signal
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -74,6 +75,7 @@ export class ContactAgentFormComponent {
   readonly appointmentDateSlots = input<AppointmentDateSlots[]>([]);
    readonly isSubmitting = this.inquiryService.isSubmitting;
   readonly inquiryId    = this.inquiryService.inquiryId;
+  readonly showQuestionForm = signal(false);
 
   @Output() readonly submitted = new EventEmitter<{
     name: string;
@@ -101,6 +103,15 @@ export class ContactAgentFormComponent {
 
   ngOnInit(): void {
     this.form.patchValue({ message: this.defaultMessage() });
+  }
+
+  onQuestionAction(): void {
+    if (!this.showQuestionForm()) {
+      this.showQuestionForm.set(true);
+      return;
+    }
+
+    this.submit('question');
   }
 
   // ── Actions ──────────────────────────────────────────────────────────────

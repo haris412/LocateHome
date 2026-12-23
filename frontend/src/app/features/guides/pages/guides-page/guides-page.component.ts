@@ -47,7 +47,7 @@ const GUIDE_CARDS: GuideCard[] = [
     tips: [
       'Get a professional valuation to price your property competitively.',
       'Ensure all property documents are up to date before listing.',
-      'Use LocateHome\'s verified agent network to reach serious buyers faster.',
+      'Use EstatePortal\'s verified agent network to reach serious buyers faster.',
       'Disclose any known defects or disputes to avoid legal complications later.',
       'Collect all outstanding utility bills before finalising the sale.',
       'Work with a lawyer to draft the Sale Agreement and oversee the registry process.'
@@ -59,7 +59,7 @@ const GUIDE_CARDS: GuideCard[] = [
     title:   'Working with Agents',
     summary: 'How to find a trustworthy real estate agent and get the most out of the relationship.',
     tips: [
-      'Use LocateHome\'s verified agents — they are vetted and reviewed by real users.',
+      'Use EstatePortal\'s verified agents — they are vetted and reviewed by real users.',
       'Always confirm the agent\'s credentials and agency before sharing personal details.',
       'Clarify the agent\'s commission structure upfront to avoid surprises.',
       'Ask the agent for recent transaction history in your target area.',
@@ -91,7 +91,7 @@ const GUIDE_CARDS: GuideCard[] = [
       'Cross-check property details with the local revenue office or PLRA portal.',
       'Be cautious of deals that seem significantly below market price — they rarely are legitimate.',
       'Avoid agents who refuse to show original documents or delay verification.',
-      'Only use LocateHome\'s secure platform for communication and payment initiation.',
+      'Only use EstatePortal\'s secure platform for communication and payment initiation.',
       'Report suspicious listings or agents using the Report an Issue feature on our platform.'
     ]
   }

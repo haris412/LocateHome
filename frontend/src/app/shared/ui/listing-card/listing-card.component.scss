@@ -55,24 +55,21 @@
     border: 1px solid transparent;
 
     &--featured {
-      background: var(--status-highlight-bg);
-      color: var(--status-highlight-text);
+      background: #f3c969;
+      color: #4a3508;
+      border-color: rgba(74, 53, 8, 0.18);
     }
 
     &--hot {
-      background: var(--primary);
-      color: var(--surface);
-      border-color: color-mix(in srgb, var(--primary) 74%, var(--surface) 26%);
+      background: #e86b4f;
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
     }
 
     &--new {
-      background: color-mix(
-        in srgb,
-        var(--primary-soft) 82%,
-        var(--surface) 18%
-      );
-      color: var(--primary);
-      border-color: color-mix(in srgb, var(--primary) 18%, transparent);
+      background: #e6edff;
+      color: #214f99;
+      border-color: #b9cbf5;
     }
 
     &--viewed {
@@ -81,13 +78,9 @@
     }
 
     &--verified {
-      background: color-mix(in srgb, var(--secondary) 86%, var(--surface) 14%);
-      color: var(--badge-accent-teal);
-      border-color: color-mix(
-        in srgb,
-        var(--badge-accent-teal) 16%,
-        transparent
-      );
+      background: #dff4ec;
+      color: #16704f;
+      border-color: #a9dfca;
     }
 
     &--video {
@@ -119,11 +112,13 @@
     right: 0.65rem;
     bottom: 0.65rem;
     z-index: 2;
-    min-height: 1.6rem;
-    padding: 0.25rem 0.65rem;
+    min-height: 1.8rem;
+    padding: 0.3rem 0.75rem;
     border-radius: var(--radius-pill);
-    font-size: var(--font-size-caption);
-    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-body-sm);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.01em;
+    border: 1px solid rgba(255, 255, 255, 0.34);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -133,11 +128,13 @@
     &--sale {
       background: var(--primary);
       color: var(--surface);
+      box-shadow: 0 5px 14px rgba(18, 64, 118, 0.28);
     }
 
     &--rent {
-      background: var(--badge-accent-teal);
+      background: #087f70;
       color: var(--surface);
+      box-shadow: 0 5px 14px rgba(8, 127, 112, 0.28);
     }
   }
 
@@ -242,6 +239,9 @@
       font-size: var(--font-size-body-sm);
       color: var(--font-secondary);
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 
@@ -273,6 +273,9 @@
       font-size: var(--font-size-body-sm);
       color: var(--icon-specification);
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 

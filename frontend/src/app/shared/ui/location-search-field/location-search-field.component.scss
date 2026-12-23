@@ -51,6 +51,10 @@
   .mat-icon {
     color: var(--font-secondary);
     font-size: var(--font-size-h5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
   }
 
   .mat-mdc-input-element {

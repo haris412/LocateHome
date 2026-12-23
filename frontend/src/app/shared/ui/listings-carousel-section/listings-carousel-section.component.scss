@@ -14,7 +14,7 @@
     margin: 0 0 0.45rem;
     color: var(--font-main);
     font-size: var(--font-size-h3);
-    font-weight: 800;
+    font-weight: var(--font-weight-semibold);
     line-height: 1;
   }
   &__title--small {
@@ -95,7 +95,7 @@
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
-    padding-bottom: 2rem;
+    padding-bottom: 0.75rem;
     scrollbar-gutter: stable;
 
     &::-webkit-scrollbar {
@@ -116,10 +116,10 @@
     border: 1px solid var(--border-soft);
     background: var(--surface);
     color: var(--font-main);
-    border-radius: 12px;
+    border-radius: var(--radius-field);
     min-height: 44px;
     padding: 0.75rem 1rem;
-    font-weight: 700;
+    font-weight: var(--font-weight-semibold);
     transition: 0.2s ease;
 
     &:hover {

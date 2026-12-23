@@ -14,7 +14,7 @@
     max-height: 92vh;
     background: var(--surface-dark);
     border: 1px solid var(--surface-white-08);
-    border-radius: 24px;
+    border-radius: var(--radius-xl);
     box-shadow: 0 24px 70px var(--shadow-black-overlay);
     position: relative;
     overflow: hidden;
@@ -62,7 +62,7 @@
 
   &__player {
     width: 100%;
-    max-height: 66vh;
+    max-height: 62vh;
     display: block;
     background: var(--surface-black);
   }

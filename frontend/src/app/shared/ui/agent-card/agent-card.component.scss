@@ -16,12 +16,12 @@
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: var(--shadow-soft);
+  box-shadow: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
     border-color: var(--border-soft-strong);
-    box-shadow: 0 8px 18px var(--shadow-ink-sm);
+    box-shadow: var(--shadow-soft);
   }
 
   &__top {
@@ -57,6 +57,40 @@
     min-width: 0;
   }
 
+  &__status-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex: 0 0 auto;
+    padding: 0.3rem 0.45rem;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-pill);
+    background: var(--surface-soft);
+  }
+
+  &__status-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    color: var(--font-main);
+    font-size: var(--font-size-caption);
+    line-height: 1;
+    cursor: help;
+    transition: color 0.18s ease, transform 0.18s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    mat-icon {
+      width: 0.9rem;
+      height: 0.9rem;
+      font-size: 0.9rem;
+    }
+  }
+
   &__name {
     display: flex;
     align-items: center;
@@ -65,7 +99,7 @@
     min-width: 0;
     margin: 0;
     color: var(--font-main);
-    font-size: 1.125rem;
+    font-size: var(--font-size-card-title);
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-compact);
     overflow-wrap: anywhere;

@@ -1,14 +1,14 @@
 .info-card {
   background: var(--surface);
   border: 1px solid var(--border-soft);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-soft);
-  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  padding: 1.25rem;
 
   &--compact {
-    padding: 1rem;
+    padding: 0.875rem 1rem;
     border-radius: var(--radius-lg);
-    box-shadow: 0 14px 36px var(--shadow-purple-xs);
+    box-shadow: none;
   }
 
   &--soft {

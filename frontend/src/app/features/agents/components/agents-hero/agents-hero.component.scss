@@ -1,6 +1,6 @@
 .hero {
   width: 100%;
-  padding: 4.5rem 0 5.5rem;
+  padding: 3.25rem 0 4rem;
   color: var(--surface);
   background:
     var(--gradient-radial-overlay),
@@ -59,7 +59,7 @@ p {
 
 @media (max-width: 767.98px) {
   .hero {
-    padding: 3rem 0 4rem;
+    padding: 2.25rem 0 3rem;
   }
 
   h1 {

@@ -70,15 +70,44 @@
     z-index: 2;
   }
 
+  &--toolbar {
+    ::ng-deep .mat-mdc-text-field-wrapper {
+      min-height: 48px;
+      height: 48px;
+    }
+
+    ::ng-deep .mat-mdc-form-field-infix {
+      min-height: 48px;
+      padding-top: 0.65rem !important;
+      padding-bottom: 0.35rem !important;
+    }
+
+    ::ng-deep .property-filters__purpose-tabs .segmented-tabs__button {
+      min-height: 40px;
+    }
+
+    ::ng-deep .property-filters__purpose-tabs .segmented-tabs {
+      height: 48px;
+      padding: 3px;
+    }
+
+    ::ng-deep .property-filters__purpose-tabs .segmented-tabs__pill {
+      top: 3px;
+      left: 3px;
+      width: calc((100% / var(--segmented-tab-count, 2)) - 3px);
+      height: calc(100% - 6px);
+    }
+  }
+
   &__command-bar {
-    min-height: 72px;
+    min-height: 64px;
     margin-inline: 0;
     padding: 0.7rem;
     border: 1px solid
       color-mix(in srgb, var(--border-soft) 82%, var(--surface) 18%);
     border-radius: var(--radius-lg);
     background: var(--surface);
-    box-shadow: var(--shadow-soft);
+    box-shadow: none;
   }
 
   &__primary-row {
@@ -90,17 +119,30 @@
     display: grid;
     grid-template-columns:
       minmax(10.5rem, 0.9fr)
-      minmax(19rem, 2.25fr)
-      minmax(8rem, 0.8fr)
-      minmax(10rem, 1fr)
-      minmax(8rem, 0.8fr)
+      minmax(18rem, 1.9fr)
+      minmax(11.5rem, 1.2fr)
+      minmax(9.5rem, 0.85fr)
       auto;
-    align-items: end;
+    align-items: stretch;
     gap: 0.65rem;
   }
 
   &__toolbar-field {
     min-width: 0;
+    display: flex;
+    align-items: flex-end;
+
+    app-filter-select {
+      width: 100%;
+    }
+  }
+
+  &__toolbar-field--price {
+    min-width: 12rem;
+  }
+
+  &__toolbar-field--property-type {
+    min-width: 9.5rem;
   }
 
   &__toolbar-row &__purpose-field,
@@ -122,6 +164,12 @@
 
   &__purpose-field {
     padding-inline-end: 0.9rem;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  &__purpose-tabs {
+    width: 100%;
   }
 
   &__purpose-tabs {
@@ -153,6 +201,10 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+
+    app-location-search-field {
+      width: 100%;
+    }
   }
 
   &__price-row {
@@ -383,6 +435,13 @@
 
   &__more-control {
     position: relative;
+    display: flex;
+    align-items: flex-end;
+
+    .property-filters__more-trigger {
+      width: 100%;
+      min-height: 48px;
+    }
   }
 
   &__more-label {
@@ -422,6 +481,10 @@
       height: 1.1rem;
       font-size: var(--font-size-body-lg);
       margin: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
     }
   }
 

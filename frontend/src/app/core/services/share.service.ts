@@ -71,7 +71,7 @@ export class ShareService {
 
     if (specs) lines.push(``, specs);
 
-    lines.push(``, `View on LocateHome 👇`, url);
+    lines.push(``, `View on EstatePortal 👇`, url);
 
     return lines.join('\n');
   }

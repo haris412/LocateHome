@@ -62,6 +62,8 @@ function amenityItems(property: ListingsApiProperty): PropertyAmenityItem[] {
 }
 
 export function mapApiPropertyToDetailView(property: ListingsApiProperty): PropertyDetailViewModel {
+  const areaValue = `${property.areaSize ?? ''} ${property.areaUnit ?? ''}`.trim();
+  const propertyType = property.propertyType?.trim() ?? '';
   const sortedImages = [...property.images].sort((a, b) => a.orderIndex - b.orderIndex);
   const thumb = sortedImages.find((img) => img.isThumbnail) ?? sortedImages[0];
   const imageUrls = sortedImages.map((img) => resolvePropertyImageUrlForDisplay(img.url));
@@ -122,12 +124,8 @@ export function mapApiPropertyToDetailView(property: ListingsApiProperty): Prope
     stats: [
       { value: String(property.numBedrooms), label: 'Bedrooms', icon: 'bed' },
       { value: String(property.numBathrooms), label: 'Bathrooms', icon: 'bathtub' },
-      {
-        value: `${property.areaSize} ${property.areaUnit}`,
-        label: 'Living area',
-        icon: 'square_foot'
-      },
-      { value: property.propertyType, label: 'Type', icon: 'apartment' }
+      ...(areaValue ? [{ value: areaValue, label: 'Living area', icon: 'straighten' }] : []),
+      ...(propertyType ? [{ value: propertyType, label: 'Type', icon: 'apartment' }] : [])
     ],
     about: {
       title: 'About this property',
@@ -150,7 +148,7 @@ export function mapApiPropertyToDetailView(property: ListingsApiProperty): Prope
     },
     inquiry: {
       submitLabel: 'Request a tour',
-      secondary1: 'Book appointment',
+      secondary1: 'Request a tour',
       secondary2: 'Ask a question',
       defaultMessage: `I am interested in ${property.listingTitle} and would like to schedule a tour.`
     }

@@ -61,7 +61,7 @@
           }
 
           @if (priceField(); as field) {
-          <div class="property-filters__toolbar-field">
+          <div class="property-filters__toolbar-field property-filters__toolbar-field--price">
             <app-filter-select [config]="field"
                                [listingPageField]="true"
                                (valueChanged)="updateField($event)" />
@@ -69,7 +69,7 @@
           }
 
           @if (propertyTypeField(); as field) {
-          <div class="property-filters__toolbar-field">
+          <div class="property-filters__toolbar-field property-filters__toolbar-field--property-type">
             <app-filter-select [config]="field"
                                [listingPageField]="true"
                                (valueChanged)="updateField($event)" />

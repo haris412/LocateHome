@@ -38,8 +38,8 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 1.5rem;
-    padding: 2rem;
+    gap: 1.25rem;
+    padding: 1.5rem;
     overflow: hidden;
     border-radius: var(--radius-xl);
     color: var(--surface);
@@ -52,8 +52,8 @@
 
   &__avatar,
   &__avatar-placeholder {
-    width: 8rem;
-    height: 8rem;
+    width: 6.5rem;
+    height: 6.5rem;
     border: 4px solid var(--surface-white-45);
     border-radius: var(--radius-pill);
     background: var(--surface);
@@ -119,7 +119,7 @@
     margin-top: 0.5rem;
     overflow-wrap: anywhere;
     color: var(--surface);
-    font-size: var(--font-size-h1);
+    font-size: var(--font-size-page-title);
   }
 
   &__agency {
@@ -187,8 +187,8 @@
   }
 
   &__specialties {
-    margin-top: 1.5rem;
-    padding-top: 1.25rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
     border-top: 1px solid var(--border-soft);
 
     h3 {

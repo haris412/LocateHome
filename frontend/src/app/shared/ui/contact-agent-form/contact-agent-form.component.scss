@@ -1,5 +1,8 @@
 .agent-form {
   &__profile {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
     margin-bottom: 1rem;
   }
 
@@ -9,13 +12,21 @@
     justify-content: center;
     width: 3.5rem;
     height: 3.5rem;
-    border-radius: 50%;
+    border-radius: var(--radius-lg);
     object-fit: cover;
-    border: 3px solid var(--surface-soft);
+    border: 1px solid var(--border-soft);
+    background: var(--primary-subtle);
+  }
+
+  &__identity {
+    min-width: 0;
+    flex: 1 1 auto;
   }
   &__icon {
     font-size: 1.5rem;
-    color: var(--font-secondary);
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--icon-person);
   }
 
   &__name {
@@ -24,7 +35,19 @@
     gap: 0.35rem;
     color: var(--font-main);
     font-size: var(--font-size-h4);
-    font-weight: 800;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__metrics {
+    display: flex;
+    align-items: stretch;
+    gap: 0.6rem;
+    align-self: flex-start;
+    margin-left: auto;
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-pill);
+    background: var(--surface-soft);
   }
 
   &__verified {
@@ -53,35 +76,70 @@
   &__fields {
     display: grid;
     gap: 0.4rem;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: max-height 0.42s ease, opacity 0.25s ease, margin 0.42s ease, visibility 0s linear 0.42s;
+
+    &--open {
+      max-height: 42rem;
+      margin-bottom: 0.75rem;
+      opacity: 1;
+      visibility: visible;
+      transition: max-height 0.5s ease, opacity 0.3s ease, margin 0.5s ease, visibility 0s linear 0s;
+    }
+  }
+
+  &__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
   }
 
   &__metric {
-    background: var(--tertiary);
-    border: 1px solid var(--border-soft);
-    border-radius: 12px;
-    padding: 0.85rem 0.5rem;
-    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    min-width: 0;
+    color: var(--font-main);
+    cursor: help;
+    transition: color 0.18s ease, transform 0.18s ease;
+
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-2px);
+      color: var(--primary);
+    }
+
+    &-icon {
+      width: 1rem;
+      height: 1rem;
+      font-size: 1rem;
+    }
 
     strong {
       display: block;
       color: var(--font-main);
-      font-size: var(--font-size-body);
-      font-weight: 800;
+      font-size: var(--font-size-body-sm);
+      font-weight: var(--font-weight-semibold);
     }
 
     span {
-      color: var(--font-secondary);
-      font-size: var(--font-size-body-sm);
+      color: inherit;
+      font-size: var(--font-size-caption);
+      white-space: nowrap;
     }
   }
   &__primary-btn {
     width: 100%;
     min-height: 48px;
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--radius-field);
     background: var(--primary);
     color: var(--surface);
-    font-weight: 700;
+    font-weight: var(--font-weight-semibold);
     transition: box-shadow 0.22s ease;
 
     &:hover {
@@ -91,7 +149,7 @@
   &__secondary-btn {
     min-height: 44px;
     border: 1px solid var(--border-soft);
-    border-radius: 12px;
+    border-radius: var(--radius-field);
     background: var(--surface);
     color: var(--font-main);
     font-weight: 600;
@@ -114,9 +172,15 @@
       margin-bottom: 0.75rem;
     }
 
+    &__metrics {
+      gap: 0.45rem;
+      padding: 0.35rem 0.45rem;
+    }
+
     &__avatar {
       width: 3rem;
       height: 3rem;
+      border-radius: var(--radius-lg);
     }
 
     &__name {
@@ -137,16 +201,13 @@
       gap: 0.25rem;
     }
 
+    &__actions {
+      gap: 0.4rem;
+      margin-bottom: 0.6rem;
+    }
+
     &__metric {
-      padding: 0.7rem 0.45rem;
-
-      strong {
-        font-size: var(--font-size-body-sm);
-      }
-
-      span {
-        font-size: var(--font-size-caption);
-      }
+      gap: 0.2rem;
     }
 
     &__primary-btn {
@@ -158,5 +219,21 @@
       min-height: 40px;
       font-size: var(--font-size-body-sm);
     }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .agent-form__profile {
+    flex-wrap: wrap;
+  }
+
+  .agent-form__metrics {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+
+  .agent-form__metric {
+    flex: 1 1 0;
   }
 }

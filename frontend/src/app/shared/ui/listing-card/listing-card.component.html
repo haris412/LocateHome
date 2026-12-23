@@ -12,7 +12,7 @@
          [src]="displayImageUrl()"
          [alt]="item().title" />
 
-    @if (item().badge) {
+    @if (item().badge && item().badge !== 'For Sale' && item().badge !== 'For Rent') {
     <span class="listing-card__badge"
           [class.listing-card__badge--featured]="item().badgeVariant === 'featured'"
           [class.listing-card__badge--hot]="item().badgeVariant === 'hot'"
@@ -26,7 +26,8 @@
 
     <span class="listing-card__purpose-pill"
           [class.listing-card__purpose-pill--rent]="item().rent"
-          [class.listing-card__purpose-pill--sale]="!item().rent">
+          [class.listing-card__purpose-pill--sale]="!item().rent"
+          [attr.aria-label]="item().rent ? 'For Rent' : 'For Sale'">
       {{ item().rent ? 'For Rent' : 'For Sale' }}
     </span>
 

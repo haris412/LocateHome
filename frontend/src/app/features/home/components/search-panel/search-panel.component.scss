@@ -30,11 +30,11 @@
   &__tabs-wrap {
     display: flex;
     justify-content: center;
-    margin-bottom: 1.6rem;
+    margin-bottom: 1rem;
   }
 
   &__tabs {
-    width: min(420px, 100%);
+    width: min(360px, 100%);
     --segmented-tabs-bg: color-mix(
       in srgb,
       var(--surface-frost) 16%,
@@ -51,7 +51,7 @@
   }
 
   &__command-bar {
-    min-height: 96px;
+    min-height: 82px;
     display: grid;
     grid-template-columns: minmax(280px, 1fr) 150px;
     align-items: center;
@@ -74,8 +74,6 @@
     border-inline-end: 1px solid var(--border-soft);
 
     > .mat-icon {
-      width: 1.45rem;
-      height: 1.45rem;
       font-size: var(--font-size-h3);
       color: var(--icon-location);
     }

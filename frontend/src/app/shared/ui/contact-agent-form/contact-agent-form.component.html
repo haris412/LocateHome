@@ -1,12 +1,12 @@
 <app-info-card>
   <div class="agent-form">
-    <div class="agent-form__profile d-flex align-items-center gap-3">
+    <div class="agent-form__profile">
       <div class="agent-form__avatar">
         <mat-icon fontSet="material-symbols-outlined" class="agent-form__icon" inline> person</mat-icon>
       </div>
       <!-- <img class="agent-form__avatar" [src]="agent().imageUrl" [alt]="agent().name" /> -->
 
-      <div>
+      <div class="agent-form__identity">
         <h3 class="agent-form__name mb-0">
           {{ agent().name }}
           @if (agent().verified) {
@@ -29,6 +29,23 @@
         </h3>
         <p class="agent-form__role mb-0">{{ agent().role }}</p>
       </div>
+
+      <div class="agent-form__metrics" aria-label="Agent highlights">
+        <div class="agent-form__metric" matTooltip="Agent rating" aria-label="Agent rating">
+          <mat-icon class="agent-form__metric-icon icon-rating" fontSet="material-symbols-outlined" aria-hidden="true">star</mat-icon>
+          <strong>{{ agent().rating || '4.9' }}</strong>
+        </div>
+
+        <div class="agent-form__metric" matTooltip="Published listings" aria-label="Published listings">
+          <mat-icon class="agent-form__metric-icon icon-property" fontSet="material-symbols-outlined" aria-hidden="true">home</mat-icon>
+          <strong>{{ agent().listings || '42' }}</strong>
+        </div>
+
+        <div class="agent-form__metric" matTooltip="Average response time" aria-label="Average response time">
+          <mat-icon class="agent-form__metric-icon icon-calendar" fontSet="material-symbols-outlined" aria-hidden="true">schedule</mat-icon>
+          <strong>{{ agent().responseTime || '12m' }}</strong>
+        </div>
+      </div>
     </div>
 
     @if (agent().blurb) {
@@ -41,7 +58,11 @@
       </p>
     }
 
-    <form [formGroup]="form" class="agent-form__fields" (ngSubmit)="submit('tour')">
+    <form [formGroup]="form"
+          class="agent-form__fields"
+          [class.agent-form__fields--open]="showQuestionForm()"
+          [attr.aria-hidden]="!showQuestionForm()"
+          (ngSubmit)="submit('question')">
         <mat-form-field appearance="outline" class="w-100">
           <mat-label>Your name</mat-label>
           <input matInput formControlName="name" />
@@ -81,53 +102,32 @@
           }
         </mat-form-field>
 
-        <button type="submit"
+        <button type="submit" hidden
                 class="agent-form__primary-btn w-100"
                 [disabled]="isSubmitting()">
           {{ isSubmitting() ? 'Submitting…' : submitLabel() }}
         </button>
       </form>
 
-      <div class="agent-form__secondary d-grid gap-2 mt-3">
-        <button
-          type="button"
-          class="agent-form__secondary-btn"
-          [disabled]="isSubmitting()"
-          (click)="openBookAppointmentOverlay()">
-          {{ secondary1() }}
-        </button>
+    <div class="agent-form__actions">
+      <button
+        type="button"
+        class="agent-form__primary-btn"
+        [disabled]="isSubmitting()"
+        (click)="openBookAppointmentOverlay()">
+        {{ secondary1() }}
+      </button>
 
-        <button
-          type="button"
-          class="agent-form__secondary-btn"
-          [disabled]="isSubmitting()"
-          (click)="submit('question')">
-          {{ secondary2() }}
-        </button>
-      </div>
-
-    <div class="row g-2 mt-3">
-      <div class="col-4">
-        <div class="agent-form__metric">
-          <strong>{{ agent().rating || '4.9' }}</strong>
-          <span>Rating</span>
-        </div>
-      </div>
-
-      <div class="col-4">
-        <div class="agent-form__metric">
-          <strong>{{ agent().listings || '42' }}</strong>
-          <span>Listings</span>
-        </div>
-      </div>
-
-      <div class="col-4">
-        <div class="agent-form__metric">
-          <strong>{{ agent().responseTime || '12m' }}</strong>
-          <span>Response</span>
-        </div>
-      </div>
+      <button
+        type="button"
+        class="agent-form__secondary-btn"
+        [disabled]="isSubmitting()"
+        [attr.aria-expanded]="showQuestionForm()"
+        (click)="onQuestionAction()">
+        {{ secondary2() }}
+      </button>
     </div>
+
   </div>
 </app-info-card>
 

@@ -8,7 +8,7 @@
   background: var(--surface-page);
 
   &__hero {
-    padding: 4.5rem 0 5.5rem;
+    padding: 3.25rem 0 4rem;
     color: var(--surface);
     background:
       var(--gradient-radial-overlay),
@@ -92,7 +92,7 @@
 
   &__body {
     position: relative;
-    margin-top: -2rem;
+    margin-top: -1.5rem;
   }
 }
 
@@ -101,7 +101,7 @@
     padding-bottom: 3rem;
 
     &__hero {
-      padding: 3rem 0 4rem;
+      padding: 2.25rem 0 3rem;
     }
 
     &__heading {

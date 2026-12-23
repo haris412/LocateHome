@@ -27,8 +27,8 @@
     max-height: min(92vh, 900px);
     background: var(--surface);
     border: 1px solid var(--border-soft);
-    border-radius: 28px;
-    box-shadow: 0 24px 80px var(--shadow-purple-md);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 18px 56px var(--shadow-black-overlay);
     overflow: hidden;
     display: flex;
     flex-direction: column;

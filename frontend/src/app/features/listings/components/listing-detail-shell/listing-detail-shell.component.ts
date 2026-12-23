@@ -14,7 +14,6 @@ import { ListingCardComponent } from '../../../../shared/ui/listing-card/listing
 import { SectionHeadingComponent } from 'src/app/shared/ui/section-heading/section-heading.component';
 import { StatCardComponent } from 'src/app/shared/ui/stat-card/stat-card.component';
 import { ListingsCarouselSectionComponent } from 'src/app/shared/ui/listings-carousel-section/listings-carousel-section.component';
-import { AppointmentBookingPayload } from 'src/app/core/models/appointment.models';
 
 @Component({
   selector: 'app-listing-detail-shell',
@@ -43,12 +42,10 @@ export class ListingDetailShellComponent {
   @Output() readonly back = new EventEmitter<void>();
   @Output() readonly share = new EventEmitter<void>();
   @Output() readonly save = new EventEmitter<void>();
-  @Output() readonly scheduleVisit = new EventEmitter<void>();
   @Output() readonly openGallery = new EventEmitter<void>();
   @Output() readonly playVideo = new EventEmitter<void>();
   @Output() readonly viewAllVideos = new EventEmitter<void>();
   @Output() readonly videoSelected = new EventEmitter<string>();
   @Output() readonly nearbyCardClicked = new EventEmitter<string>();
   @Output() readonly nearbyFavoriteToggled = new EventEmitter<string>();
-  @Output() readonly appointmentBooked = new EventEmitter<AppointmentBookingPayload>();
 }

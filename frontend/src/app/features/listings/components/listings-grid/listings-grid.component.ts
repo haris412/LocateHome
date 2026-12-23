@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Output, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Output, computed, input } from '@angular/core';
 import { ListingItem } from '../../../../core/models/listing.models';
 import { ListingCardComponent } from '../../../../shared/ui/listing-card/listing-card.component';
 
@@ -13,6 +13,13 @@ import { ListingCardComponent } from '../../../../shared/ui/listing-card/listing
 export class ListingsGridComponent {
   readonly items = input.required<readonly ListingItem[]>();
   readonly viewMode = input<'grid' | 'list'>('grid');
+  readonly visibleItems = computed(() =>
+    this.items().filter(item =>
+      Boolean(item.id?.trim()) &&
+      [item.title, item.address, item.price, item.imageUrl]
+        .some(value => String(value ?? '').trim().length > 0)
+    )
+  );
 
   @Output() readonly cardClicked = new EventEmitter<string>();
   @Output() readonly favoriteToggled = new EventEmitter<string>();
