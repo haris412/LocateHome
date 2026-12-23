@@ -4,7 +4,11 @@
       backgroundImageUrl="assets/images/home/hero-section.jpg"
       title="Discover Your Perfect Home"
       subtitle="Watch guided video tours of exclusive properties tailored to your lifestyle.">
-      <app-search-panel hero-search (search)="onSearchRequested($event)" />
+      <app-search-panel
+        hero-search
+        (search)="onSearchRequested($event)"
+        (locationSelected)="onAgentLocationSelected($event)"
+      />
     </app-hero-section>
   </section>
 
