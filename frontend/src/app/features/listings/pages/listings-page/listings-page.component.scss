@@ -1,10 +1,10 @@
 .listings-page {
   display: grid;
-  gap: var(--grid-gap);
+  gap: 1rem;
   width: min(100%, var(--content-max-width));
   margin-inline: auto;
   padding-inline: var(--content-gutter);
-  padding-block: 2rem;
+  padding-block: 1.5rem;
 
   @media (min-width: 768px) {
     padding-inline: var(--content-gutter);
@@ -39,6 +39,6 @@
   &__pagination {
     display: flex;
     justify-content: center;
-    padding-top: 0.75rem;
+    padding-top: 0.5rem;
   }
 }

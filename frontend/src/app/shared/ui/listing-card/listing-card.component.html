@@ -18,7 +18,8 @@
           [class.listing-card__badge--hot]="item().badgeVariant === 'hot'"
           [class.listing-card__badge--viewed]="item().badgeVariant === 'viewed'"
           [class.listing-card__badge--new]="item().badgeVariant === 'new'"
-          [class.listing-card__badge--verified]="item().badgeVariant === 'verified'">
+          [class.listing-card__badge--verified]="item().badgeVariant === 'verified'"
+          [class.listing-card__badge--video]="item().badge?.toLowerCase() === 'video tour'">
       {{ item().badge === 'For Sale' || item().badge === 'For Rent' ? '': item().badge }}
     </span>
     }
@@ -32,9 +33,10 @@
     <button type="button"
             class="listing-card__favorite"
             [class.listing-card__favorite--active]="item().favorite"
+            [attr.aria-label]="item().favorite ? 'Remove from favourites' : 'Add to favourites'"
             (click)="onFavoriteClick($event)">
-      <mat-icon class="icon-favourite" fontSet="material-symbols-outlined"
-                class="listing-card__favorite-icon"
+      <mat-icon class="listing-card__favorite-icon icon-favourite"
+                fontSet="material-symbols-outlined"
                 [class.is-active]="item().favorite"
                 inline>
         favorite
@@ -62,6 +64,7 @@
         {{ item().title }}
       </h3>
 
+      @if (item().address.trim()) {
       <p class="listing-card__address">
         <mat-icon class="icon-location" fontSet="material-symbols-outlined"
                   inline>
@@ -73,28 +76,39 @@
           {{ item().address }}
         </span>
       </p>
+      }
     </div>
 
+    @if (item().beds !== null && item().beds !== undefined
+      || item().baths !== null && item().baths !== undefined
+      || item().area.trim()) {
     <div class="listing-card__divider"></div>
 
     <div class="listing-card__meta">
+      @if (item().beds !== null && item().beds !== undefined) {
       <span>
         <mat-icon class="icon-specification" fontSet="material-symbols-outlined"
                   inline>bed</mat-icon>
         {{ item().beds }} Beds
       </span>
+      }
 
+      @if (item().baths !== null && item().baths !== undefined) {
       <span>
         <mat-icon class="icon-specification" fontSet="material-symbols-outlined"
                   inline>bathtub</mat-icon>
         {{ item().baths }} Baths
       </span>
+      }
 
+      @if (item().area.trim()) {
       <span>
         <mat-icon class="icon-specification" fontSet="material-symbols-outlined"
                   inline>straighten</mat-icon>
         {{ item().area }}
       </span>
+      }
     </div>
+    }
   </div>
 </article>
