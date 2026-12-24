@@ -74,7 +74,8 @@ export class AgentsService {
   private readonly agenciesUrl  = `${environment.apiUrl}/api/agencies`;
 
   getAgencies(): Observable<string[]> {
-    return this.http.get<AgenciesResponse>(this.agenciesUrl).pipe(
+    const params = new HttpParams().set('limit', '100');
+    return this.http.get<AgenciesResponse>(this.agenciesUrl, { params }).pipe(
       map(res => res.data.agencies.map(a => a.name).filter(Boolean)),
       catchError(() => of([]))
     );

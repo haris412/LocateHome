@@ -15,5 +15,9 @@ export function navigationErrorHandler(error: NavigationError): void {
     route: error.url,
   });
 
-  void router.navigateByUrl('/home');
+  // Keep the attempted URL so a failed lazy load can be retried instead of
+  // bouncing the user back to /home after Buy, Search, or category navigation.
+  if (error.url && router.url !== error.url) {
+    void router.navigateByUrl(error.url);
+  }
 }
