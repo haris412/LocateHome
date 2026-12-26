@@ -9,7 +9,8 @@ import {
   effect,
   inject,
   input,
-  signal
+  signal,
+  untracked
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -33,6 +34,10 @@ import { FilterSelectComponent } from '../filter-select-card/filter-select-card.
 import { FilterChipGroupComponent } from '../filter-chip-group/filter-chip-group.component';
 import { SegmentedTabsComponent } from '../segmented-tabs/segmented-tabs.component';
 import { LocationSearchFieldComponent } from '../location-search-field/location-search-field.component';
+import {
+  PriceRangePopoverComponent,
+  PriceRangeValue
+} from '../price-range-popover/price-range-popover.component';
 export interface PropertyFilterPayload {
   mode: FilterMode;
   query: string;
@@ -102,7 +107,8 @@ interface SpeechRecognitionEventLike {
     SegmentedTabsComponent,
     FilterSelectComponent,
     FilterChipGroupComponent,
-    LocationSearchFieldComponent
+    LocationSearchFieldComponent,
+    PriceRangePopoverComponent
   ],
   templateUrl: './property-filters.component.html',
   styleUrl: './property-filters.component.scss',
@@ -133,6 +139,9 @@ export class PropertyFiltersComponent {
   readonly variant = input<'hero' | 'toolbar'>('hero');
   readonly initialMode = input<FilterMode>('buy');
   readonly searchQueryInput = input<string>('');
+  /** Applied price range from the URL (minPrice / maxPrice). */
+  readonly minPriceInput = input<number | undefined>(undefined);
+  readonly maxPriceInput = input<number | undefined>(undefined);
   readonly buyFields = input<FilterSelectConfig[]>([]);
   readonly rentFields = input<FilterSelectConfig[]>([]);
   readonly buyChips = input<FilterChipItem[]>([]);
@@ -175,8 +184,12 @@ export class PropertyFiltersComponent {
     this.activeFields().find((field) => field.id === 'area') ?? null
   );
 
-  readonly priceField = computed(() =>
-    this.activeFields().find((field) => field.id === 'price') ?? null
+  /** Applied min/max price as numbers — shown on the price popover button. */
+  readonly appliedMinPrice = computed(() =>
+    this.parseOptionalNumber(this.appliedDrawerFilters().minPrice) ?? null
+  );
+  readonly appliedMaxPrice = computed(() =>
+    this.parseOptionalNumber(this.appliedDrawerFilters().maxPrice) ?? null
   );
 
   readonly propertyTypeField = computed(() =>
@@ -268,13 +281,26 @@ export class PropertyFiltersComponent {
       this.syncSearchFieldValue(value);
     });
 
+    // Keep the applied price range in sync with the URL (refresh, back button, shared link).
+    effect(() => {
+      const min = this.minPriceInput();
+      const max = this.maxPriceInput();
+      this.appliedDrawerFilters.update((filters) => ({
+        ...filters,
+        minPrice: min !== undefined ? String(min) : '',
+        maxPrice: max !== undefined ? String(max) : ''
+      }));
+    });
+
+    // untracked(searchQuery): typing a location must not reset dropdowns the
+    // user changed but hasn't searched yet. Only new parent fields re-sync these.
     effect(() => {
       this.localBuyFields.set(
         this.buyFields().map((field) => ({
           ...field,
           value:
             field.id === 'city' || field.id === 'location'
-              ? this.searchQuery()
+              ? untracked(() => this.searchQuery())
               : field.value,
           options: [...field.options]
         }))
@@ -287,7 +313,7 @@ export class PropertyFiltersComponent {
           ...field,
           value:
             field.id === 'city' || field.id === 'location'
-              ? this.searchQuery()
+              ? untracked(() => this.searchQuery())
               : field.value,
           options: [...field.options]
         }))
@@ -325,8 +351,15 @@ export class PropertyFiltersComponent {
     }
 
     this.mode.set(mode);
-    this.appliedDrawerFilters.update((filters) => ({ ...filters, purpose: 'any' }));
-    this.emitFiltersChanged();
+    // Buy and rent use different price scales, so clear the price range on switch.
+    this.appliedDrawerFilters.update((filters) => ({
+      ...filters,
+      purpose: 'any',
+      minPrice: '',
+      maxPrice: ''
+    }));
+    // Buy/Rent tab is a main filter → search immediately.
+    this.runSearch();
   }
 
   toggleMoreFilters(event?: Event): void {
@@ -409,15 +442,9 @@ export class PropertyFiltersComponent {
       );
     }
 
-    if (payload.id === 'price') {
-      this.appliedDrawerFilters.update((filters) => ({
-        ...filters,
-        minPrice: '',
-        maxPrice: ''
-      }));
-    }
-
-    this.emitFiltersChanged();
+    // Toolbar dropdowns (e.g. property type) are main filters → search immediately.
+    // Advanced (More filters) changes still wait for the search button.
+    this.runSearch();
   }
 
   toggleChip(id: string): void {
@@ -459,6 +486,16 @@ export class PropertyFiltersComponent {
       };
     });
     this.emitFiltersChanged();
+  }
+
+  /** "Done" / "Reset" in the price popover → store the range and search. */
+  onPriceRangeChange(range: PriceRangeValue): void {
+    this.appliedDrawerFilters.update((filters) => ({
+      ...filters,
+      minPrice: range.min !== null ? String(range.min) : '',
+      maxPrice: range.max !== null ? String(range.max) : ''
+    }));
+    this.runSearch();
   }
 
   updateSearch(searchObj: any): void {
@@ -542,6 +579,7 @@ export class PropertyFiltersComponent {
     );
   }
 
+  // property filters payload creation
   private buildPayload(): PropertyFilterPayload {
     const drawer = this.appliedDrawerFilters();
     return {

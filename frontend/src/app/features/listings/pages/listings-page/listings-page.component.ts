@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, forkJoin, of } from 'rxjs';
-import { catchError, debounceTime, switchMap } from 'rxjs/operators';
+import { forkJoin, of } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 
 import { FilterChipItem, FilterSelectConfig, FilterTabItem, SortOption } from '../../../../core/models/filter.models';
 import { ListingItem } from '../../../../core/models/listing.models';
@@ -40,9 +40,13 @@ export class ListingsPageComponent {
   private readonly destroyRef     = inject(DestroyRef);
   private readonly filtersCatalog = inject(FiltersCatalogService);
 
-  private readonly filtersChanged$ = new Subject<PropertyFilterPayload>();
+  /** placeId of a location picked since the last search; undefined = location not changed. */
+  private pendingPlaceId: string | null | undefined = undefined;
 
   readonly searchQuery = signal('');
+  /** Applied price range from the URL — passed to the price range popover. */
+  readonly minPrice = signal<number | undefined>(undefined);
+  readonly maxPrice = signal<number | undefined>(undefined);
 
   readonly tabs: readonly FilterTabItem[] = [
     { id: 'buy', label: 'Buy' },
@@ -107,6 +111,10 @@ export class ListingsPageComponent {
     );
   });
 
+  /**
+   * Location typed/selected — only remember its placeId here.
+   * The URL (and API call) is updated when the user presses the search button.
+   */
   retryLoad(): void {
     this.router.navigate([], {
       relativeTo: this.route,
@@ -120,18 +128,8 @@ export class ListingsPageComponent {
   }
 
   onSearchQueryChange(search: { name: string; placeId: string | null }): void {
-    this.searchQuery.set(search.name);
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        page: 1,
-        limit: PAGE_SIZE,
-        locationName: search.name?.trim() || null,
-        // Selected suggestion → its placeId; typed text → clear the old placeId.
-        placeId: search.placeId
-      },
-      queryParamsHandling: 'merge'
-    });
+    // Selected suggestion → its placeId; typed text → null (clears the old placeId).
+    this.pendingPlaceId = search.placeId;
   }
 
   updateSort(value: string): void {
@@ -175,12 +173,6 @@ export class ListingsPageComponent {
         fields.map((f) => (f.id === 'primaryType' ? { ...f, options: typeOpts } : f))
       );
     });
-
-    // Any filter change → debounce 350ms → navigate.
-    // Rapid filter changes collapse into one navigation, keeping the URL clean.
-    this.filtersChanged$
-      .pipe(debounceTime(350), takeUntilDestroyed(this.destroyRef))
-      .subscribe((payload) => this.applyFiltersToQuery(payload));
 
     // URL params → switchMap cancels the previous in-flight API call automatically.
     this.route.queryParamMap
@@ -321,26 +313,17 @@ export class ListingsPageComponent {
     }
 
     const locationName = params.get('locationName') ?? '';
-    const buyPrice = this.priceIdFromParams(params, 'buy');
-    const rentPrice = this.priceIdFromParams(params, 'rent');
     const beds = params.get('bedrooms') ?? 'any';
     this.buyFields.update((fields) =>
-      this.patchCategoryTypeFields(fields, primary, subtype, locationName, buyPrice, beds)
+      this.patchCategoryTypeFields(fields, primary, subtype, locationName, beds)
     );
     this.rentFields.update((fields) =>
-      this.patchCategoryTypeFields(fields, primary, subtype, locationName, rentPrice, beds)
+      this.patchCategoryTypeFields(fields, primary, subtype, locationName, beds)
     );
-  }
 
-  /** Finds which price preset (low/mid/high) matches minPrice/maxPrice in the URL; 'any' if none. */
-  private priceIdFromParams(params: import('@angular/router').ParamMap, mode: 'buy' | 'rent'): string {
-    const min = this.toNumber(params.get('minPrice'));
-    const max = this.toNumber(params.get('maxPrice'));
-    for (const id of ['low', 'mid', 'high']) {
-      const range = this.mapPriceRange(id, mode);
-      if (range.minPrice === min && range.maxPrice === max) return id;
-    }
-    return 'any';
+    // Price range popover shows whatever min/max is in the URL.
+    this.minPrice.set(this.toNumber(params.get('minPrice')));
+    this.maxPrice.set(this.toNumber(params.get('maxPrice')));
   }
 
   private patchCategoryTypeFields(
@@ -348,7 +331,6 @@ export class ListingsPageComponent {
     category: string,
     subtype: string,
     locationName: string = '',
-    price: string = 'any',
     beds: string = 'any'
   ): FilterSelectConfig[] {
     const typeOpts = this.filtersCatalog.propertyTypeOptions();
@@ -365,9 +347,6 @@ export class ListingsPageComponent {
       }
       if (field.id === 'locationName') {
         return { ...field, value: locationName };
-      }
-      if (field.id === 'price') {
-        return { ...field, value: price };
       }
       if (field.id === 'beds') {
         // Fall back to 'any' if the URL value isn't an option in this mode (e.g. 4 in rent).
@@ -404,34 +383,8 @@ export class ListingsPageComponent {
       { id: '3', label: '3+ Beds' }
     ];
 
-    const priceBuy: FilterSelectConfig = {
-      id: 'price',
-      label: 'Price',
-      icon: 'monetization_on',
-      placeholder: 'Price range',
-      value: 'any',
-      options: [
-        { id: 'any', label: 'Any' },
-        { id: 'low', label: 'Under $500k' },
-        { id: 'mid', label: '$500k - $2.5M' },
-        { id: 'high', label: '$2.5M+' }
-      ]
-    };
-
-    const priceRent: FilterSelectConfig = {
-      id: 'price',
-      label: 'Rent',
-      icon: 'monetization_on',
-      placeholder: 'Monthly rent',
-      value: 'any',
-      options: [
-        { id: 'any', label: 'Any' },
-        { id: 'low', label: 'Under 30000' },
-        { id: 'mid', label: '50000 - 70000' },
-        { id: 'high', label: '100000+' }
-      ]
-    };
-
+    // Price is not a dropdown field any more — it's the price range popover
+    // in property-filters, which sends minPrice / maxPrice directly.
     const shared: FilterSelectConfig[] = [
       {
         id: 'city',
@@ -474,8 +427,7 @@ export class ListingsPageComponent {
         placeholder: 'Bedrooms',
         value: bedsDefault,
         options: mode === 'buy' ? bedsOptionsBuy : bedsOptionsRent
-      },
-      mode === 'buy' ? priceBuy : priceRent
+      }
     ];
 
     return shared;
@@ -499,12 +451,9 @@ export class ListingsPageComponent {
     return { sortBy: 'createdAt', sortOrder: 'desc' };
   }
 
-  onFiltersChanged(payload: PropertyFilterPayload): void {
-    this.filtersChanged$.next(payload);
-  }
-
+  /** Search button pressed — the only place filters are applied to the URL / API. */
   onSearchSubmitted(payload: PropertyFilterPayload): void {
-    this.filtersChanged$.next(payload);
+    this.applyFiltersToQuery(payload);
   }
 
   onPageChange(next: number): void {
@@ -523,18 +472,15 @@ export class ListingsPageComponent {
 
     const primaryType = fieldValue('primaryType');
     const subtype = fieldValue('subtype');
-    const price = fieldValue('price');
     const beds = fieldValue('beds');
     const areaRaw = fieldValue('area');
     const area =
       areaRaw && typeof areaRaw === 'string' && areaRaw.trim() !== '' ? areaRaw.trim() : null;
     const city = fieldValue('city')?.trim() || null;
 
-    const presetPrice = this.mapPriceRange(price, payload.mode);
-    const hasManualPrice =
-      payload.manualMinPrice !== undefined || payload.manualMaxPrice !== undefined;
-    const minPrice = hasManualPrice ? payload.manualMinPrice : presetPrice.minPrice;
-    const maxPrice = hasManualPrice ? payload.manualMaxPrice : presetPrice.maxPrice;
+    // Min/max typed or picked by the user in the price range popover (or More filters).
+    const minPrice = payload.manualMinPrice;
+    const maxPrice = payload.manualMaxPrice;
     const purpose =
       payload.purposeOverride !== undefined
         ? payload.purposeOverride
@@ -553,33 +499,18 @@ export class ListingsPageComponent {
       minPrice: minPrice ?? null,
       maxPrice: maxPrice ?? null,
       bedrooms: !beds || beds === 'any' ? null : beds,
-      placeId: this.route.snapshot.queryParamMap.get('placeId'),
+      placeId:
+        this.pendingPlaceId !== undefined
+          ? this.pendingPlaceId
+          : this.route.snapshot.queryParamMap.get('placeId'),
       isHot: this.route.snapshot.queryParamMap.get('isHot') === 'true' ? 'true' : null
     };
 
+    this.pendingPlaceId = undefined;
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams,
       queryParamsHandling: 'merge'
     });
-  }
-
-  private mapPriceRange(
-    priceId: string | null,
-    mode: 'buy' | 'rent'
-  ): { minPrice?: number; maxPrice?: number } {
-    if (!priceId || priceId === 'any') return {};
-
-    if (mode === 'buy') {
-      if (priceId === 'low') return { minPrice: 0, maxPrice: 500000 };
-      if (priceId === 'mid') return { minPrice: 500000, maxPrice: 2500000 };
-      if (priceId === 'high') return { minPrice: 2500000 };
-      return {};
-    }
-
-    if (priceId === 'low') return { minPrice: 0, maxPrice: 1500 };
-    if (priceId === 'mid') return { minPrice: 1500, maxPrice: 3500 };
-    if (priceId === 'high') return { minPrice: 3500 };
-    return {};
   }
 }
