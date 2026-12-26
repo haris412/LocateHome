@@ -78,6 +78,8 @@ export class ListingsPageComponent {
   readonly hotCarousel = signal<ListingItem[]>([]);
   readonly isHotBrowse = signal(false);
   readonly hotPlaceId = signal('');
+  readonly loadError = signal<string | null>(null);
+  readonly catalogError = this.filtersCatalog.hasError;
   readonly totalResults = signal(0);
   readonly page = signal(1);
   readonly pageCount = signal(1);
@@ -113,6 +115,18 @@ export class ListingsPageComponent {
    * Location typed/selected — only remember its placeId here.
    * The URL (and API call) is updated when the user presses the search button.
    */
+  retryLoad(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { retry: Date.now() },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  retryCatalog(): void {
+    this.filtersCatalog.loadCatalog();
+  }
+
   onSearchQueryChange(search: { name: string; placeId: string | null }): void {
     // Selected suggestion → its placeId; typed text → null (clears the old placeId).
     this.pendingPlaceId = search.placeId;
@@ -181,9 +195,11 @@ export class ListingsPageComponent {
             this.listingsService.saveLastPlace(query.placeId, locationName ?? undefined);
           }
 
+          this.loadError.set(null);
           const listings$ = this.listingsService.getListings(query).pipe(
             catchError((err) => {
               console.error('Failed to load listings', err);
+              this.loadError.set('Could not load properties. Please try again.');
               return of({ items: [] as ListingItem[], page: 1, totalPages: 0, total: 0 });
             })
           );
@@ -192,13 +208,14 @@ export class ListingsPageComponent {
               ? this.listingsService.getHotCarousel({
                   placeId: query.placeId,
                   purpose: query.purpose
-                })
+                }).pipe(catchError(() => of([] as ListingItem[])))
               : of([] as ListingItem[]);
 
           return forkJoin({ listings: listings$, carousel: carousel$ });
         })
       )
-      .subscribe(({ listings, carousel }) => {
+      .subscribe({
+        next: ({ listings, carousel }) => {
         const result = listings;
         const responseTotal = Number.isFinite(result.total)
           ? Math.max(0, Math.floor(result.total))
@@ -215,6 +232,12 @@ export class ListingsPageComponent {
         this.totalResults.set(responseTotal);
         this.pageCount.set(viablePageCount);
         this.page.set(Math.min(responsePage, viablePageCount));
+        },
+        error: () => {
+          this.loadError.set('Could not load properties. Please try again.');
+          this.listings.set([]);
+          this.hotCarousel.set([]);
+        }
       });
   }
 

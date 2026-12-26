@@ -1,9 +1,12 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   PLATFORM_ID,
   computed,
   inject,
+  Injector,
   output,
   signal
 } from '@angular/core';
@@ -95,10 +98,20 @@ const LANGUAGE_PACKS: Record<VoiceLang, LanguagePack> = {
 })
 export class SearchPanelComponent {
   private readonly platformId      = inject(PLATFORM_ID);
+  private readonly injector        = inject(Injector);
+  private readonly cdr             = inject(ChangeDetectorRef);
   private readonly locationCatalog = inject(LocationCatalogService);
   private readonly filtersCatalog  = inject(FiltersCatalogService);
 
   readonly search = output<SearchPayload>();
+  readonly locationSelected = output<string>();
+  readonly catalogError = this.filtersCatalog.hasError;
+  readonly priceRangesError = this.filtersCatalog.priceRangesError;
+
+  retryCatalog(): void {
+    this.filtersCatalog.loadCatalog();
+    this.filtersCatalog.loadPriceRanges();
+  }
 
   // ── Tab / mode ──────────────────────────────────────────────────────────
 
@@ -174,7 +187,9 @@ export class SearchPanelComponent {
     this.filtersCatalog.loadPriceRanges();
     this.setupSpeechRecognition();
     this.wireLocationControl();
-    this.detectUserCity();
+    // Must run after browser render/hydration. Constructor during SSR skips geolocation,
+    // and that skip never re-runs unless we schedule it for the client.
+    afterNextRender(() => this.detectUserCity(), { injector: this.injector });
   }
 
   // ── Wiring ───────────────────────────────────────────────────────────────
@@ -230,6 +245,7 @@ export class SearchPanelComponent {
     const pred = event.option.value as GooglePlacePrediction;
     if (!pred?.placeId) return;
     this.locationName.set(pred.structuredFormat.mainText.text);
+    this.locationSelected.emit(pred.structuredFormat.mainText.text);
   }
 
   onPriceRangeChange(range: PriceRange): void {
@@ -312,13 +328,21 @@ export class SearchPanelComponent {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         this.locationCatalog.reverseGeocode(coords.latitude, coords.longitude)
-          .subscribe(cityName => {
-            if (!cityName) return;
-            this.locationName.set(cityName);
-            this.locationControl.setValue(cityName, { emitEvent: false });
+          .subscribe({
+            next: (cityName) => {
+              if (!cityName) return;
+              this.locationName.set(cityName);
+              this.locationControl.setValue(cityName, { emitEvent: false });
+              this.locationCatalog.setSelectedCityName(cityName);
+              this.cdr.markForCheck();
+            },
+            error: () => {
+              // Keep the empty location field; user can type manually.
+            },
           });
       },
-      () => { /* permission denied or unavailable — stay silent */ }
+      () => { /* permission denied or unavailable — stay silent */ },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     );
   }
 

@@ -2,10 +2,8 @@ import { Injectable, signal } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  // TODO: Replace with real auth flow — set this after login API call
-  private readonly token = signal<string | null>(
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OWY1ZDdmZjVmNmI1M2E0Mzk0NDZhZWYiLCJpYXQiOjE3Nzg3NzYzNDQsImV4cCI6MTc3OTM4MTE0NH0.Wdgvu0CrOTi6kj2enTcuOBNrBm49XqpgtK15BhjHGbo'
-  );
+  // Public pages start logged-out. Set this only after a real login API call.
+  private readonly token = signal<string | null>(null);
 
   getToken(): string | null {
     return this.token();

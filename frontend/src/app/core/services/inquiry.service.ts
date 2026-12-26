@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
+import { catchError, finalize, tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { InquiryRequest, InquiryResponse } from '../models/inquiry.models';
@@ -21,13 +21,12 @@ export class InquiryService {
       .post<InquiryResponse>(`${environment.apiUrl}/api/inquiries`, payload)
       .pipe(
         tap(res => {
-          this.isSubmitting.set(false);
           this.inquiryId.set(res.data.inquiryId);
         }),
         catchError((err: HttpErrorResponse) => {
-          this.isSubmitting.set(false);
           return throwError(() => err);
-        })
+        }),
+        finalize(() => this.isSubmitting.set(false))
       );
   }
 

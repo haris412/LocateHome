@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { Subject, catchError, of } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { CategoryItem } from '@/core/models/home.models';
 import { SearchPayload } from '@/core/interfaces/search-payload.interface';
+import { AgentItem } from '@/core/models/agent.model';
 import { ListingItem } from '@/core/models/listing.models';
 import { AgentsService } from '../../../agents/services/agents.service';
 import { ListingsService } from '../../../listings/services/listings.service';
@@ -31,11 +34,13 @@ export class HomePageComponent {
   private readonly router = inject(Router);
   private readonly agentsService = inject(AgentsService);
   private readonly listingsService = inject(ListingsService);
+  private readonly agentLocation$ = new Subject<string | undefined>();
+  private currentAgentLocation: string | undefined;
 
-  readonly agents = toSignal(this.agentsService.getFeaturedAgents(), {
-    initialValue: []
-  });
+  readonly agents = signal<AgentItem[]>([]);
+  readonly agentsError = signal<string | null>(null);
   readonly hotListings = signal<ListingItem[]>([]);
+  readonly hotListingsError = signal<string | null>(null);
   readonly lastPlaceId = signal('');
   readonly lastLocationName = signal('');
 
@@ -62,13 +67,48 @@ export class HomePageComponent {
 
   constructor() {
     const last = this.listingsService.readLastPlace();
+    this.agentLocation$
+      .pipe(
+        switchMap((location) => {
+          this.agentsError.set(null);
+          return this.agentsService.getAgents({
+            page: 1,
+            limit: 3,
+            location
+          }).pipe(
+            catchError(() => {
+              this.agentsError.set('Could not load featured agents.');
+              return of({ items: [] as AgentItem[], page: 1, totalPages: 0, total: 0 });
+            })
+          );
+        }),
+        takeUntilDestroyed()
+      )
+      .subscribe((result) => this.agents.set(result.items));
+
+    this.currentAgentLocation = last?.locationName || undefined;
+    this.agentLocation$.next(this.currentAgentLocation);
+
     if (last?.placeId) {
       this.lastPlaceId.set(last.placeId);
       this.lastLocationName.set(last.locationName);
-      this.listingsService.getHotCarousel({ placeId: last.placeId }).subscribe((items) => {
-        this.hotListings.set(items);
-      });
+      this.loadHotListings(last.placeId);
     }
+  }
+
+  loadFeaturedAgents(): void {
+    this.agentLocation$.next(this.currentAgentLocation);
+  }
+
+  loadHotListings(placeId = this.lastPlaceId()): void {
+    if (!placeId) return;
+    this.hotListingsError.set(null);
+    this.listingsService.getHotCarousel({ placeId }).pipe(
+      catchError(() => {
+        this.hotListingsError.set('Could not load hot listings.');
+        return of([] as ListingItem[]);
+      })
+    ).subscribe((items) => this.hotListings.set(items));
   }
 
   onSearchRequested(payload: SearchPayload): void {
@@ -78,6 +118,14 @@ export class HomePageComponent {
     this.router.navigate(['/listings'], {
       queryParams: this.buildListingsRouteQuery(payload)
     });
+  }
+
+  onAgentLocationSelected(locationName: string): void {
+    const location = locationName.trim();
+    if (location) {
+      this.currentAgentLocation = location;
+      this.agentLocation$.next(location);
+    }
   }
 
   onCategoryCtaClicked(category: CategoryItem): void {

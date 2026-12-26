@@ -4,7 +4,11 @@
       backgroundImageUrl="assets/images/home/hero-section.jpg"
       title="Discover Your Perfect Home"
       subtitle="Watch guided video tours of exclusive properties tailored to your lifestyle.">
-      <app-search-panel hero-search (search)="onSearchRequested($event)" />
+      <app-search-panel
+        hero-search
+        (search)="onSearchRequested($event)"
+        (locationSelected)="onAgentLocationSelected($event)"
+      />
     </app-hero-section>
   </section>
 
@@ -14,7 +18,12 @@
         <app-valuation-section />
       </div>
 
-      @if (hotListings().length) {
+      @if (hotListingsError(); as err) {
+        <div class="home-page__section text-center">
+          <p class="text-danger mb-2">{{ err }}</p>
+          <button type="button" class="btn btn-outline-primary" (click)="loadHotListings()">Retry</button>
+        </div>
+      } @else if (hotListings().length) {
         <div class="home-page__section">
           <app-listings-carousel-section
             title="Hot in this area"
@@ -27,6 +36,12 @@
       }
 
       <div class="home-page__section">
+        @if (agentsError(); as err) {
+          <div class="text-center mb-3">
+            <p class="text-danger mb-2">{{ err }}</p>
+            <button type="button" class="btn btn-outline-primary" (click)="loadFeaturedAgents()">Retry</button>
+          </div>
+        }
         <app-agents-section [items]="agents()" />
       </div>
 

@@ -3,15 +3,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
-import {
-  GoogleGeocodeResponse,
-  GooglePlacePrediction
-} from '../models/google-places.models';
+import { GooglePlacePrediction } from '../models/google-places.models';
 import { environment } from '../../../environments/environment';
-
-// const PLACES_AUTOCOMPLETE_URL  = 'https://places.googleapis.com/v1/places:autocomplete';
-const GEOCODE_URL              = 'https://maps.googleapis.com/maps/api/geocode/json';
-const CITY_GEOCODE_TYPES       = new Set(['locality', 'administrative_area_level_2']);
 
 const CITY_LEVEL_TYPES = new Set([
   'locality',
@@ -21,9 +14,7 @@ const CITY_LEVEL_TYPES = new Set([
 
 @Injectable({ providedIn: 'root' })
 export class LocationCatalogService {
-  private readonly http        = inject(HttpClient);
-  private readonly apiKey      = environment.googleMapsKey ?? '';
-  private readonly countryCode = (environment.listingCountryCode ?? 'PK').toLowerCase();
+  private readonly http = inject(HttpClient);
 
   readonly selectedCityName = signal<string | null>(null);
   readonly selectedProvince = signal<string>('any');
@@ -62,23 +53,25 @@ export class LocationCatalogService {
     );
   }
 
-  /** Reverse-geocodes a lat/lng coordinate and returns the city name, or null on failure. */
+  /** Reverse-geocodes a lat/lng coordinate via backend (API key stays server-side). */
   reverseGeocode(lat: number, lng: number): Observable<string | null> {
-    return this.http.get<GoogleGeocodeResponse>(GEOCODE_URL, {
-      params: { latlng: `${lat},${lng}`, key: this.apiKey }
-    }).pipe(
-      map(res => {
-        if (res.status !== 'OK') return null;
-        for (const result of res.results) {
-          const cityComponent = result.address_components.find(c =>
-            c.types.some(t => CITY_GEOCODE_TYPES.has(t))
-          );
-          if (cityComponent) return cityComponent.long_name;
-        }
-        return null;
-      }),
-      catchError(() => of(null))
-    );
+    return this.http
+      .get<{ success?: boolean; data?: { city?: string | null }; city?: string | null }>(
+        `${environment.apiUrl}/api/places/reverse-geocode`,
+        {
+          params: { lat: String(lat), lng: String(lng) },
+        },
+      )
+      .pipe(
+        map((res) => {
+          const city = res?.data?.city ?? res?.city;
+          return typeof city === 'string' && city.trim() ? city.trim() : null;
+        }),
+        catchError((err) => {
+          console.warn('reverseGeocode failed', err);
+          return of(null);
+        }),
+      );
   }
 
   /**
