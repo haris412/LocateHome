@@ -11,14 +11,6 @@
     </button>
 
     <div class="listing-detail-shell__status-actions">
-      <div class="listing-detail-shell__chips">
-        <span class="listing-detail-shell__purpose-chip"
-              [class.listing-detail-shell__purpose-chip--rent]="vm().purpose === 'For Rent'"
-              [class.listing-detail-shell__purpose-chip--sale]="vm().purpose === 'For Sale'">{{ vm().purpose }}</span>
-        @if (vm().statusChip) {
-          <span class="listing-detail-shell__status-chip">{{ vm().statusChip }}</span>
-        }
-      </div>
       <div class="listing-detail-shell__utility-actions">
         <button type="button"
                 class="listing-detail-shell__utility-btn"
@@ -41,6 +33,31 @@
     </div>
   </div>
 
+  <section class="listing-detail-shell__identity-header">
+    <div class="listing-detail-shell__identity-kicker">
+      <app-property-badge
+        [label]="vm().purpose"
+        [variant]="vm().purpose === 'For Rent' ? 'rent' : 'sale'" />
+      @if (vm().statusChip && vm().statusChip !== 'Published') {
+        <app-property-badge [label]="vm().statusChip || ''" variant="neutral" />
+      }
+    </div>
+    <h1 class="listing-detail-shell__listing-title">{{ vm().listingTitle }}</h1>
+    <div class="listing-detail-shell__location-row">
+      <mat-icon class="icon-location" fontSet="material-symbols-outlined" inline>location_on</mat-icon>
+      <span class="listing-detail-shell__address">{{ vm().addressLine }}</span>
+      @if (vm().mapLink) {
+        <a [href]="vm().mapLink"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="listing-detail-shell__map-link">
+          <mat-icon class="icon-location" fontSet="material-symbols-outlined" inline>map</mat-icon>
+          <span>View on map</span>
+        </a>
+      }
+    </div>
+  </section>
+
   <!-- Gallery -->
   <app-media-gallery [gallery]="vm().gallery"
                      [listingTitle]="vm().listingTitle"
@@ -49,70 +66,47 @@
 
   <!-- Main content -->
   <div class="row g-3 g-xl-4 mt-2 mt-lg-3">
-    <div class="col-12 col-xl-8">
+    <div class="col-12 col-xl-8 listing-detail-shell__main-content">
       <div class="listing-detail-shell__main-stack">
-        <!-- Title, price, address -->
-        <section>
-          <h1 class="listing-detail-shell__listing-title mb-2">{{ vm().listingTitle }}</h1>
+        <!-- Commercial overview -->
+        <section class="listing-detail-shell__commercial">
+          <div class="listing-detail-shell__price-row">
+            <p class="listing-detail-shell__price">{{ vm().price }}</p>
 
-          <div class="mb-3">
-            <div>
-              <div class="listing-detail-shell__price-row">
-                <p class="listing-detail-shell__price mb-0">{{ vm().price }}</p>
-
-                @if (vm().priceSuffix) {
-                <span class="listing-detail-shell__price-suffix">{{ vm().priceSuffix }}</span>
-                }
-              </div>
-
-              <p class="listing-detail-shell__address mb-2">{{ vm().addressLine }}</p>
-
-              @if (vm().mapLink) {
-                <a [href]="vm().mapLink"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="listing-detail-shell__map-link d-inline-flex align-items-center gap-1">
-                  <mat-icon class="icon-location" fontSet="material-symbols-outlined" inline>map</mat-icon>
-                  <span>View on map</span>
-                </a>
-              }
-            </div>
-
+            @if (vm().priceSuffix) {
+            <span class="listing-detail-shell__price-suffix">{{ vm().priceSuffix }}</span>
+            }
           </div>
 
-          <div class="row g-2 listing-detail-shell__stats-grid">
+          <div class="listing-detail-shell__stats-grid" aria-label="Property specifications">
             @for (stat of vm().stats; track stat.label) {
-            <div class="col-lg-3 col-sm-6">
               <app-stat-card [value]="stat.value"
                              [label]="stat.label"
                              [icon]="stat.icon || ''" />
-            </div>
             }
           </div>
         </section>
 
         <!-- About -->
-        <section>
-          <app-info-card>
-            <app-section-heading [title]="vm().about.title || 'About this property'" />
+        <section class="listing-detail-shell__content-section">
+          <app-section-heading [title]="vm().about.title || 'About this property'" />
 
-            <div class="listing-detail-shell__rich-text">
-              @for (paragraph of vm().about.paragraphs; track $index) {
-              <p>{{ paragraph }}</p>
-              }
-            </div>
-          </app-info-card>
+          <div class="listing-detail-shell__rich-text">
+            @for (paragraph of vm().about.paragraphs; track $index) {
+            <p>{{ paragraph }}</p>
+            }
+          </div>
         </section>
 
         <!-- Amenities -->
-        <section>
+        <section class="listing-detail-shell__content-section">
           <app-amenities-grid [title]="vm().amenities.title || 'Highlights & amenities'"
                               [items]="vm().amenities.items" />
         </section>
 
         <!-- Videos -->
         @if (vm().videos?.items?.length) {
-        <section>
+        <section class="listing-detail-shell__content-section">
           <app-video-strip [title]="vm().videos?.title || 'Property videos'"
                            [subtitle]="vm().videos?.subtitle || ''"
                            [actionLabel]="vm().videos?.viewAllLabel || 'View all videos'"

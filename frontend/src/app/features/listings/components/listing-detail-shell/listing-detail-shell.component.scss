@@ -9,7 +9,7 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
   }
 
   &__utility-btn,
@@ -17,14 +17,14 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    border: 1px solid var(--border-soft);
-    background: var(--surface);
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--font-main);
     border-radius: var(--radius-field);
-    min-height: 40px;
-    padding: 0.625rem 0.875rem;
+    min-height: 36px;
+    padding: 0.45rem 0.65rem;
     font-size: var(--font-size-body-sm);
-    font-weight: 700;
+    font-weight: var(--font-weight-medium);
     transition: 0.2s ease;
 
     &:hover {
@@ -42,7 +42,7 @@
     color: var(--primary);
     background: transparent;
     font-size: var(--font-size-body-sm);
-    font-weight: 700;
+    font-weight: var(--font-weight-medium);
     cursor: pointer;
     transition: color 0.2s ease;
 
@@ -54,7 +54,8 @@
 
   &__status-actions,
   &__utility-actions,
-  &__chips {
+  &__chips,
+  &__identity-kicker {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -63,43 +64,6 @@
 
   &__status-actions {
     justify-content: flex-end;
-  }
-
-  &__purpose-chip {
-    display: inline-flex;
-    align-items: center;
-    min-height: 1.75rem;
-    border-radius: var(--radius-pill);
-    padding: 0.25rem 0.7rem;
-    font-size: var(--font-size-caption);
-    font-weight: var(--font-weight-semibold);
-    border: 1px solid var(--border-soft);
-    background: var(--surface);
-    color: var(--font-main);
-
-    &--rent {
-      border-color: var(--purpose-rent-border);
-      background: var(--purpose-rent-bg);
-      color: var(--purpose-rent-text);
-    }
-
-    &--sale {
-      border-color: var(--purpose-sale-border);
-      background: var(--purpose-sale-bg);
-      color: var(--purpose-sale-text);
-    }
-  }
-
-  &__status-chip {
-    display: inline-flex;
-    align-items: center;
-    min-height: 1.75rem;
-    border-radius: var(--radius-pill);
-    background: var(--status-highlight-bg);
-    color: var(--status-highlight-text);
-    padding: 0.25rem 0.7rem;
-    font-size: var(--font-size-caption);
-    font-weight: var(--font-weight-semibold);
   }
 
   &__main-stack {
@@ -111,24 +75,43 @@
     }
   }
 
+  &__identity-header {
+    display: grid;
+    gap: 0.65rem;
+    margin-bottom: 1.25rem;
+  }
+
+  &__identity-kicker {
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+
   &__listing-title {
     color: var(--font-main);
-    font-size: var(--font-size-h4);
-    line-height: 1.25;
-    font-weight: 800;
+    font-size: clamp(1.75rem, 2.5vw, 2rem);
+    line-height: 1.24;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
   }
 
   &__stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: stretch;
 
-    > [class*='col-'] {
-      display: flex;
+    app-stat-card + app-stat-card {
+      border-inline-start: 1px solid var(--border-soft);
     }
+  }
 
-    app-stat-card {
-      display: block;
-      width: 100%;
-    }
+  &__commercial {
+    display: grid;
+    gap: 0;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    background: var(--surface);
   }
 
   &__price-row {
@@ -136,18 +119,39 @@
     align-items: flex-end;
     gap: 0.4rem;
     flex-wrap: wrap;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-soft);
   }
 
   &__price {
-    color: var(--font-main);
-    font-size: var(--font-size-h2);
-    line-height: 1;
+    margin: 0;
+    color: var(--primary);
+    font-size: clamp(2rem, 3vw, 2.25rem);
+    line-height: 1.1;
     font-weight: var(--font-weight-semibold);
   }
 
+  &__location-row {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.65rem;
+    color: var(--font-secondary);
+    font-size: var(--font-size-body);
+    line-height: 1.45;
+
+    > .mat-icon {
+      flex: 0 0 auto;
+      margin-top: 0.1rem;
+    }
+  }
+
   &__map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     font-size: var(--font-size-body-sm);
-    font-weight: 600;
+    font-weight: var(--font-weight-medium);
     color: var(--primary);
     text-decoration: none;
 
@@ -174,8 +178,8 @@
   }
 
   &__address {
-    margin-top: 0.35rem;
-    font-size: var(--font-size-body-sm);
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   &__schedule-btn {
@@ -184,12 +188,21 @@
 
   &__rich-text {
     color: var(--font-secondary);
-    font-size: var(--font-size-body-sm);
-    line-height: var(--line-height-body);
+    font-size: var(--font-size-body);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
 
     p:last-child {
       margin-bottom: 0;
     }
+  }
+
+  &__content-section {
+    min-width: 0;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    background: var(--surface);
   }
 
   &__sidebar {
@@ -205,5 +218,52 @@
     color: var(--font-main);
     font-size: var(--font-size-h3);
     font-weight: var(--font-weight-semibold);
+  }
+}
+
+@media (max-width: 991.98px) {
+  .listing-detail-shell {
+    &__stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      app-stat-card:nth-child(odd) {
+        border-inline-start: 0;
+      }
+
+      app-stat-card:nth-child(n + 3) {
+        border-block-start: 1px solid var(--border-soft);
+      }
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .listing-detail-shell {
+    &__topbar {
+      align-items: flex-start;
+    }
+
+    &__status-actions {
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    &__utility-actions {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    &__stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__location-row {
+      font-size: var(--font-size-body-sm);
+    }
+
+    &__commercial,
+    &__content-section {
+      padding-inline: 1rem;
+    }
   }
 }

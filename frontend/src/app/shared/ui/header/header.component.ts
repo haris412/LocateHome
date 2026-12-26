@@ -76,6 +76,7 @@ export class HeaderComponent {
   }
 
   private isRentUrl(url: string): boolean {
-    return url.includes('purpose=For%20Rent') || url.includes('purpose=For+Rent');
+    const purpose = this.router.parseUrl(url).queryParams['purpose'];
+    return String(purpose ?? '') === 'For Rent';
   }
 }

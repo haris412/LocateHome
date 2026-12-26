@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, computed, input, Output } from '@angular/core';
 import { MediaGalleryOverlayComponent } from '../media-gallery-overlay/media-gallery-overlay.component';
 import { MatIconModule } from '@angular/material/icon';
+import { PropertyBadgeComponent } from '../property-badge/property-badge.component';
 
 @Component({
   selector: 'app-media-gallery',
   standalone: true,
-  imports: [MediaGalleryOverlayComponent, MatIconModule],
+  imports: [MediaGalleryOverlayComponent, MatIconModule, PropertyBadgeComponent],
   templateUrl: './media-gallery.component.html',
   styleUrl: './media-gallery.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatSliderModule } from '@angular/material/slider';
+import { MatSelectModule } from '@angular/material/select';
 
 import {
   FiltersCatalogService,
@@ -34,7 +37,7 @@ const DEFAULT_LIMITS = {
 @Component({
   selector: 'app-price-range-popover',
   standalone: true,
-  imports: [OverlayModule, MatIconModule, MatSliderModule],
+  imports: [OverlayModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatSliderModule],
   templateUrl: './price-range-popover.component.html',
   styleUrl: './price-range-popover.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -57,7 +60,12 @@ export class PriceRangePopoverComponent {
   readonly draftMax = signal<number | null>(null);
   readonly draftCurrency = signal<SupportedCurrency>('PKR');
 
-  readonly currency = computed(() => this.catalog.priceRanges()?.symbol ?? this.draftCurrency());
+  /** Currency code shown in the toolbar field prefix, not the display symbol. */
+  readonly currencyCode = computed(() =>
+    this.isOpen()
+      ? this.draftCurrency()
+      : this.catalog.priceRanges()?.currency ?? this.draftCurrency()
+  );
   readonly title = computed(() => (this.mode() === 'rent' ? 'Rent Range' : 'Price Range'));
   readonly fieldLabel = computed(() => (this.mode() === 'rent' ? 'Rent' : 'Price'));
 
@@ -165,8 +173,7 @@ export class PriceRangePopoverComponent {
     this.draftMax.set(this.parse((event.target as HTMLInputElement).value));
   }
 
-  onCurrencyChange(event: Event): void {
-    const currency = (event.target as HTMLSelectElement).value as SupportedCurrency;
+  onCurrencyChange(currency: SupportedCurrency): void {
     this.draftCurrency.set(currency);
     this.draftMin.set(null);
     this.draftMax.set(null);
@@ -208,7 +215,7 @@ export class PriceRangePopoverComponent {
   }
 
   private format(value: number): string {
-    return `${this.currency()} ${value.toLocaleString()}`;
+    return value.toLocaleString();
   }
 
   private shortFormat(value: number): string {

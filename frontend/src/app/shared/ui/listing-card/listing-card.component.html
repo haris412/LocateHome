@@ -13,23 +13,14 @@
          [alt]="item().title" />
 
     @if (item().badge && item().badge !== 'For Sale' && item().badge !== 'For Rent') {
-    <span class="listing-card__badge"
-          [class.listing-card__badge--featured]="item().badgeVariant === 'featured'"
-          [class.listing-card__badge--hot]="item().badgeVariant === 'hot'"
-          [class.listing-card__badge--viewed]="item().badgeVariant === 'viewed'"
-          [class.listing-card__badge--new]="item().badgeVariant === 'new'"
-          [class.listing-card__badge--verified]="item().badgeVariant === 'verified'"
-          [class.listing-card__badge--video]="item().badge?.toLowerCase() === 'video tour'">
-      {{ item().badge === 'For Sale' || item().badge === 'For Rent' ? '': item().badge }}
-    </span>
+    <app-property-badge
+      [label]="item().badge || ''"
+      [variant]="item().badgeVariant || (item().badge?.toLowerCase() === 'video tour' ? 'media' : 'neutral')" />
     }
 
-    <span class="listing-card__purpose-pill"
-          [class.listing-card__purpose-pill--rent]="item().rent"
-          [class.listing-card__purpose-pill--sale]="!item().rent"
-          [attr.aria-label]="item().rent ? 'For Rent' : 'For Sale'">
-      {{ item().rent ? 'For Rent' : 'For Sale' }}
-    </span>
+    <app-property-badge
+      [label]="item().rent ? 'For Rent' : 'For Sale'"
+      [variant]="item().rent ? 'rent' : 'sale'" />
 
     <button type="button"
             class="listing-card__favorite"

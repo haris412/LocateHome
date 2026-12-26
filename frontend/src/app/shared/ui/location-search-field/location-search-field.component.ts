@@ -141,6 +141,9 @@ export class LocationSearchFieldComponent {
     this.draft.set('');
     this.suggestions.set([]);
     this.rawInput$.next('');
+    // Clearing a toolbar search is an explicit submit of an empty query so
+    // the parent removes the applied location filter immediately.
+    this.searchSubmitted.emit('');
   }
 
   onOptionSelected(event: MatAutocompleteSelectedEvent): void {
@@ -148,5 +151,9 @@ export class LocationSearchFieldComponent {
     const displayName = prediction?.structuredFormat?.mainText?.text;
     this.draft.set(displayName);
     this.searchCommitted.emit(prediction);
+    // Toolbar consumers use this separate event to apply the selected place
+    // to the URL/API; non-toolbar consumers can continue listening only to
+    // searchCommitted for text synchronization.
+    this.searchSubmitted.emit(prediction);
   }
 }

@@ -74,6 +74,7 @@
         <a [routerLink]="item.route"
            [queryParams]="item.queryParams"
            class="home-header__mobile-link"
+           [class.home-header__mobile-link--active]="isActive(item)"
            (click)="closeMobileMenu()">
           {{ item.label }}
         </a>

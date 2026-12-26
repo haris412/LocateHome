@@ -10,21 +10,15 @@
       @if (gallery().featuredTag || gallery().hotTag || gallery().videoTag) {
         <div class="media-gallery__badges">
           @if (gallery().featuredTag) {
-            <span class="media-gallery__badge media-gallery__badge--featured">
-              {{ gallery().featuredTag }}
-            </span>
+            <app-property-badge [label]="gallery().featuredTag" variant="featured" />
           }
 
           @if (gallery().hotTag) {
-            <span class="media-gallery__badge media-gallery__badge--hot">
-              {{ gallery().hotTag }}
-            </span>
+            <app-property-badge [label]="gallery().hotTag" variant="hot" />
           }
 
           @if (gallery().videoTag) {
-            <span class="media-gallery__badge media-gallery__badge--dark">
-              {{ gallery().videoTag }}
-            </span>
+            <app-property-badge [label]="gallery().videoTag" variant="media" />
           }
         </div>
       }

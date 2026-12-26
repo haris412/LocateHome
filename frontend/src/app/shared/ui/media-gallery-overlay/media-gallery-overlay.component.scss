@@ -11,11 +11,35 @@
     position: absolute;
     top: 1rem;
     right: 1rem;
+    z-index: 3;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     font-size: var(--font-size-h2);
     color: var(--surface);
-    background: none;
-    border: none;
+    background: var(--surface-white-12);
+    border: 1px solid var(--surface-white-25);
+    border-radius: 50%;
     cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--surface-white-20);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--surface);
+      outline-offset: 2px;
+    }
+
+    .mat-icon {
+      width: 1.35rem;
+      height: 1.35rem;
+      font-size: 1.35rem;
+    }
   }
 
   &__main {

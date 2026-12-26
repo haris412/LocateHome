@@ -122,3 +122,19 @@
     }
   }
 }
+
+:host-context(.listing-detail-shell__main-content) {
+  .video-strip {
+    grid-template-columns: minmax(0, 1fr);
+
+    .video-card:only-child {
+      width: min(100%, 42rem);
+      aspect-ratio: 16 / 9;
+      min-height: 0;
+
+      .video-card__image {
+        min-height: 0;
+      }
+    }
+  }
+}

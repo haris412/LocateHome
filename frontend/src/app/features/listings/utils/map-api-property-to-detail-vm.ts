@@ -114,7 +114,7 @@ export function mapApiPropertyToDetailView(property: ListingsApiProperty): Prope
       primaryImage,
       images: imageUrls,
       moreCount: imageUrls.length > 1 ? Math.max(0, imageUrls.length - 5) : undefined,
-      featuredTag: property.isFeatured ? 'Featured' : property.purpose,
+      featuredTag: property.isFeatured ? 'Featured' : undefined,
       hotTag: property.isHot ? 'Hot' : undefined,
       videoTag: videoTour ? 'Video tour' : undefined,
       showPlay: Boolean(videoTour)

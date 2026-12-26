@@ -2,6 +2,7 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, EventEmi
 import { MatIconModule } from '@angular/material/icon';
 import { ListingItem } from '../../../core/models/listing.models';
 import { resolvePropertyImageUrlForDisplay } from '../../../features/listings/utils/property-image-url.util';
+import { PropertyBadgeComponent } from '../property-badge/property-badge.component';
 
 interface BootstrapTooltip {
   dispose(): void;
@@ -22,7 +23,7 @@ declare const bootstrap: {
 @Component({
   selector: 'app-listing-card',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [MatIconModule, PropertyBadgeComponent],
   templateUrl: './listing-card.component.html',
   styleUrl: './listing-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

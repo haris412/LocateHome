@@ -31,10 +31,10 @@
   }
 
   &__tile--primary {
-    height: clamp(280px, 42vw, 400px);
+    height: clamp(240px, 36vw, 360px);
 
     @media (min-width: 992px) {
-      height: 460px;
+      height: 420px;
     }
   }
 
@@ -44,7 +44,7 @@
 
     @media (min-width: 992px) {
       grid-template-rows: 1fr 1fr;
-      height: 460px;
+      height: 420px;
     }
 
     &--single-secondary {
@@ -80,38 +80,13 @@
     gap: 0.5rem;
   }
 
-  &__badge {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2rem;
-    border-radius: var(--radius-pill);
-    padding: 0.35rem 0.8rem;
-    font-size: var(--font-size-body-sm);
-    font-weight: var(--font-weight-semibold);
-
-    &--featured {
-      background: var(--status-highlight-bg);
-      color: var(--status-highlight-text);
-    }
-
-    &--hot {
-      background: var(--primary);
-      color: var(--surface);
-    }
-
-    &--dark {
-      background: color-mix(in srgb, var(--surface-dark) 92%, transparent);
-      color: var(--surface);
-    }
-  }
-
   &__play {
     position: absolute;
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: 5rem;
-    height: 5rem;
+    width: 4rem;
+    height: 4rem;
     border-radius: var(--radius-pill);
     border: 0;
     background: var(--surface-white-20);
@@ -152,12 +127,6 @@
       top: 0.75rem;
       left: 0.75rem;
       gap: 0.4rem;
-    }
-
-    &__badge {
-      min-height: 1.75rem;
-      padding: 0.25rem 0.7rem;
-      font-size: var(--font-size-caption);
     }
 
     &__more {

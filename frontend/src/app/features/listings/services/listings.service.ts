@@ -29,6 +29,9 @@ export interface ListingsQueryParams {
   propertyType?: string;
   /** Subtype filter — must match the exact DB-stored name (e.g. "House", "Residential Plot"). */
   subtype?: string;
+  /** API location filters. `locationName` is retained for toolbar route state. */
+  city?: string;
+  area?: string;
   locationName?: string;
   placeId?:string;
   minPrice?: number;
@@ -263,8 +266,10 @@ export class ListingsService {
       ['status', params.status],
       ['placeId', params.placeId],
       ['propertyType', params.propertyType],
-      ['subtype', params.subtype],
-      ['locationName', params.locationName],
+      // The API uses database field names; locationName is only UI/query state.
+      ['subType', params.subtype],
+      ['city', params.city ?? params.locationName],
+      ['area', params.area],
       ['minPrice', params.minPrice],
       ['maxPrice', params.maxPrice],
       ['bedrooms', params.bedrooms],

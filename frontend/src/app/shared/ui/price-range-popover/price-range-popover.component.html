@@ -1,25 +1,28 @@
-<div class="prp">
-  <span class="prp__label">
-    <mat-icon fontSet="material-symbols-outlined">monetization_on</mat-icon>
-    <span>{{ fieldLabel() }}</span>
-  </span>
-
-  <!-- Toolbar button -->
+<!-- Toolbar trigger: use the same Material field surface as the other filters. -->
+<mat-form-field appearance="outline"
+                class="prp__trigger-field listing-page-fields"
+                subscriptSizing="dynamic"
+                cdkOverlayOrigin
+                #origin="cdkOverlayOrigin">
+  <mat-label>{{ fieldLabel() }}</mat-label>
+  <span matTextPrefix class="prp__currency-prefix">{{ currencyCode() }}</span>
+  <input matInput
+         readonly
+         [value]="buttonText()"
+         [attr.aria-expanded]="isOpen()"
+         aria-haspopup="dialog"
+         (click)="toggle()"
+         (keydown.enter)="toggle()" />
   <button type="button"
-          class="prp__trigger"
-          cdkOverlayOrigin
-          #origin="cdkOverlayOrigin"
-          [class.prp__trigger--open]="isOpen()"
-          [class.prp__trigger--active]="hasValue()"
-          [attr.aria-expanded]="isOpen()"
-          aria-haspopup="dialog"
-          (click)="toggle()">
-    <span class="prp__trigger-text">{{ buttonText() }}</span>
+          matSuffix
+          class="prp__trigger-toggle"
+          (click)="$event.stopPropagation(); toggle()"
+          aria-label="Open price range">
     <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">
       {{ isOpen() ? 'expand_less' : 'expand_more' }}
     </mat-icon>
   </button>
-</div>
+</mat-form-field>
 
 <!-- Panel -->
 <ng-template cdkConnectedOverlay
@@ -33,15 +36,15 @@
   <div class="prp__panel" role="dialog" [attr.aria-label]="title()">
     <div class="prp__head">
       <h3 class="prp__title">{{ title() }}</h3>
-      <label class="prp__currency-select">
-        <span class="visually-hidden">Currency</span>
-        <select [value]="draftCurrency()" (change)="onCurrencyChange($event)" aria-label="Currency">
+      <mat-form-field appearance="outline" class="prp__currency-field listing-page-fields" subscriptSizing="dynamic">
+        <mat-select [value]="draftCurrency()"
+                    (selectionChange)="onCurrencyChange($event.value)"
+                    aria-label="Currency">
           @for (option of currencies; track option) {
-            <option [value]="option">{{ option }}</option>
+            <mat-option [value]="option">{{ option }}</mat-option>
           }
-        </select>
-        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
-      </label>
+        </mat-select>
+      </mat-form-field>
     </div>
 
     <mat-slider class="prp__slider"

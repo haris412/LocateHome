@@ -285,6 +285,10 @@ export class ListingsPageComponent {
       propertyType: propertyTypeTop,
       subtype: subtypeValue,
       placeId: placeId ?? undefined,
+      // Keep accepting the toolbar's route key while sending the API's
+      // supported city/area filters.
+      city: params.get('city') ?? params.get('locationName') ?? undefined,
+      area: params.get('area') ?? undefined,
       locationName: params.get('locationName') ?? undefined,
       minPrice: this.toNumber(params.get('minPrice')),
       maxPrice: this.toNumber(params.get('maxPrice')),
@@ -493,6 +497,8 @@ export class ListingsPageComponent {
       limit: PAGE_SIZE,
       purpose,
       locationName: city || area || null,
+      city: city || null,
+      area: city ? null : area,
       propertyType: !primaryType || primaryType === 'any' ? null : primaryType,
       subtype: !subtype || subtype === 'any' ? null : subtype,
       category: null,

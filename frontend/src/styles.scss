@@ -156,12 +156,12 @@ html {
   --surface: rgb(255, 255, 255); /* #FFFFFF */
   --surface-soft: rgb(249, 250, 252); /* #F9FAFC */
   --surface-muted: rgb(244, 246, 249); /* #F4F6F9 */
-  --surface-page: rgb(244, 246, 249); /* canonical public page background */
+  --surface-page: rgb(248, 249, 251); /* canonical public page background */
   --surface-disabled: rgb(214, 218, 225); /* #D6DAE1 */
   --surface-footer: rgb(18, 24, 33); /* deep charcoal footer */
 
   /* Borders */
-  --border-soft: rgb(230, 233, 238); /* #E6E9EE */
+  --border-soft: rgb(226, 230, 235); /* #E2E6EB */
   --border-soft-strong: rgb(207, 213, 222); /* #CFD5DE */
   --border-field: rgb(224, 228, 235); /* #E0E4EB */
   --border-field-hover: rgb(168, 177, 191); /* #A8B1BF */
@@ -259,17 +259,28 @@ html {
   --error-strong: rgb(184, 32, 38);
 
   /* Purpose badges */
-  --purpose-rent-border: rgba(18, 64, 118, 0.2);
-  --purpose-rent-bg: rgba(18, 64, 118, 0.08);
-  --purpose-rent-text: rgb(18, 64, 118);
+  --purpose-sale-border: rgb(180, 202, 230);
+  --purpose-sale-bg: rgb(219, 231, 247);
+  --purpose-sale-text: rgb(18, 64, 118);
 
-  --purpose-sale-border: rgba(39, 174, 96, 0.2);
-  --purpose-sale-bg: rgba(39, 174, 96, 0.08);
-  --purpose-sale-text: rgb(39, 174, 96);
+  --purpose-rent-border: rgb(158, 216, 206);
+  --purpose-rent-bg: rgb(217, 242, 238);
+  --purpose-rent-text: rgb(10, 104, 93);
 
   /* Highlight badges */
   --status-highlight-bg: rgb(245, 191, 79); /* refined gold */
   --status-highlight-text: rgb(54, 39, 12);
+
+  /* Shared property badge semantics */
+  --badge-featured-bg: rgb(255, 240, 194);
+  --badge-featured-text: rgb(116, 77, 7);
+  --badge-featured-border: rgb(229, 198, 109);
+  --badge-hot-bg: rgb(255, 224, 218);
+  --badge-hot-text: rgb(163, 65, 43);
+  --badge-hot-border: rgb(239, 170, 155);
+  --badge-media-bg: rgb(27, 37, 51);
+  --badge-verified-bg: rgb(223, 244, 236);
+  --badge-verified-border: rgb(169, 223, 202);
 
   /* Badge accents */
   --badge-accent-purple: rgb(18, 64, 118);
@@ -649,7 +660,7 @@ mat-error {
 
 .mat-mdc-form-field:not(:has(textarea)) .mat-mdc-form-field-infix {
   min-height: 48px;
-  padding-top: 0.65rem !important;
+  padding-top: 0.8rem !important;
   padding-bottom: 0.35rem !important;
 }
 
