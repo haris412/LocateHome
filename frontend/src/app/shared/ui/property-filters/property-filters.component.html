@@ -60,13 +60,12 @@
           </div>
           }
 
-          @if (priceField(); as field) {
           <div class="property-filters__toolbar-field">
-            <app-filter-select [config]="field"
-                               [listingPageField]="true"
-                               (valueChanged)="updateField($event)" />
+            <app-price-range-popover [mode]="mode()"
+                                     [min]="appliedMinPrice()"
+                                     [max]="appliedMaxPrice()"
+                                     (rangeChange)="onPriceRangeChange($event)" />
           </div>
-          }
 
           @if (propertyTypeField(); as field) {
           <div class="property-filters__toolbar-field">
@@ -75,6 +74,16 @@
                                (valueChanged)="updateField($event)" />
           </div>
           }
+
+          <div class="property-filters__search-control">
+            <button type="button"
+                    class="property-filters__search-btn"
+                    (click)="runSearch()"
+                    aria-label="Search properties">
+              <mat-icon fontSet="material-symbols-outlined">search</mat-icon>
+              <span class="property-filters__search-btn-label">Search</span>
+            </button>
+          </div>
 
           @if (showMoreFiltersToggle()) {
           <div class="property-filters__more-control">
@@ -135,13 +144,12 @@
 
           <div class="property-filters__price-group col-12 col-xl-4">
             <div class="property-filters__price-row row g-2">
-              @if (priceField(); as field) {
               <div class="property-filters__price-field col-12">
-                <app-filter-select [config]="field"
-                                   [listingPageField]="true"
-                                   (valueChanged)="updateField($event)" />
+                <app-price-range-popover [mode]="mode()"
+                                         [min]="appliedMinPrice()"
+                                         [max]="appliedMaxPrice()"
+                                         (rangeChange)="onPriceRangeChange($event)" />
               </div>
-              }
             </div>
           </div>
         </div>

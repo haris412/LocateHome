@@ -1,0 +1,202 @@
+// ─── Toolbar field ────────────────────────────────────────────────────────────
+
+.prp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    color: var(--font-secondary);
+    font-size: var(--font-size-body-sm);
+    font-weight: 500;
+
+    mat-icon {
+      width: 1rem;
+      height: 1rem;
+      font-size: var(--font-size-body);
+    }
+  }
+
+  &__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 56px;
+    padding: 0 0.85rem 0 1rem;
+    border: 1px solid var(--border-field);
+    border-radius: var(--radius-field);
+    background: var(--surface);
+    color: var(--font-main);
+    font-size: var(--font-size-body);
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+
+    &:hover,
+    &--open {
+      border-color: var(--primary);
+    }
+
+    &--active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__trigger-text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+// ─── Panel (rendered in the CDK overlay) ──────────────────────────────────────
+
+.prp__panel {
+  width: min(340px, calc(100vw - 32px));
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+}
+
+.prp__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.prp__title {
+  margin: 0;
+  color: var(--font-main);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.prp__currency {
+  color: var(--font-main);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.prp__slider {
+  display: block;
+  width: calc(100% - 8px);
+  margin: 0.25rem 4px 0.5rem;
+
+  // Material slider tokens → brand colour.
+  --mat-slider-active-track-color: var(--primary);
+  --mat-slider-handle-color: var(--surface);
+  --mat-slider-focus-handle-color: var(--surface);
+  --mat-slider-hover-handle-color: var(--surface);
+  --mat-slider-inactive-track-color: var(--border-soft);
+  --mat-slider-ripple-color: var(--primary);
+  --mat-slider-hover-state-layer-color: var(--primary-soft);
+  --mat-slider-focus-state-layer-color: var(--primary-soft);
+
+  ::ng-deep .mdc-slider__thumb-knob {
+    border: 3px solid var(--primary) !important;
+  }
+}
+
+.prp__inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.prp__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+
+  input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border-field);
+    border-radius: var(--radius-field);
+    background: var(--surface);
+    color: var(--font-main);
+    font-size: var(--font-size-body);
+
+    &:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    // Hide number spinners.
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      margin: 0;
+      -webkit-appearance: none;
+    }
+    -moz-appearance: textfield;
+  }
+}
+
+.prp__field-label {
+  color: var(--font-secondary);
+  font-size: var(--font-size-body-sm);
+  font-weight: 600;
+}
+
+.prp__error {
+  margin: 0.6rem 0 0;
+  color: var(--danger, #d93025);
+  font-size: var(--font-size-body-sm);
+}
+
+.prp__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.prp__btn {
+  min-height: 44px;
+  border-radius: var(--radius-field);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  &--reset {
+    border: 1px solid var(--border-field);
+    background: var(--surface);
+    color: var(--font-main);
+
+    &:hover {
+      border-color: var(--font-secondary);
+    }
+  }
+
+  &--done {
+    border: 0;
+    background: var(--primary);
+    color: var(--surface);
+
+    &:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}

@@ -1,0 +1,87 @@
+<div class="prp">
+  <span class="prp__label">
+    <mat-icon fontSet="material-symbols-outlined">monetization_on</mat-icon>
+    <span>{{ fieldLabel() }}</span>
+  </span>
+
+  <!-- Toolbar button -->
+  <button type="button"
+          class="prp__trigger"
+          cdkOverlayOrigin
+          #origin="cdkOverlayOrigin"
+          [class.prp__trigger--open]="isOpen()"
+          [class.prp__trigger--active]="hasValue()"
+          [attr.aria-expanded]="isOpen()"
+          aria-haspopup="dialog"
+          (click)="toggle()">
+    <span class="prp__trigger-text">{{ buttonText() }}</span>
+    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">
+      {{ isOpen() ? 'expand_less' : 'expand_more' }}
+    </mat-icon>
+  </button>
+</div>
+
+<!-- Panel -->
+<ng-template cdkConnectedOverlay
+             [cdkConnectedOverlayOrigin]="origin"
+             [cdkConnectedOverlayOpen]="isOpen()"
+             [cdkConnectedOverlayPositions]="overlayPositions"
+             [cdkConnectedOverlayHasBackdrop]="true"
+             cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+             (backdropClick)="close()"
+             (detach)="close()">
+  <div class="prp__panel" role="dialog" [attr.aria-label]="title()">
+    <div class="prp__head">
+      <h3 class="prp__title">{{ title() }}</h3>
+      <span class="prp__currency">{{ currency() }}</span>
+    </div>
+
+    <mat-slider class="prp__slider"
+                [min]="0"
+                [max]="sliderMax()"
+                [step]="sliderStep()">
+      <input matSliderStartThumb
+             aria-label="Minimum price"
+             [value]="draftMin() ?? 0"
+             (valueChange)="onSliderMin($event)" />
+      <input matSliderEndThumb
+             aria-label="Maximum price"
+             [value]="draftMax() ?? sliderMax()"
+             (valueChange)="onSliderMax($event)" />
+    </mat-slider>
+
+    <div class="prp__inputs">
+      <label class="prp__field">
+        <span class="prp__field-label">Minimum</span>
+        <input type="number"
+               min="0"
+               inputmode="numeric"
+               placeholder="0"
+               [value]="draftMin() ?? ''"
+               (input)="onMinInput($event)" />
+      </label>
+
+      <label class="prp__field">
+        <span class="prp__field-label">Maximum</span>
+        <input type="number"
+               min="0"
+               inputmode="numeric"
+               placeholder="Any"
+               [value]="draftMax() ?? ''"
+               (input)="onMaxInput($event)" />
+      </label>
+    </div>
+
+    @if (error()) {
+      <p class="prp__error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="prp__actions">
+      <button type="button" class="prp__btn prp__btn--reset" (click)="reset()">Reset</button>
+      <button type="button"
+              class="prp__btn prp__btn--done"
+              [disabled]="!!error()"
+              (click)="done()">Done</button>
+    </div>
+  </div>
+</ng-template>

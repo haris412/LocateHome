@@ -15,8 +15,9 @@
                         [buyChips]="buyChips()"
                         [rentChips]="rentChips()"
                         [searchQueryInput]="searchQuery()"
+                        [minPriceInput]="minPrice()"
+                        [maxPriceInput]="maxPrice()"
                         (searchQueryChange)="onSearchQueryChange($event)"
-                        (filtersChanged)="onFiltersChanged($event)"
                         (searchSubmitted)="onSearchSubmitted($event)" />
 
   @if (!isHotBrowse() && hotCarousel().length) {
