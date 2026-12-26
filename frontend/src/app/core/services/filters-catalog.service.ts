@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, finalize, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { FilterChipItem, FilterOption, FilterTabItem, SortOption } from '../models/filter.models';
@@ -230,11 +230,11 @@ export class FiltersCatalogService {
         catchError(() => {
           this.priceRangesError.set(true);
           return of(null);
-        })
+        }),
+        finalize(() => this.priceRangesLoading.set(false))
       )
       .subscribe((data) => {
         if (data) this.priceRanges.set(data);
-        this.priceRangesLoading.set(false);
       });
   }
 
@@ -252,11 +252,11 @@ export class FiltersCatalogService {
         catchError(() => {
           this.hasError.set(true);
           return of([] as PropertyCatalogCategory[]);
-        })
+        }),
+        finalize(() => this.isLoading.set(false))
       )
       .subscribe((categories) => {
         this.categories.set(categories);
-        this.isLoading.set(false);
       });
   }
 }

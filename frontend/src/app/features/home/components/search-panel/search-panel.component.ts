@@ -105,6 +105,13 @@ export class SearchPanelComponent {
 
   readonly search = output<SearchPayload>();
   readonly locationSelected = output<string>();
+  readonly catalogError = this.filtersCatalog.hasError;
+  readonly priceRangesError = this.filtersCatalog.priceRangesError;
+
+  retryCatalog(): void {
+    this.filtersCatalog.loadCatalog();
+    this.filtersCatalog.loadPriceRanges();
+  }
 
   // ── Tab / mode ──────────────────────────────────────────────────────────
 

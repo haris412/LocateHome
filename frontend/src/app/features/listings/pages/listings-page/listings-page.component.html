@@ -30,6 +30,20 @@
       (favoriteToggled)="onFavoriteToggled($event)" />
   }
 
+  @if (catalogError()) {
+    <div class="container py-2 text-center">
+      <p class="text-danger mb-1">Could not load property filters.</p>
+      <button type="button" class="btn btn-link" (click)="retryCatalog()">Retry</button>
+    </div>
+  }
+
+  @if (loadError(); as err) {
+    <div class="container py-4 text-center">
+      <p class="text-danger mb-2">{{ err }}</p>
+      <button type="button" class="btn btn-outline-primary" (click)="retryLoad()">Retry</button>
+    </div>
+  }
+
   <app-listings-results-header [resultsCount]="totalResults()"
                                [locationLabel]="selectedCityLabel()"
                                [selectedSort]="selectedSort()"

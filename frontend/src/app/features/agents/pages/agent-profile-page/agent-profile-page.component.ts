@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
+import { catchError, finalize, forkJoin, map, of, switchMap, tap } from 'rxjs';
 
 import { AgentItem } from '../../../../core/models/agent.model';
 import { ListingItem } from '../../../../core/models/listing.models';
@@ -37,6 +37,7 @@ export class AgentProfilePageComponent {
       }),
       switchMap((id) => {
         if (!id) {
+          this.loading.set(false);
           return of({ agent: null as AgentItem | null, listings: [] as ListingItem[] });
         }
 
@@ -53,15 +54,23 @@ export class AgentProfilePageComponent {
             catchError(() => of({ items: [] as ListingItem[], page: 1, totalPages: 1, total: 0 }))
           )
         }).pipe(
-          map(({ agent, listingsResult }) => ({ agent, listings: listingsResult.items }))
+          map(({ agent, listingsResult }) => ({ agent, listings: listingsResult.items })),
+          catchError(() => of({ agent: null as AgentItem | null, listings: [] as ListingItem[] })),
+          finalize(() => this.loading.set(false))
         );
       }),
       takeUntilDestroyed()
-    ).subscribe(({ agent, listings }) => {
-      this.loading.set(false);
-      this.agent.set(agent);
-      this.listings.set(listings);
-      this.error.set(agent ? null : 'Could not load this agent profile.');
+    ).subscribe({
+      next: ({ agent, listings }) => {
+        this.agent.set(agent);
+        this.listings.set(listings);
+        this.error.set(agent ? null : 'Could not load this agent profile.');
+      },
+      error: () => {
+        this.agent.set(null);
+        this.listings.set([]);
+        this.error.set('Could not load this agent profile.');
+      }
     });
   }
 

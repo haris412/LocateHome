@@ -6,6 +6,7 @@ import { ContactPageComponent } from './features/contact/pages/contact-page/cont
 import { PrivacyPolicyPageComponent } from './features/privacy-policy/pages/privacy-policy-page/privacy-policy-page.component';
 import { ReportIssuePageComponent } from './features/report-issue/pages/report-issue-page/report-issue-page.component';
 import { GuidesPageComponent } from './features/guides/pages/guides-page/guides-page.component';
+import { NotFoundPageComponent } from './features/not-found/not-found-page.component';
 
 export const appRoutes: Routes = [
   { path: 'home', component: HomePageComponent },
@@ -49,5 +50,9 @@ export const appRoutes: Routes = [
   {
     path: 'guides',
     component: GuidesPageComponent
+  },
+  {
+    path: '**',
+    component: NotFoundPageComponent
   }
 ];
