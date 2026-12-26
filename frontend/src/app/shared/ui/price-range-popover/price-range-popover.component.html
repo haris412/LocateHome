@@ -33,7 +33,15 @@
   <div class="prp__panel" role="dialog" [attr.aria-label]="title()">
     <div class="prp__head">
       <h3 class="prp__title">{{ title() }}</h3>
-      <span class="prp__currency">{{ currency() }}</span>
+      <label class="prp__currency-select">
+        <span class="visually-hidden">Currency</span>
+        <select [value]="draftCurrency()" (change)="onCurrencyChange($event)" aria-label="Currency">
+          @for (option of currencies; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
+      </label>
     </div>
 
     <mat-slider class="prp__slider"
@@ -70,6 +78,18 @@
                [value]="draftMax() ?? ''"
                (input)="onMaxInput($event)" />
       </label>
+    </div>
+
+    <div class="prp__quick-head">Quick ranges</div>
+    <div class="prp__quick-ranges">
+      @for (range of quickRanges(); track range.label) {
+        <button type="button"
+                class="prp__quick-range"
+                [class.prp__quick-range--active]="range.min === draftMin() && range.max === draftMax()"
+                (click)="selectQuickRange(range)">
+          {{ range.label }}
+        </button>
+      }
     </div>
 
     @if (error()) {

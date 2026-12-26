@@ -31,9 +31,7 @@
       Browse all hot
     </a>
     }
-    @if (smallContent()) {
-    <div class="listings-carousel-section__actions"
-         [class.justify-content-end]="!showEyebrow()">
+    <div class="listings-carousel-section__header-actions">
       @if (showEyebrow()) {
       <div class="listings-carousel-section__eyebrow">
         <img src="assets/icons/checkmark.svg"
@@ -42,9 +40,7 @@
       </div>
       }
 
-      @if (isOverflowing()) {
-      
-
+      @if (isOverflowing() && (smallContent() || scrollSnap())) {
       <div class="listings-carousel-section__controls">
         <button type="button"
                 class="listings-carousel-section__arrow"
@@ -63,45 +59,8 @@
         </button>
       </div>
       }
-
     </div>
-    }
   </div>
-  @if (!smallContent()) {
-  <div class="listings-carousel-section__actions"
-       [class.justify-content-end]="!showEyebrow()">
-    @if (showEyebrow()) {
-    <div class="listings-carousel-section__eyebrow">
-      <img src="assets/icons/checkmark.svg"
-           alt="" />
-      Curated premium homes
-    </div>
-    }
-
-    @if (isOverflowing()) {
-    
-    @if (scrollSnap()) {
-    <div class="listings-carousel-section__controls">
-      <button type="button"
-              class="listings-carousel-section__arrow"
-              [disabled]="!canScrollPrev()"
-              (click)="scrollPrev()"
-              aria-label="Previous">
-        <mat-icon fontIcon="arrow_back"></mat-icon>
-      </button>
-
-      <button type="button"
-              class="listings-carousel-section__arrow"
-              [disabled]="!canScrollNext()"
-              (click)="scrollNext()"
-              aria-label="Next">
-        <mat-icon fontIcon="arrow_forward"></mat-icon>
-      </button>
-    </div>
-    }
-    }
-  </div>
-  }
 
   @if (hasItems()) {
   <div #track

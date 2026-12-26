@@ -48,9 +48,6 @@ export class MoreFiltersOverlayComponent {
   readonly applied = output<MoreFiltersOverlayResult>();
 
   readonly form = new FormGroup({
-    currency: new FormControl('PKR', { nonNullable: true }),
-    minPrice: new FormControl('', { nonNullable: true }),
-    maxPrice: new FormControl('', { nonNullable: true }),
     minArea: new FormControl('', { nonNullable: true }),
     maxArea: new FormControl('', { nonNullable: true }),
     bedrooms: new FormControl('any', { nonNullable: true }),
@@ -64,12 +61,9 @@ export class MoreFiltersOverlayComponent {
   });
 
   readonly formValue = signal<MoreFiltersFormValue>({ ...EMPTY_MORE_FILTERS });
-  readonly priceError = signal('');
-
   readonly filterCount = computed(() => {
     const filters = this.formValue();
     let count = 0;
-    if (filters.minPrice || filters.maxPrice) count += 1;
     if (filters.minArea || filters.maxArea) count += 1;
     if (filters.bedrooms !== 'any') count += 1;
     if (filters.bathrooms !== 'any') count += 1;
@@ -87,14 +81,12 @@ export class MoreFiltersOverlayComponent {
       const data = this.data();
       this.form.reset(data.filters, { emitEvent: false });
       this.formValue.set({ ...data.filters });
-      this.priceError.set('');
     });
 
     this.form.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
         this.formValue.set(this.form.getRawValue());
-        this.priceError.set('');
       });
   }
 
@@ -111,36 +103,9 @@ export class MoreFiltersOverlayComponent {
 
   reset(): void {
     this.form.reset(EMPTY_MORE_FILTERS);
-    this.priceError.set('');
   }
 
   apply(): void {
-    const filters = this.form.getRawValue();
-    const minPrice = this.parseOptionalNumber(filters.minPrice);
-    const maxPrice = this.parseOptionalNumber(filters.maxPrice);
-
-    if (
-      (filters.minPrice.trim() && minPrice === undefined) ||
-      (filters.maxPrice.trim() && maxPrice === undefined)
-    ) {
-      this.priceError.set('Enter a valid non-negative price.');
-      return;
-    }
-
-    if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
-      this.priceError.set('Minimum price cannot be greater than maximum price.');
-      return;
-    }
-
-    this.applied.emit({
-      filters
-    });
-  }
-
-  private parseOptionalNumber(value: string): number | undefined {
-    const normalized = value.replace(/,/g, '').trim();
-    if (!normalized) return undefined;
-    const parsed = Number(normalized);
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
+    this.applied.emit({ filters: this.form.getRawValue() });
   }
 }

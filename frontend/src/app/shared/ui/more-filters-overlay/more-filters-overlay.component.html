@@ -23,31 +23,6 @@
 
     <div class="more-filters-overlay__body">
       <section class="more-filters-overlay__section">
-        <h3>Price Range</h3>
-        <div class="more-filters-overlay__range more-filters-overlay__range--price">
-          <mat-form-field appearance="outline" class="listing-page-fields select-with-chevron" subscriptSizing="dynamic">
-            <mat-label>Currency</mat-label>
-            <mat-select formControlName="currency">
-              <mat-option value="PKR">PKR</mat-option>
-            </mat-select>
-            <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="listing-page-fields" subscriptSizing="dynamic">
-            <mat-label>Min price</mat-label>
-            <input matInput inputmode="numeric" formControlName="minPrice" />
-          </mat-form-field>
-          <span aria-hidden="true">–</span>
-          <mat-form-field appearance="outline" class="listing-page-fields" subscriptSizing="dynamic">
-            <mat-label>Max price</mat-label>
-            <input matInput inputmode="numeric" formControlName="maxPrice" />
-          </mat-form-field>
-        </div>
-        @if (priceError()) {
-          <p class="more-filters-overlay__error" role="alert">{{ priceError() }}</p>
-        }
-      </section>
-
-      <section class="more-filters-overlay__section">
         <h3>Bedrooms</h3>
         <mat-form-field appearance="outline" class="listing-page-fields select-with-chevron" subscriptSizing="dynamic">
           <mat-select formControlName="bedrooms" aria-label="Bedrooms">

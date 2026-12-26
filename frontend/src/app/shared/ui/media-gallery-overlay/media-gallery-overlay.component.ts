@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Output, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, HostListener, Output, input } from '@angular/core';
 import { MatIcon } from "@angular/material/icon";
 
 @Component({
@@ -33,5 +33,10 @@ export class MediaGalleryOverlayComponent {
 
   select(index: number) {
     this.currentIndex = index;
+  }
+
+  @HostListener('window:keydown.escape')
+  onEscape(): void {
+    this.close.emit();
   }
 }

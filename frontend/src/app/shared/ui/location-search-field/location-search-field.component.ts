@@ -75,6 +75,7 @@ export class LocationSearchFieldComponent {
   // ── Outputs ──────────────────────────────────────────────────────────────────
 
   readonly searchCommitted = output<any>();
+  readonly searchSubmitted = output<any>();
   readonly voiceTriggered = output<void>();
 
   // ── View state ───────────────────────────────────────────────────────────────
@@ -128,6 +129,18 @@ export class LocationSearchFieldComponent {
     this.draft.set(rawValue);
     this.rawInput$.next(rawValue);
     if (rawValue.trim().length < MIN_QUERY_LENGTH) this.suggestions.set([]);
+  }
+
+  onEnter(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.searchSubmitted.emit(this.draft());
+  }
+
+  clear(): void {
+    this.draft.set('');
+    this.suggestions.set([]);
+    this.rawInput$.next('');
   }
 
   onOptionSelected(event: MatAutocompleteSelectedEvent): void {

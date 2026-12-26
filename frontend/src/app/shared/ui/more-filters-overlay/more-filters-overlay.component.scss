@@ -72,9 +72,6 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 0.65rem;
-    &--price {
-      grid-template-columns: 7.75rem minmax(0, 1fr) auto minmax(0, 1fr);
-    }
   }
 
   &__error {
@@ -187,18 +184,6 @@
     &__body,
     &__footer {
       padding-inline: 1rem;
-    }
-
-    &__range--price {
-      grid-template-columns: 1fr 1fr;
-
-      mat-form-field:first-child {
-        grid-column: 1 / -1;
-      }
-
-      > span {
-        display: none;
-      }
     }
 
     &__toggle-grid--four {

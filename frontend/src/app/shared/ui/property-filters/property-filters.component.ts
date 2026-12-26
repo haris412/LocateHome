@@ -57,7 +57,6 @@ interface AppliedDrawerChip {
     | 'furnishing'
     | 'amenity'
     | 'feature'
-    | 'priceRange'
     | 'verifiedOnly'
     | 'withPhotos';
   label: string;
@@ -65,6 +64,12 @@ interface AppliedDrawerChip {
 
 interface SpeechRecognitionConstructor {
   new(): SpeechRecognitionLike;
+}
+
+interface AppliedPriceRange {
+  currency: import('../../../core/services/filters-catalog.service').SupportedCurrency;
+  min: number | null;
+  max: number | null;
 }
 
 interface SpeechRecognitionLike extends EventTarget {
@@ -157,6 +162,11 @@ export class PropertyFiltersComponent {
   readonly showMoreFilters = signal(false);
   readonly searchQuery = signal('');
   readonly appliedDrawerFilters = signal<MoreFiltersFormValue>({ ...EMPTY_MORE_FILTERS });
+  readonly appliedPriceRange = signal<AppliedPriceRange>({
+    currency: 'PKR',
+    min: null,
+    max: null
+  });
 
   readonly localBuyFields = signal<FilterSelectConfig[]>([]);
   readonly localRentFields = signal<FilterSelectConfig[]>([]);
@@ -185,12 +195,8 @@ export class PropertyFiltersComponent {
   );
 
   /** Applied min/max price as numbers — shown on the price popover button. */
-  readonly appliedMinPrice = computed(() =>
-    this.parseOptionalNumber(this.appliedDrawerFilters().minPrice) ?? null
-  );
-  readonly appliedMaxPrice = computed(() =>
-    this.parseOptionalNumber(this.appliedDrawerFilters().maxPrice) ?? null
-  );
+  readonly appliedMinPrice = computed(() => this.appliedPriceRange().min);
+  readonly appliedMaxPrice = computed(() => this.appliedPriceRange().max);
 
   readonly propertyTypeField = computed(() =>
     this.activeFields().find((field) => field.id === 'primaryType') ?? null
@@ -208,11 +214,6 @@ export class PropertyFiltersComponent {
     const filters = this.appliedDrawerFilters();
     const chips: AppliedDrawerChip[] = [];
 
-    if (filters.minPrice || filters.maxPrice) {
-      const minimum = filters.minPrice ? `PKR ${this.formatCompactNumber(filters.minPrice)}` : 'Any';
-      const maximum = filters.maxPrice ? `PKR ${this.formatCompactNumber(filters.maxPrice)}` : 'Any';
-      chips.push({ id: 'priceRange', label: `Price: ${minimum} – ${maximum}` });
-    }
     if (filters.minArea || filters.maxArea) {
       chips.push({
         id: 'minArea',
@@ -285,10 +286,10 @@ export class PropertyFiltersComponent {
     effect(() => {
       const min = this.minPriceInput();
       const max = this.maxPriceInput();
-      this.appliedDrawerFilters.update((filters) => ({
-        ...filters,
-        minPrice: min !== undefined ? String(min) : '',
-        maxPrice: max !== undefined ? String(max) : ''
+      this.appliedPriceRange.update((range) => ({
+        ...range,
+        min: min ?? null,
+        max: max ?? null
       }));
     });
 
@@ -352,12 +353,8 @@ export class PropertyFiltersComponent {
 
     this.mode.set(mode);
     // Buy and rent use different price scales, so clear the price range on switch.
-    this.appliedDrawerFilters.update((filters) => ({
-      ...filters,
-      purpose: 'any',
-      minPrice: '',
-      maxPrice: ''
-    }));
+    this.appliedDrawerFilters.update((filters) => ({ ...filters, purpose: 'any' }));
+    this.appliedPriceRange.set({ ...this.appliedPriceRange(), min: null, max: null });
     // Buy/Rent tab is a main filter → search immediately.
     this.runSearch();
   }
@@ -473,7 +470,6 @@ export class PropertyFiltersComponent {
 
   removeAppliedDrawerFilter(id: AppliedDrawerChip['id']): void {
     this.appliedDrawerFilters.update((filters) => {
-      if (id === 'priceRange') return { ...filters, minPrice: '', maxPrice: '' };
       if (id === 'minArea') return { ...filters, minArea: '', maxArea: '' };
       if (id === 'bedrooms') {
         this.resetBedroomField();
@@ -490,11 +486,11 @@ export class PropertyFiltersComponent {
 
   /** "Done" / "Reset" in the price popover → store the range and search. */
   onPriceRangeChange(range: PriceRangeValue): void {
-    this.appliedDrawerFilters.update((filters) => ({
-      ...filters,
-      minPrice: range.min !== null ? String(range.min) : '',
-      maxPrice: range.max !== null ? String(range.max) : ''
-    }));
+    this.appliedPriceRange.set({
+      currency: range.currency,
+      min: range.min,
+      max: range.max
+    });
     this.runSearch();
   }
 
@@ -506,6 +502,11 @@ export class PropertyFiltersComponent {
     this.searchQuery.set(name);
     this.syncSearchFieldValue(name);
     this.searchQueryChange.emit({ name, placeId });
+  }
+
+  submitToolbarSearch(searchObj: any): void {
+    this.updateSearch(searchObj);
+    this.runSearch();
   }
 
   runSearch(): void {
@@ -582,13 +583,14 @@ export class PropertyFiltersComponent {
   // property filters payload creation
   private buildPayload(): PropertyFilterPayload {
     const drawer = this.appliedDrawerFilters();
+    const price = this.appliedPriceRange();
     return {
       mode: this.mode(),
       query: this.searchQuery(),
       fields: this.activeFields(),
       chips: this.activeChips().filter((chip) => chip.selected),
-      manualMinPrice: this.parseOptionalNumber(drawer.minPrice),
-      manualMaxPrice: this.parseOptionalNumber(drawer.maxPrice),
+      manualMinPrice: price.min ?? undefined,
+      manualMaxPrice: price.max ?? undefined,
       purposeOverride:
         drawer.purpose === 'buy'
           ? 'For Sale'
@@ -603,11 +605,6 @@ export class PropertyFiltersComponent {
     if (!normalized) return undefined;
     const parsed = Number(normalized);
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
-  }
-
-  private formatCompactNumber(value: string): string {
-    const parsed = this.parseOptionalNumber(value);
-    return parsed === undefined ? value : new Intl.NumberFormat('en-US').format(parsed);
   }
 
   private setupSpeechRecognition(): void {

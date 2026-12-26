@@ -1,19 +1,22 @@
 <div class="gallery-overlay">
 
-  <button class="gallery-overlay__close" (click)="close.emit()">
+  <button type="button"
+          class="gallery-overlay__close"
+          (click)="close.emit()"
+          aria-label="Close gallery">
     <mat-icon fontSet="material-symbols-outlined" inline>close</mat-icon>
   </button>
 
   <div class="gallery-overlay__main">
 
-    <button class="nav prev" (click)="prev()">‹</button>
+    <button type="button" class="nav prev" (click)="prev()" aria-label="Previous image">‹</button>
 
     <img
       [src]="images()[currentIndex]"
       class="gallery-overlay__image"
     />
 
-    <button class="nav next" (click)="next()">›</button>
+    <button type="button" class="nav next" (click)="next()" aria-label="Next image">›</button>
 
   </div>
 

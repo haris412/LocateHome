@@ -34,9 +34,6 @@ export interface SortOption {
 }
 
 export interface MoreFiltersFormValue {
-  currency: string;
-  minPrice: string;
-  maxPrice: string;
   minArea: string;
   maxArea: string;
   bedrooms: string;
@@ -59,9 +56,6 @@ export interface MoreFiltersOverlayResult {
 }
 
 export const EMPTY_MORE_FILTERS: MoreFiltersFormValue = {
-  currency: 'PKR',
-  minPrice: '',
-  maxPrice: '',
   minArea: '',
   maxArea: '',
   bedrooms: 'any',

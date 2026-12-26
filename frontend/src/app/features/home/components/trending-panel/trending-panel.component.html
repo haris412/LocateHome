@@ -2,6 +2,8 @@
   <div class="trending-panel__top">
     <span class="trending-panel__label"><mat-icon fontSet="material-symbols-outlined" inline>trending_up</mat-icon>Trending cities</span>
 
+    <h3 class="trending-panel__title">Where demand is surging</h3>
+
     @if (isOverflowing()) {
       <div class="trending-panel__controls">
         <button
@@ -30,8 +32,6 @@
       </div>
     }
   </div>
-
-  <h3 class="trending-panel__title">Where demand is surging</h3>
 
   <div
     #track

@@ -1,6 +1,7 @@
 .trending-panel {
   padding: 1.5rem;
   background: color-mix(in srgb, var(--surface) 82%, var(--secondary) 18%);
+  box-shadow: none;
   display: grid;
   gap: 1rem;
 
@@ -27,6 +28,7 @@
 
   &__controls {
     display: flex;
+    align-items: center;
     gap: 0.6rem;
   }
 

@@ -1,7 +1,9 @@
 <div class="location-search-field">
-  <label class="location-search-field__label">
-    <span>{{ label() }}</span>
-  </label>
+  @if (label()) {
+    <label class="location-search-field__label">
+      <span>{{ label() }}</span>
+    </label>
+  }
 
   <mat-form-field appearance="outline"
                   class="location-search-field__field"
@@ -18,7 +20,19 @@
       [matAutocomplete]="auto"
       [value]="draft()"
       (input)="onInput($event)"
+      (keydown.enter)="onEnter($event)"
     />
+
+    @if (draft()) {
+      <button
+        type="button"
+        matSuffix
+        class="location-search-field__clear"
+        (click)="clear()"
+        aria-label="Clear location search">
+        <mat-icon fontSet="material-symbols-outlined">close</mat-icon>
+      </button>
+    }
 
     @if (voiceAction()) {
       <button
