@@ -82,7 +82,7 @@ Relevant files:
 
 Contact, report issue, guides, and privacy pages all use the content shell. The shell hero uses `4.5rem 0 5.5rem` padding and overlaps the body by `-2rem`. Contact and report issue duplicate card headings, error states, success states, and submit buttons.
 
-The appointment overlay uses a `1180px` shell, `92vh` maximum height, `28px` radius, a large shadow, and multiple nested cards. It is functional but visually heavier than the task requires.
+The appointment overlay previously used a `1180px` shell, `92vh` maximum height, oversized radius, large internal panels and a developer-facing availability fallback. It is now being kept within a compact `960px`/`640px` viewport-aware shell with a persistent footer, compact scheduling region and explicit loading/error/retry states. The phone input library's Spain fallback was confirmed in its source; the booking field now disables IP/default-country guessing so it does not assume a dialing prefix when no saved number is available.
 
 Relevant files:
 

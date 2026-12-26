@@ -4,10 +4,10 @@ import { RouterLink } from '@angular/router';
 
 import { AgentItem } from '../../../../core/models/agent.model';
 import { ListingItem } from '../../../../core/models/listing.models';
-import { InfoCardComponent } from '../../../../shared/ui/info-card/info-card.component';
 import { ListingCardComponent } from '../../../../shared/ui/listing-card/listing-card.component';
+import { InfoChipComponent } from '../../../../shared/ui/info-chip/info-chip.component';
+import { SemanticBadgeComponent } from '../../../../shared/ui/semantic-badge/semantic-badge.component';
 import { SectionHeadingComponent } from '../../../../shared/ui/section-heading/section-heading.component';
-import { StatCardComponent } from '../../../../shared/ui/stat-card/stat-card.component';
 
 @Component({
   selector: 'app-agent-profile-shell',
@@ -15,10 +15,10 @@ import { StatCardComponent } from '../../../../shared/ui/stat-card/stat-card.com
   imports: [
     MatIconModule,
     RouterLink,
-    InfoCardComponent,
     ListingCardComponent,
-    SectionHeadingComponent,
-    StatCardComponent
+    InfoChipComponent,
+    SemanticBadgeComponent,
+    SectionHeadingComponent
   ],
   templateUrl: './agent-profile-shell.component.html',
   styleUrl: './agent-profile-shell.component.scss',
@@ -34,5 +34,22 @@ export class AgentProfileShellComponent {
 
   onAvatarError(): void {
     this.avatarFailed.set(true);
+  }
+
+  statValue(value: number | undefined): string {
+    return value == null ? '—' : String(value);
+  }
+
+  ratingValue(profile: AgentItem): string {
+    return profile.stats.rating != null && (profile.stats.ratingCount ?? 0) > 0
+      ? String(profile.stats.rating)
+      : 'Not rated';
+  }
+
+  hasProfessionalMeta(profile: AgentItem): boolean {
+    return profile.meta?.experienceYears != null ||
+      !!profile.meta?.priceRange ||
+      !!profile.meta?.languages?.length ||
+      !!profile.meta?.licenseNumber;
   }
 }

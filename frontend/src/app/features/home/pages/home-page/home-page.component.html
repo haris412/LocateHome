@@ -1,7 +1,7 @@
 <div class="home-page">
   <section class="home-page__hero-band">
     <app-hero-section
-      backgroundImageUrl="assets/images/home/hero-section.jpg"
+      backgroundImageUrl="assets/images/home/hero-image.jpg"
       title="Discover Your Perfect Home"
       subtitle="Watch guided video tours of exclusive properties tailored to your lifestyle.">
       <app-search-panel
@@ -27,6 +27,7 @@
         <div class="home-page__section">
           <app-listings-carousel-section
             title="Hot in this area"
+            linkLabel="View all hot properties"
             subtitle="Most viewed listings nearby — the lead card rotates so more homes get seen."
             [items]="hotListings()"
             [isHot]="true"

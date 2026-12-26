@@ -23,6 +23,7 @@
   @if (!isHotBrowse() && hotCarousel().length) {
     <app-listings-carousel-section
       title="Hot in this area"
+      linkLabel="View all hot properties"
       subtitle="Most viewed listings here — the lead card rotates so more homes get seen."
       [items]="hotCarousel()"
       [isHot]="true"

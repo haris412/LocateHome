@@ -184,3 +184,88 @@ properties carousel are preserved as excluded areas.
   warning for the amenities stylesheet.
 - Browser hover, focus and viewport screenshots remain unavailable because the
   browser access host is down; visual acceptance is pending live inspection.
+
+## Revision 6: agent profile alignment
+
+- Compared the agent profile shell markup and SCSS with the listing-detail
+  composition. Replaced its gradient hero and nested `InfoCard` surfaces with
+  the same near-white page background, white bordered sections, compact radius,
+  restrained spacing and editorial section hierarchy.
+- Preserved agent data, call/email actions, avatar fallback, active-listing
+  behavior and listing-card structure. No agent service, contact contract or
+  routing behavior changed.
+- Reused `PropertyBadgeComponent` for Verified, `InfoChipComponent` for
+  specialties, `SectionHeadingComponent` for section headings,
+  `StatCardComponent` for the compact stats group and `ListingCardComponent`
+  for active listings. Scoped shared stat/heading refinements through the
+  existing `.agent-profile-shell` context selectors.
+- Aligned identity typography and semantic icon roles with the property-detail
+  page: dark title hierarchy, primary role label, location/rating metadata,
+  property-colored statistics and consistent action controls.
+
+## Revision 6 validation
+
+- Angular compilation produced no template or TypeScript errors; the existing
+  initial bundle budget remains exceeded at 6.18MB vs 4MB.
+- `git diff --check`: passed, with the existing CRLF normalization warning for
+  the amenities stylesheet.
+- Browser screenshots and computed-style review remain unavailable because the
+  browser access host is down.
+
+## Revision 7: reusable agent controls and information deduplication
+
+- Renamed the property-specific `PropertyBadgeComponent` to the reusable
+  `SemanticBadgeComponent` (`app-semantic-badge`) and updated all consumers:
+  listing cards, media gallery, listing detail and agent profile.
+- Kept agent profile stats as one combined icon/value/label bar for compact
+  scanning on narrow screens. Reused the existing `StatCardComponent` with a
+  scoped shell layout rather than adding new stat markup.
+- Removed duplicated rating/review metadata from the hero, repeated agency and
+  service-area rows from professional information, and repeated phone/email
+  rows from the details list. Existing primary contact actions remain intact.
+- Reused `InfoChipComponent` for specialties and matched the listing-detail
+  topbar treatment for Back to agents and Report profile controls.
+
+## Revision 7 validation
+
+- Angular compilation produced no template or TypeScript errors; the existing
+  bundle budget remains exceeded at 6.18MB vs 4MB.
+- `git diff --check`: passed, with the existing line-ending normalization
+  warning for documentation/amenities files.
+
+## Revision 8: avatar geometry and profile controls
+
+- Added shared avatar geometry tokens (`--avatar-radius`, `--avatar-size-xs`,
+  `--avatar-size-sm`, `--avatar-size-lg`) and applied square `1:1` media with
+  the same soft-corner radius to agent cards, contact-agent, testimonials and
+  the agent profile. Full circular avatar treatments were removed; unrelated
+  circular action controls remain unchanged.
+- Matched Agent Profile's Back to agents control to the listing-detail Back to
+  listings treatment: transparent text link, primary navigation color, no
+  bordered button shell and the same focus behavior.
+- Restored Professional information with non-duplicated Agency and Service
+  area rows plus the remaining unique profile metadata. Agency/service area
+  no longer repeat in the hero; contact phone/email remain represented by the
+  hero actions.
+
+## Revision 9: compact public agent profile
+
+- Recomposed `AgentProfileShellComponent` into one consolidated white bordered
+  header: identity and professional metadata on the left, direct phone/email
+  links on the right, and a compact statistics bar below. Removed the separate
+  statistics container and professional-information sidebar.
+- Preserved actual contact values and native `tel:`/`mailto:` links, hiding
+  unavailable rows. Removed redundant call/email buttons because the visible
+  links provide the same contact behavior.
+- Kept existing portrait fallback, verification badge, biography, specialties,
+  listing navigation and empty-listing behavior. Active listings now use the
+  full available content width while retaining `ListingCardComponent`.
+- Added explicit stat formatting so unavailable values show `—`, zero values
+  remain zero, and ratings show `Not rated` when no reviews exist.
+
+## Revision 9 validation
+
+- Angular compilation produced no template or TypeScript errors; the existing
+  initial bundle budget remains exceeded at 6.18MB vs 4MB.
+- Browser inspection, contact-link interaction and responsive screenshots
+  remain pending because the browser access host is unavailable.

@@ -11,26 +11,6 @@
       }
     </div>
 
-    @if (linkLabel()) {
-    <a routerLink="/listings"
-       class="listings-carousel-section__link">
-      <span>{{ linkLabel() }}</span>
-      <mat-icon fontIcon="arrow_forward"></mat-icon>
-    </a>
-    }
-    @if(isFeatured()) {
-    <a routerLink="/listings"
-     class="listings-carousel-section__primary-btn">
-      Browse all featured
-    </a>
-    }
-    @if (isHot()) {
-    <a routerLink="/listings"
-       [queryParams]="browseQueryParams()"
-       class="listings-carousel-section__primary-btn">
-      Browse all hot
-    </a>
-    }
     <div class="listings-carousel-section__header-actions">
       @if (showEyebrow()) {
       <div class="listings-carousel-section__eyebrow">
@@ -75,5 +55,12 @@
     </div>
     }
   </div>
+  }
+
+  @if (linkLabel() && hasItems()) {
+  <app-collection-footer
+    [label]="linkLabel()"
+    href="/listings"
+    [queryParams]="browseQueryParams()" />
   }
 </section>

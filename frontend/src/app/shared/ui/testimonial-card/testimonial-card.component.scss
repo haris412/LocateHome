@@ -15,9 +15,10 @@
   }
 
   &__avatar {
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
+    width: var(--avatar-size-xs);
+    height: var(--avatar-size-xs);
+    aspect-ratio: 1;
+    border-radius: var(--avatar-radius);
     object-fit: cover;
   }
 

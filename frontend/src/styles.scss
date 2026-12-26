@@ -203,6 +203,12 @@ html {
   --radius-field: 8px;
   --radius-pill: 999px;
 
+  /* Shared avatar geometry: square media with consistent soft corners. */
+  --avatar-radius: var(--radius-md);
+  --avatar-size-xs: 2.25rem;
+  --avatar-size-sm: 3.5rem;
+  --avatar-size-lg: 6.5rem;
+
   /* Material overrides */
   --mdc-outlined-text-field-outline-color: var(--border-field);
   --mdc-outlined-text-field-hover-outline-color: var(--border-field-hover);

@@ -83,3 +83,38 @@
     line-height: 1.2;
   }
 }
+
+:host-context(.agent-profile-shell__stats) {
+  height: auto;
+
+  .stat-card {
+    min-height: 5.25rem;
+    height: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1rem 1.1rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  .stat-card__icon {
+    flex: 0 0 auto;
+    font-size: 1.35rem;
+  }
+
+  .stat-value {
+    font-size: var(--font-size-body-lg);
+    line-height: 1.2;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .stat-label {
+    margin-top: 0.2rem;
+    color: var(--font-secondary);
+    font-size: var(--font-size-caption);
+    line-height: 1.2;
+  }
+}

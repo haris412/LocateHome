@@ -1,237 +1,168 @@
 @if (open()) {
-<div class="appointment-overlay"
-     (click)="onBackdropClick($event)">
-  <div class="appointment-overlay__dialog">
-    <div class="appointment-overlay__header">
+<div class="appointment-overlay" (click)="onBackdropClick($event)">
+  <div class="appointment-overlay__dialog" role="dialog" aria-modal="true" aria-labelledby="appointment-title">
+    <header class="appointment-overlay__header">
       <div>
-        <h2 class="appointment-overlay__title">Book a Tour</h2>
-        <p class="appointment-overlay__subtitle">
-          Select a date and time to visit the property in person or via video call.
-        </p>
+        <h2 id="appointment-title" class="appointment-overlay__title">Book a tour</h2>
+        <p class="appointment-overlay__subtitle">Choose a convenient date and time to visit this property.</p>
       </div>
-
-      <button type="button"
-              class="appointment-overlay__close"
-              aria-label="Close booking overlay"
-              (click)="close()">
+      <button type="button" class="appointment-overlay__close" aria-label="Close booking overlay" (click)="close()">
         <mat-icon fontSet="material-symbols-outlined" inline>close</mat-icon>
       </button>
-    </div>
+    </header>
 
-    <div class="appointment-overlay__scroll">
-      <div class="appointment-overlay__listing-card">
+    <div #scrollContainer class="appointment-overlay__scroll">
+      <section class="appointment-overlay__listing-summary" aria-label="Property summary">
         <img class="appointment-overlay__listing-image"
              [src]="data().listing.imageUrl"
-             alt="Listing image" />
-
+             alt="Property image" />
         <div class="appointment-overlay__listing-copy">
-          <div class="appointment-overlay__listing-price">
-            {{ data().listing.price }}
-          </div>
+          <strong class="appointment-overlay__listing-price">{{ data().listing.price }}</strong>
           <p class="appointment-overlay__listing-address">
-            {{ data().listing.address }}
+            <mat-icon class="icon-location" fontSet="material-symbols-outlined" inline>location_on</mat-icon>
+            <span>{{ data().listing.address }}</span>
           </p>
           <span class="appointment-overlay__listing-agent">
-            Agent: {{ displayAgentName() }}
+            <mat-icon class="icon-person" fontSet="material-symbols-outlined" inline>person</mat-icon>
+            <span>{{ displayAgentName() }}</span>
           </span>
         </div>
-      </div>
+      </section>
 
-      <div class="row g-4">
-        <div class="col-12 col-xl-5">
-          <section class="appointment-overlay__panel">
-            <div class="appointment-overlay__section-head">
-              <h3>Select a Date</h3>
+      <div class="appointment-overlay__schedule-grid">
+        <section class="appointment-overlay__schedule-panel">
+          <div class="appointment-overlay__section-head">
+            <h3>Select a date</h3>
+          </div>
+          <div class="appointment-overlay__calendar-wrap">
+            <mat-calendar [selected]="selectedDate()"
+                          [startAt]="selectedDate()"
+                          [minDate]="today()"
+                          [dateFilter]="dateFilter"
+                          [dateClass]="dateClass"
+                          (selectedChange)="onDateChange($event)" />
+          </div>
+        </section>
+
+        <section class="appointment-overlay__schedule-panel">
+          <div class="appointment-overlay__section-head">
+            <div>
+              <h3>Select a time</h3>
+              <p>{{ selectedDateLabel() }}</p>
             </div>
+          </div>
 
-            <div class="appointment-overlay__calendar-wrap">
-              <mat-calendar [selected]="selectedDate()"
-                            [startAt]="selectedDate()"
-                            [minDate]="today()"
-                            [dateFilter]="dateFilter"
-                            [dateClass]="dateClass"
-                            (selectedChange)="onDateChange($event)" />
-            </div>
-          </section>
-        </div>
+          <div class="appointment-overlay__period-switch" role="group" aria-label="Time of day">
+            <button type="button" class="period-btn" [class.period-btn--active]="selectedPeriod() === 'AM'" (click)="selectPeriod('AM')">Morning</button>
+            <button type="button" class="period-btn" [class.period-btn--active]="selectedPeriod() === 'PM'" (click)="selectPeriod('PM')">Afternoon</button>
+          </div>
 
-        <div class="col-12 col-xl-7">
-          <section class="appointment-overlay__panel">
-            <div class="appointment-overlay__section-head">
-              <h3>Select a Time</h3>
-              <div class="appointment-overlay__status-legend">
-                <span class="status-chip status-chip--available">Available</span>
-                <span class="status-chip status-chip--selected">Selected</span>
-                <span class="status-chip status-chip--confirmed">Confirmed</span>
-                <span class="status-chip status-chip--booked">Booked</span>
-                <span class="status-chip status-chip--blocked">Blocked</span>
-                <span class="status-chip status-chip--not-available">Not Available</span>
-              </div>
-            </div>
-
-            <div class="appointment-overlay__period-switch">
-              <button type="button"
-                      class="period-btn"
-                      [class.period-btn--active]="selectedPeriod() === 'AM'"
-                      (click)="selectPeriod('AM')">
-                AM
-              </button>
-
-              <button type="button"
-                      class="period-btn"
-                      [class.period-btn--active]="selectedPeriod() === 'PM'"
-                      (click)="selectPeriod('PM')">
-                PM
-              </button>
-
-              <span class="appointment-overlay__schedule-chip">
-                12-hour schedule
-              </span>
-            </div>
-
-            <div class="appointment-overlay__time-group-label">
-              @if (selectedPeriod() === 'AM') {
-              Morning slots
-              } @else {
-              Afternoon & evening slots
-              }
-            </div>
-
-            @if (scheduleLoading()) {
-            <div class="appointment-overlay__empty-slots" aria-live="polite">
-              Loading availability…
-            </div>
-            } @else if (scheduleError()) {
+          @if (scheduleLoading()) {
+            <div class="appointment-overlay__empty-slots" aria-live="polite">Loading available times…</div>
+          } @else if (scheduleError()) {
             <div class="appointment-overlay__schedule-warning" role="alert">
-              {{ scheduleError() }}
+              <span>{{ scheduleError() }}</span>
+              <button type="button" (click)="retryAvailability()">Retry</button>
             </div>
-            }
-
-            @if (!scheduleLoading() && visibleSlots().length > 0) {
+          } @else if (!selectedDate()) {
+            <div class="appointment-overlay__empty-slots">Select a date to view available times.</div>
+          } @else if (visibleSlots().length > 0) {
             <div class="appointment-overlay__slots-grid">
               @for (slot of visibleSlots(); track slot.id) {
-              <button type="button"
-                      class="time-slot"
-                      [class.time-slot--selected]="selectedSlotId() === slot.id"
-                      [class.time-slot--available]="slot.status === 'available'"
-                      [class.time-slot--confirmed]="slot.status === 'confirmed'"
-                      [class.time-slot--booked]="slot.status === 'booked'"
-                      [class.time-slot--blocked]="slot.status === 'blocked'"
-                      [class.time-slot--not-available]="slot.status === 'not_available'"
-                      [disabled]="slot.status === 'confirmed' || slot.status === 'booked' || slot.status === 'blocked' || slot.status === 'not_available'"
-                      (click)="selectSlot(slot)">
-                <strong>{{ slot.label }}</strong>
-                <span>
-                  {{ getSlotStatusText(slot.status, selectedSlotId() === slot.id) }}
-                </span>
-                @if (slot.note) {
-                <small>{{ slot.note }}</small>
-                }
-              </button>
+                <button type="button"
+                        class="time-slot"
+                        [class.time-slot--selected]="selectedSlotId() === slot.id"
+                        [class.time-slot--available]="slot.status === 'available'"
+                        [class.time-slot--confirmed]="slot.status === 'confirmed'"
+                        [class.time-slot--booked]="slot.status === 'booked'"
+                        [class.time-slot--blocked]="slot.status === 'blocked'"
+                        [class.time-slot--not-available]="slot.status === 'not_available'"
+                        [disabled]="slot.status === 'confirmed' || slot.status === 'booked' || slot.status === 'blocked' || slot.status === 'not_available'"
+                        (click)="selectSlot(slot)">
+                  <strong>{{ slot.label }}</strong>
+                  <span>{{ getSlotStatusText(slot.status, selectedSlotId() === slot.id) }}</span>
+                  @if (slot.note) { <small>{{ slot.note }}</small> }
+                </button>
               }
             </div>
-            } @else if (!scheduleLoading()) {
-            <div class="appointment-overlay__empty-slots">
-              No slots available for this date.
-            </div>
-            }
-          </section>
-        </div>
+          } @else {
+            <div class="appointment-overlay__empty-slots">No available times for this date. Choose another date.</div>
+          }
+        </section>
       </div>
 
-      <div class="row g-4 mt-1">
-        <div class="col-12 col-xl-7">
-          <section class="appointment-overlay__panel">
-            <div class="appointment-overlay__section-head">
-              <h3>Your Details</h3>
-            </div>
-
-            <form class="row g-3"
-                  [formGroup]="form">
-              <div class="col-12">
-                <p class="appointment-overlay__field-label">Name</p>
-                <mat-form-field appearance="outline"
-                                class="w-100">
-                  <mat-label>Name</mat-label>
-                  <input matInput
-                         formControlName="name"
-                         aria-label="Appointment name" />
-                </mat-form-field>
-              </div>
-
-              <div class="col-12 col-md-6">
-                <p class="appointment-overlay__field-label">Email</p>
-                <mat-form-field appearance="outline"
-                                class="w-100">
-                  <mat-label>Email</mat-label>
-                  <input matInput
-                         type="email"
-                         formControlName="email"
-                         aria-label="Appointment email" />
-                </mat-form-field>
-              </div>
-
-              <div class="col-12 col-md-6">
-                <!-- <mat-form-field appearance="outline"
-                                class="w-100">
-                  <mat-label>Phone number</mat-label>
-                  <input matInput
-                         formControlName="phone" />
-                </mat-form-field> -->
-          <ngx-material-intl-tel-input [preferredCountries]="['sa', 'us']" [enablePlaceholder]="true" [enableSearch]="true"
-            [mainLabel]="'Mobile number'" [fieldControlName]="'phoneNumber'" />
-              </div>
-            </form>
-          </section>
+      <section class="appointment-overlay__details-section">
+        <div class="appointment-overlay__section-head">
+          <h3>Your details</h3>
         </div>
+        <form class="appointment-overlay__details-form" [formGroup]="form">
+          <div class="appointment-overlay__field">
+            <label class="appointment-overlay__field-label" for="appointment-name">Full name</label>
+            <mat-form-field appearance="outline">
+              <input id="appointment-name" matInput formControlName="name" aria-label="Appointment name" />
+              @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+                <mat-error>Full name is required.</mat-error>
+              } @else if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
+                <mat-error>Enter at least 2 characters.</mat-error>
+              }
+            </mat-form-field>
+          </div>
 
-        <div class="col-12 col-xl-5">
-          <section class="appointment-overlay__panel">
-            <div class="appointment-overlay__section-head">
-              <h3>Booking Summary</h3>
-            </div>
+          <div class="appointment-overlay__field">
+            <label class="appointment-overlay__field-label" for="appointment-email">Email address</label>
+            <mat-form-field appearance="outline">
+              <input id="appointment-email" matInput type="email" formControlName="email" aria-label="Appointment email" />
+              @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+                <mat-error>Email address is required.</mat-error>
+              } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+                <mat-error>Enter a valid email address.</mat-error>
+              }
+            </mat-form-field>
+          </div>
 
-            <div class="appointment-overlay__summary">
-              <div class="appointment-overlay__summary-row">
-                <span>Date</span>
-                <strong>{{ selectedDateLabel() }}</strong>
-              </div>
-
-              <div class="appointment-overlay__summary-row">
-                <span>Time</span>
-                <strong>{{ selectedSlot()?.label || 'Not selected' }}</strong>
-              </div>
-
-              <div class="appointment-overlay__summary-row">
-                <span>Agent</span>
-                <strong>{{ displayAgentName() }}</strong>
-              </div>
-            </div>
-
-            @if (confirmError()) {
-            <p class="appointment-overlay__confirm-error" role="alert">
-              {{ confirmError() }}
-            </p>
+          <div class="appointment-overlay__field">
+            <span class="appointment-overlay__field-label">Mobile number</span>
+            <ngx-material-intl-tel-input
+              [autoIpLookup]="false"
+              [autoSelectCountry]="false"
+              [preferredCountries]="['sa', 'us']"
+              [enablePlaceholder]="true"
+              [enableSearch]="true"
+              [textLabels]="phoneTextLabels"
+              [mainLabel]="''"
+              [fieldControlName]="'phoneNumber'" />
+            @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.hasError('required')) {
+              <span class="appointment-overlay__field-error">Mobile number is required.</span>
+            } @else if (form.controls.phoneNumber.touched && form.controls.phoneNumber.hasError('minlength')) {
+              <span class="appointment-overlay__field-error">Enter a valid mobile number.</span>
             }
-
-            <div class="appointment-overlay__footer-actions">
-              <button type="button"
-                      class="appointment-overlay__cancel-btn"
-                      (click)="close()">
-                Cancel
-              </button>
-
-              <button type="button"
-                      class="appointment-overlay__confirm-btn"
-                      [disabled]="confirmLoading()"
-                      (click)="confirm()">
-                {{ confirmLoading() ? 'Submitting…' : 'Request appointment' }}
-              </button>
-            </div>
-          </section>
-        </div>
-      </div>
+          </div>
+        </form>
+      </section>
     </div>
+
+    <footer class="appointment-overlay__footer">
+      <div class="appointment-overlay__footer-summary">
+        <mat-icon class="icon-calendar" fontSet="material-symbols-outlined" inline>calendar_month</mat-icon>
+        <div>
+          <strong>{{ selectedDateLabel() }}</strong>
+          <span>{{ selectedSlot()?.label || 'Select a time to continue' }} · {{ displayAgentName() }}</span>
+        </div>
+      </div>
+
+      <div class="appointment-overlay__footer-actions">
+        @if (confirmError()) {
+          <p class="appointment-overlay__confirm-error" role="alert">{{ confirmError() }}</p>
+        }
+        <button type="button" class="appointment-overlay__cancel-btn" (click)="close()">Cancel</button>
+        <button type="button"
+                class="appointment-overlay__confirm-btn"
+                [disabled]="confirmLoading()"
+                (click)="confirm()">
+          {{ confirmLoading() ? 'Submitting…' : 'Request appointment' }}
+        </button>
+      </div>
+    </footer>
   </div>
 </div>
 }

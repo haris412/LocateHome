@@ -3,7 +3,9 @@ import {
   Component,
   DestroyRef,
   EventEmitter,
+  ElementRef,
   Output,
+  ViewChild,
   computed,
   effect,
   inject,
@@ -84,6 +86,20 @@ export class AppointmentOverlayComponent {
   readonly open = input(false);
   readonly data = input.required<AppointmentOverlayData>();
 
+  readonly phoneTextLabels = {
+    mainLabel: '',
+    codePlaceholder: 'Code',
+    searchPlaceholderLabel: 'Search',
+    noEntriesFoundLabel: 'No countries found',
+    nationalNumberLabel: 'Number',
+    hintLabel: 'Select country and type your phone number',
+    invalidNumberError: 'Number is not valid',
+    requiredError: 'This field is required',
+    numberTooLongError: 'Phone number is too long'
+  };
+
+  @ViewChild('scrollContainer') private scrollContainer?: ElementRef<HTMLElement>;
+
   @Output() readonly closed = new EventEmitter<void>();
   @Output() readonly confirmed = new EventEmitter<AppointmentBookingPayload>();
 
@@ -91,6 +107,7 @@ export class AppointmentOverlayComponent {
   readonly liveSchedule = signal<AppointmentDateSlots[] | null>(null);
   readonly scheduleLoading = signal(false);
   readonly scheduleError = signal<string | null>(null);
+  private readonly availabilityRetryToken = signal(0);
   readonly confirmLoading = signal(false);
   readonly confirmError = signal<string | null>(null);
   readonly resolvedAgentName = signal<string | null>(null);
@@ -199,6 +216,8 @@ export class AppointmentOverlayComponent {
         return;
       }
 
+      queueMicrotask(() => this.scrollContainer?.nativeElement.scrollTo({ top: 0 }));
+
       this.confirmError.set(null);
       this.form.patchValue({
         name: this.data().initialName ?? '',
@@ -255,7 +274,7 @@ export class AppointmentOverlayComponent {
             if (agent) this.resolvedAgentName.set(agent);
           },
           error: () => {
-            this.scheduleError.set('Could not load availability. Using sample slots if present.');
+            this.scheduleError.set('Unable to load available times.');
             this.liveSchedule.set(null);
             this.weeklyAvailabilityCache.set(null);
           }
@@ -292,6 +311,7 @@ export class AppointmentOverlayComponent {
 
     effect(() => {
       if (!this.open()) return;
+      this.availabilityRetryToken();
 
       const slots = this.effectiveDateSlots();
       if (!slots.length) return;
@@ -371,6 +391,13 @@ export class AppointmentOverlayComponent {
     this.closed.emit();
   }
 
+  retryAvailability(): void {
+    this.scheduleError.set(null);
+    this.liveSchedule.set(null);
+    this.selectedSlotId.set(null);
+    this.availabilityRetryToken.update(value => value + 1);
+  }
+
   onBackdropClick(event: MouseEvent): void {
     if ((event.target as HTMLElement).classList.contains('appointment-overlay')) {
       this.close();
@@ -405,7 +432,7 @@ export class AppointmentOverlayComponent {
       slotLabel: slot.label,
       name: formValue.name,
       email: formValue.email,
-      phone: formValue.phoneNumber
+      phone: phoneNumber
     };
 
     if (!userId) {

@@ -31,11 +31,12 @@
   &__avatar,
   &__avatar-placeholder {
     display: block;
-    width: 3rem;
-    height: 3.5rem;
-    flex: 0 0 3rem;
+    width: var(--avatar-size-sm);
+    height: var(--avatar-size-sm);
+    aspect-ratio: 1;
+    flex: 0 0 var(--avatar-size-sm);
     border: 0;
-    border-radius: var(--radius-lg);
+    border-radius: var(--avatar-radius);
     object-fit: cover;
   }
 
@@ -389,9 +390,9 @@
 
     &__avatar,
     &__avatar-placeholder {
-      width: 2.875rem;
-      height: 3.25rem;
-      flex-basis: 2.875rem;
+      width: 3rem;
+      height: 3rem;
+      flex-basis: 3rem;
     }
   }
 }

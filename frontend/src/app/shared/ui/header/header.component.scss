@@ -92,9 +92,13 @@
     }
 
     &--active {
-      background: var(--primary-subtle);
-      color: var(--primary);
+      background: var(--primary);
+      color: var(--primary-contrast);
       font-weight: var(--font-weight-medium);
+
+      .mat-icon {
+        color: var(--primary-contrast) !important;
+      }
     }
   }
 
@@ -295,9 +299,13 @@
       }
 
       &--active {
-        background: var(--surface-white-12);
-        color: var(--surface);
+        background: var(--primary);
+        color: var(--primary-contrast);
         font-weight: var(--font-weight-medium);
+
+        .mat-icon {
+          color: var(--primary-contrast) !important;
+        }
       }
     }
 

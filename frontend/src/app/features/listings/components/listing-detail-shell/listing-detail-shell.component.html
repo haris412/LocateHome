@@ -35,11 +35,11 @@
 
   <section class="listing-detail-shell__identity-header">
     <div class="listing-detail-shell__identity-kicker">
-      <app-property-badge
+      <app-semantic-badge
         [label]="vm().purpose"
         [variant]="vm().purpose === 'For Rent' ? 'rent' : 'sale'" />
       @if (vm().statusChip && vm().statusChip !== 'Published') {
-        <app-property-badge [label]="vm().statusChip || ''" variant="neutral" />
+        <app-semantic-badge [label]="vm().statusChip || ''" variant="neutral" />
       }
     </div>
     <h1 class="listing-detail-shell__listing-title">{{ vm().listingTitle }}</h1>

@@ -10,15 +10,15 @@
       @if (gallery().featuredTag || gallery().hotTag || gallery().videoTag) {
         <div class="media-gallery__badges">
           @if (gallery().featuredTag) {
-            <app-property-badge [label]="gallery().featuredTag" variant="featured" />
+            <app-semantic-badge [label]="gallery().featuredTag" variant="featured" />
           }
 
           @if (gallery().hotTag) {
-            <app-property-badge [label]="gallery().hotTag" variant="hot" />
+            <app-semantic-badge [label]="gallery().hotTag" variant="hot" />
           }
 
           @if (gallery().videoTag) {
-            <app-property-badge [label]="gallery().videoTag" variant="media" />
+            <app-semantic-badge [label]="gallery().videoTag" variant="media" />
           }
         </div>
       }

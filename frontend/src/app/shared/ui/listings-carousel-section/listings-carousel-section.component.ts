@@ -16,12 +16,12 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { ListingItem } from '../../../core/models/listing.models';
 import { ListingCardComponent } from '../listing-card/listing-card.component';
-import { Router, RouterLink } from '@angular/router';
-import { SectionHeadingComponent } from '../section-heading/section-heading.component';
+import { Router } from '@angular/router';
+import { CollectionFooterComponent } from '../collection-footer/collection-footer.component';
 
 @Component({
   selector: 'app-listings-carousel-section',
-  imports: [MatIconModule, ListingCardComponent, RouterLink],
+  imports: [MatIconModule, ListingCardComponent, CollectionFooterComponent],
   templateUrl: './listings-carousel-section.component.html',
   styleUrl: './listings-carousel-section.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

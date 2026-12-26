@@ -84,10 +84,10 @@
 | ID | Task | Priority | Files | Status |
 |---|---|---|---|---|
 | 5.1 | Create a shared form layout baseline for contact/report/contact-agent forms | P1 | Form components and page SCSS | `[ ]` |
-| 5.2 | Simplify appointment overlay nesting and modal shadow/radius | P2 | `appointment-overlay.component.scss` | `[x]` Modal radius and shadow reduced |
+| 5.2 | Simplify appointment overlay nesting and modal shadow/radius | P2 | `appointment-overlay.component.scss` | `[x]` Compact 960px shell, scheduling split, footer summary and restrained surfaces implemented |
 | 5.3 | Normalize more-filters drawer with the same overlay shell | P1 | `more-filters-overlay.component.scss`, global overlay styles | `[x]` Drawer width, spacing, footer, and selected-toggle alignment normalized |
 | 5.4 | Align media/video overlay controls | P2 | Media/video overlay components | `[x]` Overlay padding, radius, player height, and controls aligned |
-| 5.5 | Validate keyboard focus, Escape behavior, and mobile scrolling | P0 | Overlay tests and screenshots | `[ ]` |
+| 5.5 | Validate keyboard focus, Escape behavior, and mobile scrolling | P0 | Overlay tests and screenshots | `[ ]` Browser host unavailable; source/build validation completed |
 
 ## Phase 6 — Architecture cleanup
 

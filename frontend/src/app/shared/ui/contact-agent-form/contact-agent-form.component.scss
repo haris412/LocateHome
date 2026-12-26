@@ -10,9 +10,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: var(--radius-lg);
+    width: var(--avatar-size-sm);
+    height: var(--avatar-size-sm);
+    aspect-ratio: 1;
+    border-radius: var(--avatar-radius);
     object-fit: cover;
     border: 1px solid var(--border-soft);
     background: var(--primary-subtle);
@@ -180,7 +181,8 @@
     &__avatar {
       width: 3rem;
       height: 3rem;
-      border-radius: var(--radius-lg);
+      aspect-ratio: 1;
+      border-radius: var(--avatar-radius);
     }
 
     &__name {

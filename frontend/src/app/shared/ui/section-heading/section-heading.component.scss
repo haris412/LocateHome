@@ -144,3 +144,24 @@
     }
   }
 }
+
+:host-context(.agent-profile-shell) {
+  .section-heading {
+    align-items: center;
+    margin-bottom: 0.85rem;
+
+    &__title,
+    &--large &__title {
+      margin-bottom: 0;
+      font-size: var(--font-size-h3);
+      font-weight: var(--font-weight-semibold);
+      line-height: 1.25;
+    }
+
+    &__subtitle,
+    &__subtext,
+    &__action {
+      font-size: var(--font-size-body-sm);
+    }
+  }
+}

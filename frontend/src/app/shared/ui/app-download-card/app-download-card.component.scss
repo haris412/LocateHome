@@ -155,23 +155,27 @@
   }
 
   &__feature:nth-child(1) .app-download-card__feature-icon {
-    background: color-mix(in srgb, var(--accent-blue) 58%, transparent);
+    border-color: color-mix(in srgb, var(--accent-blue) 78%, var(--primary-pressed));
+    background: color-mix(in srgb, var(--accent-blue) 58%, var(--primary-pressed));
   }
 
   &__feature:nth-child(2) .app-download-card__feature-icon {
-    background: color-mix(in srgb, var(--icon-favourite) 58%, transparent);
+    border-color: color-mix(in srgb, var(--icon-favourite) 78%, var(--primary-pressed));
+    background: color-mix(in srgb, var(--icon-favourite) 58%, var(--primary-pressed));
   }
 
   &__feature:nth-child(3) .app-download-card__feature-icon {
-    background: color-mix(in srgb, var(--icon-communication) 58%, transparent);
+    border-color: color-mix(in srgb, var(--icon-communication) 78%, var(--primary-pressed));
+    background: color-mix(in srgb, var(--icon-communication) 58%, var(--primary-pressed));
   }
 
   &__feature:nth-child(4) .app-download-card__feature-icon {
-    background: color-mix(in srgb, var(--icon-notification) 58%, transparent);
+    border-color: color-mix(in srgb, var(--icon-notification) 78%, var(--primary-pressed));
+    background: color-mix(in srgb, var(--icon-notification) 58%, var(--primary-pressed));
   }
 
   &__feature-icon mat-icon {
-    color: var(--primary-contrast);
+    color: var(--primary-contrast) !important;
   }
 
   &__visual {

@@ -27,14 +27,14 @@
     overflow: hidden;
     background: var(--surface-muted);
 
-    app-property-badge {
+    app-semantic-badge {
       position: absolute;
       top: 0.65rem;
       left: 0.65rem;
       z-index: 2;
     }
 
-    app-property-badge:last-of-type {
+    app-semantic-badge:last-of-type {
       top: auto;
       right: 0.65rem;
       bottom: 0.65rem;

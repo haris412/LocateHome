@@ -157,10 +157,18 @@
       color: var(--primary-contrast);
       background: var(--primary);
 
+      .mat-icon {
+        color: var(--primary-contrast) !important;
+      }
+
       &:hover:not(:disabled),
       &:focus-visible {
         color: var(--primary-contrast);
         background: var(--primary-hover);
+
+        .mat-icon {
+          color: var(--primary-contrast) !important;
+        }
       }
     }
 
@@ -168,6 +176,10 @@
       color: var(--surface);
       background: var(--primary);
       box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 16%, transparent);
+
+      .mat-icon {
+        color: var(--primary-contrast) !important;
+      }
     }
   }
 

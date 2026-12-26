@@ -2,21 +2,21 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
-  selector: 'app-property-badge',
+  selector: 'app-semantic-badge',
   standalone: true,
   template: `
-    <span [class]="'property-badge property-badge--' + variant()">
+    <span [class]="'semantic-badge semantic-badge--' + variant()">
       @if (icon(); as iconName) {
         <mat-icon fontSet="material-symbols-outlined" aria-hidden="true" inline>{{ iconName }}</mat-icon>
       }
-      <span class="property-badge__label">{{ label() }}</span>
+      <span class="semantic-badge__label">{{ label() }}</span>
     </span>
   `,
-  styleUrl: './property-badge.component.scss',
+  styleUrl: './semantic-badge.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatIconModule]
 })
-export class PropertyBadgeComponent {
+export class SemanticBadgeComponent {
   readonly label = input<string>('');
   readonly variant = input('neutral');
   readonly icon = computed(() => {
