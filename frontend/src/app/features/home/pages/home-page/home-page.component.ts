@@ -134,7 +134,6 @@ export class HomePageComponent {
     this.router.navigate(['/listings'], {
       queryParams: {
         page: 1,
-        limit: 20,
         purpose,
         sortBy: 'createdAt',
         sortOrder: 'desc'
@@ -155,12 +154,10 @@ export class HomePageComponent {
 
     return {
       page: 1,
-      limit: 20,
       purpose: payload.mode === 'rent' ? 'For Rent' : 'For Sale',
       locationName: locationName ?? null,
       propertyType: category ?? null,
       subtype: subtype ?? null,
-      category: null,
       placeId: payload.placeId ?? null,
       minPrice: minPrice ?? null,
       maxPrice: maxPrice ?? null,

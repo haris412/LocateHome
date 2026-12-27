@@ -6,7 +6,7 @@ import { environment } from '../../../environments/environment';
 /** Public endpoints that must match browser address-bar calls (no Authorization header). */
 const PUBLIC_API_PATHS = [
   '/api/places/',
-  '/api/property-catalog',
+  '/api/listing-config',
   '/api/property-features',
   '/api/price-ranges',
   '/api/agents/',

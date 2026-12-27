@@ -1,38 +1,7 @@
 <app-filter-shell>
-  <section class="property-filters"
-           [class.property-filters--hero]="variant() === 'hero'"
-           [class.property-filters--toolbar]="variant() === 'toolbar'"
-           aria-label="Property listing filters">
-    <div class="property-filters__header">
-      <div>
-        <h3 class="property-filters__title">Find Your Perfect Property</h3>
-        <p class="property-filters__subtitle">
-          Browse verified listings and find a place that fits your lifestyle.
-        </p>
-      </div>
-
-      <div class="property-filters__header-actions">
-        @if (showMoreFiltersToggle() && variant() === 'hero') {
-        <button type="button"
-                class="property-filters__action-btn"
-                [class.property-filters__action-btn--active]="isMoreFiltersOpen()"
-                (click)="toggleMoreFilters($event)"
-                [attr.aria-expanded]="isMoreFiltersOpen()"
-                aria-controls="property-filters-more">
-          <mat-icon fontSet="material-symbols-outlined"
-                    inline
-                    class="property-filters__action-icon">
-            tune
-          </mat-icon>
-          <span>More filters</span>
-        </button>
-        }
-      </div>
-    </div>
-
+  <section class="property-filters" aria-label="Property listing filters">
     <div class="property-filters__command-wrap">
       <div class="property-filters__command-bar">
-        @if (variant() === 'toolbar') {
         <div class="property-filters__toolbar-row">
           <div class="property-filters__purpose-field">
             <app-segmented-tabs class="property-filters__purpose-tabs"
@@ -42,41 +11,36 @@
                                 (changed)="setMode($event)" />
           </div>
 
-          @if (locationField(); as field) {
-          <div class="property-filters__location-field property-filters__location-field--toolbar">
+          <div class="property-filters__location-field">
             <app-location-search-field
-              [mode]="field.locationRole ?? 'city'"
+              mode="city"
               [label]="''"
               prefixIcon="search"
               placeholder="Search location, neighbourhood, or address"
-              [value]="searchQuery()"
+              [value]="locationText()"
               [voiceAction]="voiceEnabled()"
               [voiceDisabled]="!micSupported()"
               [voiceActive]="isListening()"
               [voiceExpanded]="showVoicePanel()"
               [listingPageField]="true"
-              (searchCommitted)="updateSearch($event)"
-              (searchSubmitted)="submitToolbarSearch($event)"
+              (searchCommitted)="onLocationChanged($event)"
+              (searchSubmitted)="onLocationSubmitted($event)"
               (voiceTriggered)="startVoiceSearch()" />
           </div>
-          }
 
           <div class="property-filters__toolbar-field property-filters__toolbar-field--price">
             <app-price-range-popover [mode]="mode()"
-                                     [min]="appliedMinPrice()"
-                                     [max]="appliedMaxPrice()"
+                                     [min]="search().minPrice"
+                                     [max]="search().maxPrice"
                                      (rangeChange)="onPriceRangeChange($event)" />
           </div>
 
-          @if (propertyTypeField(); as field) {
           <div class="property-filters__toolbar-field property-filters__toolbar-field--property-type">
-            <app-filter-select [config]="field"
+            <app-filter-select [config]="propertyTypeField()"
                                [listingPageField]="true"
-                               (valueChanged)="updateField($event)" />
+                               (valueChanged)="onPropertyTypeChange($event.value)" />
           </div>
-          }
 
-          @if (showMoreFiltersToggle()) {
           <div class="property-filters__more-control">
             <button type="button"
                     mat-stroked-button
@@ -88,63 +52,16 @@
               <mat-icon fontSet="material-symbols-outlined" inline>tune</mat-icon>
               <div class="property-filters__more-label">
                 <span>More filters</span>
+                @if (moreFiltersCount()) {
                 <span class="property-filters__more-count"
                       [attr.aria-label]="moreFiltersCount() + ' more filters selected'">
                   {{ moreFiltersCount() }}
                 </span>
+                }
               </div>
             </button>
           </div>
-          }
         </div>
-        } @else {
-        <div class="property-filters__primary-row row g-2 g-lg-3">
-          <div class="property-filters__purpose-field col-12 col-md-5 col-xl-3">
-            <app-segmented-tabs class="property-filters__purpose-tabs"
-                                [tabs]="tabs"
-                                [active]="mode()"
-                                ariaLabel="Listing purpose"
-                                (changed)="setMode($event)" />
-          </div>
-
-          @if (locationField(); as field) {
-          <div class="property-filters__location-field col-12 col-md-7 col-xl-5">
-            <app-location-search-field [mode]="field.locationRole ?? 'city'"
-                                       [label]="''"
-                                       placeholder="Search location, neighbourhood, or address"
-                                       [value]="searchQuery()"
-                                       [listingPageField]="true"
-                                       (searchCommitted)="updateSearch($event)" />
-
-            @if (voiceEnabled()) {
-            <button type="button"
-                    class="property-filters__icon-button property-filters__icon-button--mic"
-                    [class.property-filters__icon-button--active]="isListening()"
-                    [disabled]="!micSupported()"
-                    (click)="startVoiceSearch()"
-                    [attr.aria-label]="isListening() ? 'Stop voice search' : 'Start voice search'"
-                    [attr.aria-expanded]="showVoicePanel()"
-                    aria-controls="property-filters-voice-panel">
-              <mat-icon fontSet="material-symbols-outlined" inline>
-                {{ isListening() ? 'graphic_eq' : 'mic' }}
-              </mat-icon>
-            </button>
-            }
-          </div>
-          }
-
-          <div class="property-filters__price-group col-12 col-xl-4">
-            <div class="property-filters__price-row row g-2">
-              <div class="property-filters__price-field col-12">
-                <app-price-range-popover [mode]="mode()"
-                                         [min]="appliedMinPrice()"
-                                         [max]="appliedMaxPrice()"
-                                         (rangeChange)="onPriceRangeChange($event)" />
-              </div>
-            </div>
-          </div>
-        </div>
-        }
       </div>
 
       @if (showVoicePanel()) {
@@ -176,64 +93,10 @@
 
         <div class="property-filters__voice-wave" aria-hidden="true"></div>
         <p class="property-filters__voice-transcript">
-          {{ searchQuery() || 'Try: "3 bedroom apartment in Downtown under PKR 200,000"' }}
+          {{ locationText() || 'Try saying a city or neighbourhood, e.g. "DHA Phase 8"' }}
         </p>
       </div>
       }
     </div>
-
-    @if (variant() === 'toolbar') {
-    <div class="property-filters__chip-row" aria-label="Quick filters">
-      <app-filter-chip-group [items]="activeChips()"
-                             (toggled)="toggleChip($event)" />
-    </div>
-    }
-
-    @if (variant() === 'hero') {
-    <div class="property-filters__advanced-grid row g-3">
-      @for (field of advancedFields(); track field.id) {
-      <div class="property-filters__advanced-item col-12 col-md-6"
-           [class.property-filters__advanced-item--wide]="field.id === 'area' || field.id === 'keyword'"
-           [class.col-xl-6]="field.id === 'area' || field.id === 'keyword'"
-           [class.col-xl-3]="field.id !== 'area' && field.id !== 'keyword'">
-        <app-filter-select [config]="field"
-                           [listingPageField]="true"
-                           (valueChanged)="updateField($event)" />
-      </div>
-      }
-    </div>
-
-    <div class="property-filters__quick-filters">
-      <div id="property-filters-more"
-           class="property-filters__more-panel"
-           [class.property-filters__more-panel--open]="isMoreFiltersOpen()">
-        <div class="property-filters__more-panel-inner">
-          <div class="property-filters__chip-row">
-            <app-filter-chip-group [items]="activeChips()"
-                                   (toggled)="toggleChip($event)" />
-          </div>
-        </div>
-      </div>
-    </div>
-    } @else if (appliedDrawerChips().length) {
-    <div class="property-filters__selected-filters"
-         aria-label="Selected additional filters">
-      @for (chip of appliedDrawerChips(); track chip.id) {
-      <button type="button"
-              class="property-filters__selected-chip"
-              (click)="removeAppliedDrawerFilter(chip.id)"
-              [attr.aria-label]="'Remove ' + chip.label + ' filter'">
-        <span>{{ chip.label }}</span>
-        <mat-icon fontSet="material-symbols-outlined" inline>close</mat-icon>
-      </button>
-      }
-
-      <button type="button"
-              class="property-filters__clear-link"
-              (click)="clearMoreFilters()">
-        Clear all
-      </button>
-    </div>
-    }
   </section>
 </app-filter-shell>

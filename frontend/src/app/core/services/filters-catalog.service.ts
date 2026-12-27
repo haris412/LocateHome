@@ -3,23 +3,15 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { catchError, finalize, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 
-import { FilterChipItem, FilterOption, FilterTabItem, SortOption } from '../models/filter.models';
+import { FilterOption } from '../models/filter.models';
+import {
+  ListingConfig,
+  ListingConfigApiResponse,
+  ListingFeature,
+  ListingFilterDefinition,
+  PropertyCatalogCategory
+} from '../models/listing-config.models';
 import { environment } from '../../../environments/environment';
-
-// ─── API shapes ──────────────────────────────────────────────────────────────
-
-export interface PropertyCatalogSubtype {
-  _id: string;
-  name: string;
-  slug: string;
-}
-
-export interface PropertyCatalogCategory {
-  _id: string;
-  name: string;
-  slug: string;
-  subtypes: PropertyCatalogSubtype[];
-}
 
 // ─── Price range API shapes ───────────────────────────────────────────────────
 
@@ -47,150 +39,78 @@ interface PriceRangeApiResponse {
   data: PriceRangeCatalog;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-
-interface PropertyCatalogApiResponse {
-  success: boolean;
-  count: number;
-  data: {
-    categories: PropertyCatalogCategory[];
-  };
-}
-
 // ─── Service ─────────────────────────────────────────────────────────────────
 
+/**
+ * Loads GET /api/listing-config once (categories, features, advanced filters)
+ * and GET /api/price-ranges, and exposes them as signals.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class FiltersCatalogService {
   private readonly http = inject(HttpClient);
 
-  // ── Catalog state ────────────────────────────────────────────────────────
+  // ── Listing config state ─────────────────────────────────────────────────
 
   readonly isLoading = signal(false);
   readonly hasError = signal(false);
+  /** True once the config request has finished (successfully or not). */
+  readonly isReady = signal(false);
 
-  /** Raw API categories — populated by loadCatalog(). */
   readonly categories = signal<PropertyCatalogCategory[]>([]);
+  readonly features = signal<ListingFeature[]>([]);
+  readonly filterDefinitions = signal<ListingFilterDefinition[]>([]);
 
-  // ── Derived options for <mat-select> ─────────────────────────────────────
-
-  /** [Any, Homes, Plots, Commercial, …] — id uses the DB-stored name, not the slug. */
+  /** [Any, Homes, Shared, Plots, …] — id is the category name the API expects. */
   readonly propertyTypeOptions = computed<FilterOption[]>(() => [
     { id: 'any', label: 'Any' },
     ...this.categories().map((c) => ({ id: c.name, label: c.name }))
   ]);
 
-  // ── Static filter catalog ────────────────────────────────────────────────
-
-  readonly listingTypeTabs: FilterTabItem[] = [
-    { id: 'buy', label: 'Buy' },
-    { id: 'rent', label: 'Rent' }
-  ];
-
-  readonly sortOptions: SortOption[] = [
-    { id: 'newest',    label: 'Newest First' },
-    { id: 'oldest',    label: 'Oldest First' },
-    { id: 'price-asc', label: 'Price: Low to High' },
-    { id: 'price-desc',label: 'Price: High to Low' },
-    { id: 'area-asc',  label: 'Area: Small to Large' },
-    { id: 'area-desc', label: 'Area: Large to Small' }
-  ];
-
-  readonly bedroomOptions: FilterOption[] = [
-    { id: 'any', label: 'Any' },
-    { id: '1',   label: '1' },
-    { id: '2',   label: '2' },
-    { id: '3',   label: '3' },
-    { id: '4',   label: '4' },
-    { id: '5',   label: '5' },
-    { id: '6+',  label: '6+' }
-  ];
-
-  readonly bathroomOptions: FilterOption[] = [
-    { id: 'any', label: 'Any' },
-    { id: '1',   label: '1' },
-    { id: '2',   label: '2' },
-    { id: '3',   label: '3' },
-    { id: '4',   label: '4' },
-    { id: '5+',  label: '5+' }
-  ];
-
-  readonly amenityChips: FilterChipItem[] = [
-    { id: 'parking',           label: 'Parking',           icon: 'local_parking' },
-    { id: 'gym',               label: 'Gym',               icon: 'fitness_center' },
-    { id: 'pool',              label: 'Swimming Pool',      icon: 'pool' },
-    { id: 'garden',            label: 'Garden',            icon: 'yard' },
-    { id: 'security',          label: 'Security',          icon: 'security' },
-    { id: 'generator',         label: 'Generator',         icon: 'bolt' },
-    { id: 'elevator',          label: 'Elevator',          icon: 'elevator' },
-    { id: 'store-room',        label: 'Store Room',        icon: 'inventory_2' },
-    { id: 'servant-quarters',  label: 'Servant Quarters',  icon: 'cottage' },
-    { id: 'corner-plot',       label: 'Corner Plot',       icon: 'crop_square' }
-  ];
-
-  // ── Dynamic helpers ──────────────────────────────────────────────────────
+  // ── Category helpers ─────────────────────────────────────────────────────
 
   /**
-   * Returns subtype options for a given category slug.
+   * Subtype options for a category name.
    * Pass 'any' (or nothing) to get every subtype across all categories.
    */
-  getSubtypeOptions(categorySlug: string | null | undefined): FilterOption[] {
+  getSubtypeOptions(categoryName: string | null | undefined): FilterOption[] {
     const anyOpt: FilterOption = { id: 'any', label: 'Any' };
 
-    if (!categorySlug || categorySlug === 'any') {
+    if (!categoryName || categoryName === 'any') {
       const all = this.categories().flatMap((c) =>
         c.subtypes.map((s) => ({ id: s.name, label: s.name }))
       );
       return [anyOpt, ...all];
     }
 
-    const category = this.categories().find((c) => c.name === categorySlug);
+    const category = this.categories().find((c) => c.name === categoryName);
     const subtypes = category?.subtypes.map((s) => ({ id: s.name, label: s.name })) ?? [];
     return [anyOpt, ...subtypes];
   }
 
-  /**
-   * Reverse-lookup: given a subtype slug, returns the parent category slug (or null).
-   * Useful for auto-selecting the parent type when a subtype is picked directly.
-   */
-  categoryForSubtypeSlug(subtypeSlug: string): string | null {
-    if (!subtypeSlug || subtypeSlug === 'any') return null;
-
-    for (const category of this.categories()) {
-      if (category.subtypes.some((s) => s.name === subtypeSlug)) {
-        return category.name;
-      }
-    }
-    return null;
-  }
-
-  /** Returns true if the value matches a known top-level category name (e.g. "Homes", "Plots"). */
-  isKnownCategorySlug(slug: string | null | undefined): boolean {
-    if (!slug || slug === 'any') return false;
-    return this.categories().some((c) => c.name === slug);
+  /** Given a subtype name, returns the name of its category (or null). */
+  categoryForSubtypeSlug(subtypeName: string): string | null {
+    if (!subtypeName || subtypeName === 'any') return null;
+    const category = this.categories().find((c) => c.subtypes.some((s) => s.name === subtypeName));
+    return category?.name ?? null;
   }
 
   /**
-   * Resolves a raw URL/query value to a known subtype slug.
-   * Tries exact slug match first, then falls back to a case-insensitive name match.
-   * Returns null if no match is found.
+   * Advanced ("More filters") filters that apply to a category, by name.
+   * With no category selected, only the filters common to every category are returned.
+   * Price is left out because it has its own control in the toolbar.
    */
-  resolveSubtypeSlug(value: string | null | undefined): string | null {
-    if (!value || value === 'any') return null;
+  advancedFilters(categoryName: string | null): ListingFilterDefinition[] {
+    const category = this.categories().find((c) => c.name === categoryName);
+    const allSlugs = this.categories().map((c) => c.slug);
 
-    for (const cat of this.categories()) {
-      const byName = cat.subtypes.find((s) => s.name === value);
-      if (byName) return byName.name;
-    }
+    const appliesToSelection = (def: ListingFilterDefinition) =>
+      category
+        ? def.categories.includes(category.slug)
+        : allSlugs.every((slug) => def.categories.includes(slug));
 
-    const lower = value.toLowerCase();
-    for (const cat of this.categories()) {
-      const byNameInsensitive = cat.subtypes.find((s) => s.name.toLowerCase() === lower);
-      if (byNameInsensitive) return byNameInsensitive.name;
-    }
-
-    return null;
+    return this.filterDefinitions().filter((def) => def.key !== 'price' && appliesToSelection(def));
   }
 
   // ── Price range state ────────────────────────────────────────────────────
@@ -206,8 +126,6 @@ export class FiltersCatalogService {
   getPriceRangeForMode(mode: 'buy' | 'rent'): PriceRangeMode | null {
     return this.priceRanges()?.[mode] ?? null;
   }
-
-  // ── API fetch ────────────────────────────────────────────────────────────
 
   /**
    * Fetches buy/rent price ranges for the given currency.
@@ -238,25 +156,37 @@ export class FiltersCatalogService {
       });
   }
 
-  /** Call once on app init (or from the first component that needs it). */
+  // ── Listing config fetch ────────────────────────────────────────────────────────────
+
+  /** Fetches GET /api/listing-config. Safe to call many times — runs only once. */
   loadCatalog(): void {
-    if (this.categories().length || this.isLoading()) return; // already loaded / in-flight
+    if (this.categories().length || this.isLoading()) return;
 
     this.isLoading.set(true);
+    this.isReady.set(false);
     this.hasError.set(false);
 
     this.http
-      .get<PropertyCatalogApiResponse>(`${environment.apiUrl}/api/property-catalog`)
+      .get<ListingConfigApiResponse>(`${environment.apiUrl}/api/listing-config`)
       .pipe(
-        map((res) => res.data.categories),
+        map((res) => res.data),
         catchError(() => {
           this.hasError.set(true);
-          return of([] as PropertyCatalogCategory[]);
+          return of(null);
         }),
-        finalize(() => this.isLoading.set(false))
+        finalize(() => {
+          this.isLoading.set(false);
+          this.isReady.set(true);
+        })
       )
-      .subscribe((categories) => {
-        this.categories.set(categories);
+      .subscribe((config) => {
+        if (config) this.applyConfig(config);
       });
+  }
+
+  private applyConfig(config: ListingConfig): void {
+    this.categories.set(config.catalog?.categories ?? []);
+    this.features.set([...(config.features ?? [])].sort((a, b) => a.position - b.position));
+    this.filterDefinitions.set(config.filters ?? []);
   }
 }

@@ -7,6 +7,18 @@ export interface ListingsApiImage {
   isThumbnail: boolean;
 }
 
+/** Room-sharing details of a Shared listing. */
+export interface ListingsApiSharedDetails {
+  totalBedrooms?: number | null;
+  totalBathrooms?: number | null;
+  roomsAvailable?: number;
+  occupancy?: string;
+  bathroom?: string;
+  kitchen?: string;
+  tenantPreference?: string;
+  utilitiesIncluded?: boolean;
+}
+
 /** Populated `userId` on GET /api/properties */
 export interface ListingsApiPropertyOwnerRef {
   _id: string;
@@ -27,8 +39,12 @@ export interface ListingsApiProperty {
   price: number;
   areaSize: number;
   areaUnit: string;
-  numBedrooms: number;
-  numBathrooms: number;
+  /** Null for Shared listings — use `sharedDetails.totalBedrooms` instead. */
+  numBedrooms: number | null;
+  /** Null for Shared listings — use `sharedDetails.totalBathrooms` instead. */
+  numBathrooms: number | null;
+  /** Only present on Shared listings. */
+  sharedDetails?: ListingsApiSharedDetails;
   hasWifi?: boolean;
   hasSwimmingPool?: boolean;
   hasGym?: boolean;
@@ -65,16 +81,12 @@ export interface ListingsApiProperty {
 
 export interface ListingsApiResponse {
   success: boolean;
-  count: number;
-  total: number;
-  page: number;
-  totalPages: number;
   data: {
-    count:number;
-    page:number;
-    totalPages:number;
-    total:number;
     properties: ListingsApiProperty[];
+    count: number;
+    total: number;
+    page: number;
+    totalPages: number;
   };
 }
 
@@ -95,9 +107,11 @@ export interface ListingItem {
   badge?: string;
   badgeVariant?: ListingBadgeVariant;
   imageUrl: string;
-  beds: number;
-  baths: number;
+  beds: number | null;
+  baths: number | null;
   area: string;
   favorite?: boolean;
   rent?: boolean;
+  isFeatured?: boolean;
+  isHot?: boolean;
 }

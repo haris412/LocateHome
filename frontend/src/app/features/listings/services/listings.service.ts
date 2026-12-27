@@ -11,6 +11,7 @@ import {
   ListingsApiProperty,
   ListingsApiResponse
 } from '../../../core/models/listing.models';
+import { FilterValues } from '../../../core/models/listing-config.models';
 import { environment } from '../../../../environments/environment';
 import { resolvePropertyImageUrlForDisplay } from '../utils/property-image-url.util';
 
@@ -20,31 +21,31 @@ export interface PropertyListMatch {
   ownerUserId?: string;
 }
 
-export interface ListingsQueryParams {
+/** Query params for GET /api/properties. Empty values are never sent. */
+export interface PropertySearch {
   page?: number;
+  /** Max 50 on the API. */
   limit?: number;
   purpose?: ListingPurpose;
   status?: ListingStatus;
-  /** Top-level: homes | plots | commercial */
+  placeId?: string;
+  /** Category name: Homes | Shared | Plots | Commercial. */
   propertyType?: string;
-  /** Subtype filter — must match the exact DB-stored name (e.g. "House", "Residential Plot"). */
+  /** Subtype name, e.g. "House". */
   subtype?: string;
-  /** API location filters. `locationName` is retained for toolbar route state. */
-  city?: string;
-  area?: string;
-  locationName?: string;
-  placeId?:string;
   minPrice?: number;
   maxPrice?: number;
-  /** Number of bedrooms picked in the Bedrooms dropdown (0 = Studio). */
-  bedrooms?: number;
-  sortBy?: string;
+  sortBy?: ListingSortField;
   sortOrder?: 'asc' | 'desc';
   /** Listing owner/agent id, used by agent profiles. */
   userId?: string;
-  /** When true, load the view-ranked hot pool instead of the organic list. */
+  /** Advanced filters from /api/listing-config, keyed by param name (minBedrooms, features, …). */
+  filters?: FilterValues;
+  /** When true, load the view-ranked hot pool instead of the organic list. Not sent as a param. */
   isHot?: boolean;
 }
+
+export type ListingSortField = 'createdAt' | 'price' | 'areaSize' | 'numBedrooms' | 'numBathrooms';
 
 export interface ListingsResult {
   items: ListingItem[];
@@ -148,7 +149,7 @@ export class ListingsService {
     return '_id' in value && 'listingTitle' in value;
   }
 
-  getListings(params: ListingsQueryParams = {}): Observable<ListingsResult> {
+  getListings(params: PropertySearch = {}): Observable<ListingsResult> {
     if (params.isHot) {
       return this.getHotListings(params);
     }
@@ -167,14 +168,14 @@ export class ListingsService {
         return {
           items: properties.map((property) => this.mapToListingItem(property)),
           page: response.data.page,
-          totalPages: response.data.totalPages ?? response.data.totalPages,
+          totalPages: response.data.totalPages,
           total: response.data.total
         };
       })
     );
   }
 
-  getHotCarousel(params: Pick<ListingsQueryParams, 'placeId' | 'purpose'>): Observable<ListingItem[]> {
+  getHotCarousel(params: Pick<PropertySearch, 'placeId' | 'purpose'>): Observable<ListingItem[]> {
     if (!params.placeId) {
       return of([]);
     }
@@ -191,7 +192,7 @@ export class ListingsService {
     );
   }
 
-  getHotListings(params: ListingsQueryParams = {}): Observable<ListingsResult> {
+  getHotListings(params: PropertySearch = {}): Observable<ListingsResult> {
     let httpParams = new HttpParams()
       .set('page', String(params.page ?? 1))
       .set('limit', String(params.limit ?? 20));
@@ -256,34 +257,19 @@ export class ListingsService {
     );
   }
 
-  private buildHttpParams(params: ListingsQueryParams): HttpParams {
+  /**
+   * Builds the query string: one plain value per param, lists joined with commas,
+   * and empty values (null, undefined, '', NaN) left out.
+   */
+  private buildHttpParams(search: PropertySearch): HttpParams {
+    const { filters, isHot, ...base } = search;
+    const entries = Object.entries({ ...base, ...filters });
+
     let httpParams = new HttpParams();
-
-    const entries: [string, string | number | undefined][] = [
-      ['page', params.page],
-      ['limit', params.limit],
-      ['purpose', params.purpose],
-      ['status', params.status],
-      ['placeId', params.placeId],
-      ['propertyType', params.propertyType],
-      // The API uses database field names; locationName is only UI/query state.
-      ['subType', params.subtype],
-      ['city', params.city ?? params.locationName],
-      ['area', params.area],
-      ['minPrice', params.minPrice],
-      ['maxPrice', params.maxPrice],
-      ['bedrooms', params.bedrooms],
-      ['sortBy', params.sortBy],
-      ['sortOrder', params.sortOrder],
-      ['userId', params.userId]
-    ];
-
     for (const [key, value] of entries) {
-      if (value !== undefined && value !== null && value !== '') {
-        httpParams = httpParams.set(key, String(value));
-      }
+      if (value == null || value === '' || Number.isNaN(value)) continue;
+      httpParams = httpParams.set(key, String(value));
     }
-
     return httpParams;
   }
 
@@ -293,35 +279,22 @@ export class ListingsService {
       images.find((img) => img.isThumbnail) ??
       [...images].sort((a, b) => a.orderIndex - b.orderIndex)[0];
 
-    const badge = this.getPromotionalBadge(property);
+    // Shared listings keep bedroom/bathroom counts in sharedDetails.
+    const isShared = property.propertyType === 'Shared';
 
     return {
       id: property._id,
       title: property.listingTitle,
       address: property.fullAddress,
       price: this.formatPrice(property.price, property.purpose),
-      badge: badge?.label,
-      badgeVariant: badge?.variant,
       imageUrl: resolvePropertyImageUrlForDisplay(thumbnail?.url ?? ''),
-      beds: property.numBedrooms,
-      baths: property.numBathrooms,
+      beds: (isShared ? property.sharedDetails?.totalBedrooms : property.numBedrooms) ?? null,
+      baths: (isShared ? property.sharedDetails?.totalBathrooms : property.numBathrooms) ?? null,
       area: `${property.areaSize} ${property.areaUnit}`,
-      rent: property.purpose === 'For Rent'
+      rent: property.purpose === 'For Rent',
+      isFeatured: property.isFeatured === true,
+      isHot: property.isHot === true
     };
-  }
-
-  private getPromotionalBadge(
-    property: ListingsApiProperty
-  ): { label: string; variant: 'featured' | 'hot' } | undefined {
-    if (property.isFeatured) {
-      return { label: 'Featured', variant: 'featured' };
-    }
-
-    if (property.isHot) {
-      return { label: 'Hot', variant: 'hot' };
-    }
-
-    return undefined;
   }
 
   private formatPrice(price: number, purpose: ListingPurpose): string {

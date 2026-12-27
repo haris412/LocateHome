@@ -12,13 +12,22 @@
          [src]="displayImageUrl()"
          [alt]="item().title" />
 
-    @if (item().badge && item().badge !== 'For Sale' && item().badge !== 'For Rent') {
-    <app-semantic-badge
-      [label]="item().badge || ''"
-      [variant]="item().badgeVariant || (item().badge?.toLowerCase() === 'video tour' ? 'media' : 'neutral')" />
-    }
+    <div class="listing-card__badges">
+      @if (item().isFeatured) {
+      <app-semantic-badge label="Featured" variant="featured" />
+      }
+      @if (item().isHot) {
+      <app-semantic-badge label="Hot" variant="hot" />
+      }
+      @if (item().badge && item().badge !== 'For Sale' && item().badge !== 'For Rent') {
+      <app-semantic-badge
+        [label]="item().badge || ''"
+        [variant]="item().badgeVariant || (item().badge?.toLowerCase() === 'video tour' ? 'media' : 'neutral')" />
+      }
+    </div>
 
     <app-semantic-badge
+      class="listing-card__purpose"
       [label]="item().rent ? 'For Rent' : 'For Sale'"
       [variant]="item().rent ? 'rent' : 'sale'" />
 

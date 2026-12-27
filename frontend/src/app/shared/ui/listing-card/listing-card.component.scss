@@ -27,18 +27,21 @@
     overflow: hidden;
     background: var(--surface-muted);
 
-    app-semantic-badge {
+    .listing-card__badges {
       position: absolute;
       top: 0.65rem;
       left: 0.65rem;
       z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
     }
 
-    app-semantic-badge:last-of-type {
-      top: auto;
+    .listing-card__purpose {
+      position: absolute;
       right: 0.65rem;
       bottom: 0.65rem;
-      left: auto;
+      z-index: 2;
     }
   }
 

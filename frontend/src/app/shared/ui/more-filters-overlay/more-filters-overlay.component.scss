@@ -81,6 +81,18 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  &__features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.75rem;
+  }
+
+  &__empty {
+    margin: 1rem 0 0;
+    color: var(--font-secondary);
+    font-size: var(--font-size-body-sm);
+  }
+
   &__toggle-grid {
     display: grid;
     width: 100%;
@@ -88,10 +100,6 @@
     overflow: hidden;
     &--three {
       grid-template-columns: repeat(3, 1fr);
-    }
-
-    &--four {
-      grid-template-columns: repeat(4, 1fr);
     }
 
     &--five {
@@ -153,6 +161,10 @@
   &__apply {
     background: var(--primary);
     color: var(--surface);
+
+    &:disabled {
+      opacity: 0.6;
+    }
   }
 
   &__count {
@@ -186,8 +198,8 @@
       padding-inline: 1rem;
     }
 
-    &__toggle-grid--four {
-      grid-template-columns: repeat(2, 1fr);
+    &__features {
+      grid-template-columns: 1fr;
     }
   }
 }

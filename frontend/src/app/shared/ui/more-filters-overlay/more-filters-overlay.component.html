@@ -4,8 +4,7 @@
   <aside class="more-filters-overlay__drawer"
          role="dialog"
          aria-modal="true"
-         aria-labelledby="more-filters-title"
-         [formGroup]="form">
+         aria-labelledby="more-filters-title">
     <header class="more-filters-overlay__header">
       <h2 id="more-filters-title">More Filters</h2>
       <button type="button"
@@ -22,96 +21,111 @@
     </div>
 
     <div class="more-filters-overlay__body">
+      <!-- Subtype: only when a category is selected, because subtypes belong to a category. -->
+      @if (data().subtypeOptions.length) {
       <section class="more-filters-overlay__section">
-        <h3>Bedrooms</h3>
+        <h3>Subtype</h3>
         <mat-form-field appearance="outline" class="listing-page-fields select-with-chevron" subscriptSizing="dynamic">
-          <mat-select formControlName="bedrooms" aria-label="Bedrooms">
-            @for (option of data().bedroomOptions; track option.id) {
-              <mat-option [value]="option.id">{{ option.label }}</mat-option>
+          <mat-select [value]="draftSubtype() ?? 'any'"
+                      (selectionChange)="draftSubtype.set($event.value === 'any' ? null : $event.value)"
+                      aria-label="Subtype">
+            @for (option of data().subtypeOptions; track option.id) {
+            <mat-option [value]="option.id">{{ option.label }}</mat-option>
             }
           </mat-select>
           <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
         </mat-form-field>
       </section>
+      }
 
+      @for (filter of data().filters; track filter.key) {
       <section class="more-filters-overlay__section">
-        <h3>Area (Marla/Kanal)</h3>
-        <div class="more-filters-overlay__range">
-          <mat-form-field appearance="outline" class="listing-page-fields" subscriptSizing="dynamic">
-            <mat-label>Min area</mat-label>
-            <input matInput inputmode="decimal" formControlName="minArea" />
-          </mat-form-field>
-          <span aria-hidden="true">–</span>
-          <mat-form-field appearance="outline" class="listing-page-fields" subscriptSizing="dynamic">
-            <mat-label>Max area</mat-label>
-            <input matInput inputmode="decimal" formControlName="maxArea" />
-          </mat-form-field>
-        </div>
-      </section>
+        <h3>{{ filterLabel(filter) }}</h3>
 
-      <section class="more-filters-overlay__section">
-        <h3>Bathrooms</h3>
-        <mat-button-toggle-group class="more-filters-overlay__toggle-grid more-filters-overlay__toggle-grid--five"
-                                 formControlName="bathrooms" aria-label="Bathrooms">
-          @for (option of ['any', '1', '2', '3', '4']; track option) {
-            <mat-button-toggle [value]="option">{{ option === 'any' ? 'Any' : option + '+' }}</mat-button-toggle>
+        @switch (filter.type) {
+          @case ('range') {
+          <div class="more-filters-overlay__range">
+            <mat-form-field appearance="outline" class="listing-page-fields" subscriptSizing="dynamic">
+              <mat-label>Min</mat-label>
+              <input matInput
+                     type="number"
+                     inputmode="numeric"
+                     [min]="filter.bounds?.min ?? 0"
+                     [max]="filter.bounds?.max ?? null"
+                     [value]="value(filter.min)"
+                     (input)="onNumberInput(filter.min, $event)" />
+            </mat-form-field>
+            <span aria-hidden="true">–</span>
+            <mat-form-field appearance="outline" class="listing-page-fields" subscriptSizing="dynamic">
+              <mat-label>Max</mat-label>
+              <input matInput
+                     type="number"
+                     inputmode="numeric"
+                     [min]="filter.bounds?.min ?? 0"
+                     [max]="filter.bounds?.max ?? null"
+                     [value]="value(filter.max)"
+                     (input)="onNumberInput(filter.max, $event)" />
+            </mat-form-field>
+          </div>
+          @if (isRangeInvalid(filter)) {
+          <p class="more-filters-overlay__error" role="alert">Min cannot be greater than max.</p>
           }
-        </mat-button-toggle-group>
-      </section>
-
-      <section class="more-filters-overlay__section">
-        <h3>Purpose</h3>
-        <mat-button-toggle-group class="more-filters-overlay__toggle-grid more-filters-overlay__toggle-grid--three"
-                                 formControlName="purpose" aria-label="Purpose">
-          <mat-button-toggle value="any">Any</mat-button-toggle>
-          <mat-button-toggle value="buy">For Sale</mat-button-toggle>
-          <mat-button-toggle value="rent">For Rent</mat-button-toggle>
-        </mat-button-toggle-group>
-      </section>
-
-      <section class="more-filters-overlay__section">
-        <h3>Furnishing</h3>
-        <mat-button-toggle-group class="more-filters-overlay__toggle-grid more-filters-overlay__toggle-grid--four"
-                                 formControlName="furnishing" aria-label="Furnishing">
-          @for (option of ['Any', 'Furnished', 'Semi Furnished', 'Unfurnished']; track option) {
-            <mat-button-toggle [value]="option.toLowerCase()">{{ option }}</mat-button-toggle>
           }
-        </mat-button-toggle-group>
-      </section>
 
-      <section class="more-filters-overlay__section">
-        <mat-form-field appearance="outline" class="listing-page-fields select-with-chevron" subscriptSizing="dynamic">
-          <mat-label>Amenities</mat-label>
-          <mat-select formControlName="amenity">
-            <mat-option value="">Any amenity</mat-option>
-            <mat-option value="Parking">Parking</mat-option>
-            <mat-option value="Utilities included">Utilities included</mat-option>
-            <mat-option value="Pet friendly">Pet friendly</mat-option>
-            <mat-option value="Garden">Garden</mat-option>
-          </mat-select>
-          <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
-        </mat-form-field>
-      </section>
+          @case ('min') {
+          <mat-button-toggle-group class="more-filters-overlay__toggle-grid more-filters-overlay__toggle-grid--five"
+                                   [value]="value(filter.param)"
+                                   (change)="setValue(filter.param, $event.value)"
+                                   [attr.aria-label]="filterLabel(filter)">
+            <mat-button-toggle value="">Any</mat-button-toggle>
+            @for (choice of minChoices; track choice) {
+            <mat-button-toggle [value]="choice">{{ choice }}+</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+          }
 
-      <section class="more-filters-overlay__section">
-        <mat-form-field appearance="outline" class="listing-page-fields select-with-chevron" subscriptSizing="dynamic">
-          <mat-label>Property Features</mat-label>
-          <mat-select formControlName="feature">
-            <mat-option value="">Any feature</mat-option>
-            <mat-option value="Open house">Open house</mat-option>
-            <mat-option value="New projects">New projects</mat-option>
-            <mat-option value="Ready to move">Ready to move</mat-option>
-            <mat-option value="Video tours">Video tours</mat-option>
-          </mat-select>
-          <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
-        </mat-form-field>
-      </section>
+          @case ('enum') {
+          <mat-form-field appearance="outline" class="listing-page-fields select-with-chevron" subscriptSizing="dynamic">
+            <mat-select [value]="value(filter.param)"
+                        (selectionChange)="setValue(filter.param, $event.value)"
+                        [attr.aria-label]="filterLabel(filter)">
+              <mat-option value="">Any</mat-option>
+              @for (option of filter.options; track option) {
+              <mat-option [value]="option">{{ option }}</mat-option>
+              }
+            </mat-select>
+            <mat-icon matSuffix fontSet="material-symbols-outlined" aria-hidden="true">expand_more</mat-icon>
+          </mat-form-field>
+          }
 
-      <section class="more-filters-overlay__section">
-        <h3>More Options</h3>
-        <mat-checkbox formControlName="verifiedOnly">Verified properties only</mat-checkbox>
-        <mat-checkbox formControlName="withPhotos">With photos</mat-checkbox>
+          @case ('bool') {
+          <mat-button-toggle-group class="more-filters-overlay__toggle-grid more-filters-overlay__toggle-grid--three"
+                                   [value]="value(filter.param)"
+                                   (change)="setValue(filter.param, $event.value)"
+                                   [attr.aria-label]="filterLabel(filter)">
+            <mat-button-toggle value="">Any</mat-button-toggle>
+            <mat-button-toggle value="true">Yes</mat-button-toggle>
+            <mat-button-toggle value="false">No</mat-button-toggle>
+          </mat-button-toggle-group>
+          }
+
+          @case ('features') {
+          <div class="more-filters-overlay__features">
+            @for (feature of data().features; track feature.slug) {
+            <mat-checkbox [checked]="selectedFeatures().has(feature.slug)"
+                          (change)="toggleFeature(filter.param, feature.slug, $event.checked)">
+              {{ feature.name }}
+            </mat-checkbox>
+            }
+          </div>
+          }
+        }
       </section>
+      } @empty {
+        @if (!data().subtypeOptions.length) {
+        <p class="more-filters-overlay__empty">No additional filters are available.</p>
+        }
+      }
     </div>
 
     <footer class="more-filters-overlay__footer">
@@ -122,8 +136,9 @@
       <button type="button"
               mat-flat-button
               class="more-filters-overlay__apply"
+              [disabled]="invalidRanges().length > 0"
               (click)="apply()">
-        Apply Filters <span class="more-filters-overlay__count">{{ filterCount() }}</span>
+        Apply Filters <span class="more-filters-overlay__count">{{ activeCount() }}</span>
       </button>
     </footer>
   </aside>

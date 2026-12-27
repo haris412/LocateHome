@@ -1,24 +1,6 @@
 <section class="listings-page">
-  <!-- <div class="listings-page__hero">
-    <h1 class="listings-page__title">Find your next property</h1>
-
-    <p class="listings-page__subtitle">
-      Browse premium homes for sale and rent with modern filters,
-      verified listings and a clean search experience.
-    </p>
-  </div> -->
-
-  <app-property-filters variant="toolbar"
-                        [initialMode]="selectedMode()"
-                        [buyFields]="buyFields()"
-                        [rentFields]="rentFields()"
-                        [buyChips]="buyChips()"
-                        [rentChips]="rentChips()"
-                        [searchQueryInput]="searchQuery()"
-                        [minPriceInput]="minPrice()"
-                        [maxPriceInput]="maxPrice()"
-                        (searchQueryChange)="onSearchQueryChange($event)"
-                        (searchSubmitted)="onSearchSubmitted($event)" />
+  <app-property-filters [search]="search()"
+                        (searchChange)="onSearchChange($event)" />
 
   @if (!isHotBrowse() && hotCarousel().length) {
     <app-listings-carousel-section
@@ -49,10 +31,14 @@
   <app-listings-results-header [resultsCount]="totalResults()"
                                [locationLabel]="selectedCityLabel()"
                                [selectedSort]="selectedSort()"
-                               [sortOptions]="sortOptions()"
+                               [sortOptions]="sortOptions"
                                [selectedView]="selectedView()"
                                (sortChanged)="updateSort($event)"
                                (viewChanged)="selectedView.set($event)" />
+
+  <app-listings-active-filters [chips]="filterChips()"
+                               (removed)="removeFilterChip($event)"
+                               (clearedAll)="clearAllFilters()" />
 
   <app-listings-grid [items]="listings()"
                      [viewMode]="selectedView()"

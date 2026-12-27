@@ -1,29 +1,65 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
-import { forkJoin, of } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
+import { BehaviorSubject, combineLatest, forkJoin, of } from 'rxjs';
+import { catchError, filter, switchMap } from 'rxjs/operators';
 
-import { FilterChipItem, FilterSelectConfig, FilterTabItem, SortOption } from '../../../../core/models/filter.models';
+import { SortOption } from '../../../../core/models/filter.models';
 import { ListingItem } from '../../../../core/models/listing.models';
+import { EMPTY_LISTING_SEARCH, ListingSearch } from '../../../../core/models/listing-search.models';
 import { FiltersCatalogService } from '../../../../core/services/filters-catalog.service';
+import {
+  describeActiveFilters,
+  formatNumber,
+  keepApplicableValues,
+  readFilterValues
+} from '../../../../core/utils/listing-filters.util';
 import { ListingsResultsHeaderComponent } from '../../components/listings-results-header/listings-results-header.component';
 import { ListingsGridComponent } from '../../components/listings-grid/listings-grid.component';
 import {
-  PropertyFilterPayload,
-  PropertyFiltersComponent
-} from '../../../../shared/ui/property-filters/property-filters.component';
-import { ListingsQueryParams, ListingsService } from '../../services/listings.service';
+  ActiveFilterChipView,
+  ListingsActiveFiltersComponent
+} from '../../components/listings-active-filters/listings-active-filters.component';
+import { PropertyFiltersComponent } from '../../../../shared/ui/property-filters/property-filters.component';
+import { ListingSortField, ListingsResult, ListingsService, PropertySearch } from '../../services/listings.service';
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination.component';
 import { ListingsCarouselSectionComponent } from '../../../../shared/ui/listings-carousel-section/listings-carousel-section.component';
 
 const PAGE_SIZE = 20;
 
+interface SortChoice extends SortOption {
+  sortBy: ListingSortField;
+  sortOrder: 'asc' | 'desc';
+}
+
+const SORT_CHOICES: readonly SortChoice[] = [
+  { id: 'newest', label: 'Newest', sortBy: 'createdAt', sortOrder: 'desc' },
+  { id: 'price-low', label: 'Price: Low to High', sortBy: 'price', sortOrder: 'asc' },
+  { id: 'price-high', label: 'Price: High to Low', sortBy: 'price', sortOrder: 'desc' },
+  { id: 'area-large', label: 'Area: Large to Small', sortBy: 'areaSize', sortOrder: 'desc' }
+];
+const DEFAULT_SORT = SORT_CHOICES[0];
+
+/** A chip above the results, with the search that remains once it is removed. */
+interface FilterChip extends ActiveFilterChipView {
+  searchWithoutChip: ListingSearch;
+}
+
+const EMPTY_RESULT: ListingsResult = { items: [], page: 1, totalPages: 0, total: 0 };
+
+/**
+ * Property search page.
+ *
+ * The page URL is the single source of truth: every filter, the sort and the page
+ * number are query params. Any change navigates to a new URL, and each URL change
+ * loads the matching listings from GET /api/properties.
+ */
 @Component({
   selector: 'app-listings-page',
   standalone: true,
   imports: [
     ListingsResultsHeaderComponent,
+    ListingsActiveFiltersComponent,
     ListingsGridComponent,
     PropertyFiltersComponent,
     PaginationComponent,
@@ -34,112 +70,144 @@ const PAGE_SIZE = 20;
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ListingsPageComponent {
-  private readonly route          = inject(ActivatedRoute);
-  private readonly router         = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly listingsService = inject(ListingsService);
-  private readonly destroyRef     = inject(DestroyRef);
-  private readonly filtersCatalog = inject(FiltersCatalogService);
+  private readonly catalog = inject(FiltersCatalogService);
 
-  /** placeId of a location picked since the last search; undefined = location not changed. */
-  private pendingPlaceId: string | null | undefined = undefined;
+  /** Emits to re-run the current search (used by "Retry"). */
+  private readonly reload$ = new BehaviorSubject<void>(undefined);
 
-  readonly searchQuery = signal('');
-  /** Applied price range from the URL — passed to the price range popover. */
-  readonly minPrice = signal<number | undefined>(undefined);
-  readonly maxPrice = signal<number | undefined>(undefined);
+  // ── State read from the URL ──────────────────────────────────────────────
 
-  readonly tabs: readonly FilterTabItem[] = [
-    { id: 'buy', label: 'Buy' },
-    { id: 'rent', label: 'Rent' }
-  ];
+  readonly search = signal<ListingSearch>(EMPTY_LISTING_SEARCH);
+  readonly selectedSort = signal(DEFAULT_SORT.id);
+  readonly page = signal(1);
+  /** "View all hot properties" mode: lists the view-ranked hot pool. */
+  readonly isHotBrowse = signal(false);
 
-  readonly buyFields = signal<FilterSelectConfig[]>(this.buildModeFields('buy', 'any', 'any'));
-  readonly rentFields = signal<FilterSelectConfig[]>(this.buildModeFields('rent', 'any', 'any'));
-
-  readonly buyChips = signal<FilterChipItem[]>([
-    { id: 'open-house', label: 'Open house' },
-    { id: 'new-projects', label: 'New projects' },
-    { id: 'ready-to-move', label: 'Ready to move' },
-    { id: 'video-tours', label: 'Video tours' },
-    { id: 'verified', label: 'Verified listings' },
-    { id: 'parking', label: 'Parking' }
-  ]);
-
-  readonly rentChips = signal<FilterChipItem[]>([
-    { id: 'furnished', label: 'Furnished' },
-    { id: 'pet-friendly', label: 'Pet friendly' },
-    { id: 'utilities', label: 'Utilities included' },
-    { id: 'available-now', label: 'Available now' },
-    { id: 'video-tours', label: 'Video tours' },
-    { id: 'parking', label: 'Parking' }
-  ]);
+  // ── Results ──────────────────────────────────────────────────────────────
 
   readonly listings = signal<ListingItem[]>([]);
   readonly hotCarousel = signal<ListingItem[]>([]);
-  readonly isHotBrowse = signal(false);
-  readonly hotPlaceId = signal('');
-  readonly loadError = signal<string | null>(null);
-  readonly catalogError = this.filtersCatalog.hasError;
   readonly totalResults = signal(0);
-  readonly page = signal(1);
   readonly pageCount = signal(1);
-  readonly selectedCityLabel = signal('All locations');
+  readonly loadError = signal<string | null>(null);
+  readonly catalogError = this.catalog.hasError;
 
-  readonly sortOptions = signal<SortOption[]>([
-    { id: 'newest', label: 'Newest' },
-    { id: 'price-low', label: 'Price: Low to High' },
-    { id: 'price-high', label: 'Price: High to Low' },
-    { id: 'most-viewed', label: 'Most Viewed' }
-  ]);
-
-  readonly selectedSort = signal('newest');
+  readonly sortOptions: readonly SortOption[] = SORT_CHOICES;
   readonly selectedView = signal<'grid' | 'list'>('grid');
-  readonly selectedMode = signal<'buy' | 'rent'>('buy');
+
+  readonly selectedCityLabel = computed(() => this.search().locationName || 'All locations');
 
   readonly hotBrowseQuery = computed(() => ({
     isHot: true,
-    placeId: this.hotPlaceId() || null,
-    purpose: this.selectedMode() === 'rent' ? 'For Rent' : 'For Sale',
-    locationName: this.selectedCityLabel() === 'All locations' ? null : this.selectedCityLabel(),
+    placeId: this.search().placeId,
+    purpose: this.search().purpose,
+    locationName: this.search().locationName || null,
     page: 1
   }));
 
-  readonly selectedSortLabel = computed(() => {
-    return (
-      this.sortOptions().find((option) => option.id === this.selectedSort())?.label ??
-      'Newest'
+  /** Chips for every applied filter (location and purpose are not chips). */
+  readonly filterChips = computed<FilterChip[]>(() => {
+    const search = this.search();
+    const chips: FilterChip[] = [];
+
+    if (search.propertyType) {
+      chips.push({
+        id: 'propertyType',
+        label: search.propertyType,
+        searchWithoutChip: this.withCategory(search, null)
+      });
+    }
+
+    if (search.subtype) {
+      chips.push({
+        id: 'subtype',
+        label: search.subtype,
+        searchWithoutChip: { ...search, subtype: null }
+      });
+    }
+
+    if (search.minPrice !== null || search.maxPrice !== null) {
+      chips.push({
+        id: 'price',
+        label: `Price: ${this.describePrice(search.minPrice, search.maxPrice)}`,
+        searchWithoutChip: { ...search, minPrice: null, maxPrice: null }
+      });
+    }
+
+    const advanced = describeActiveFilters(
+      search.filters,
+      this.catalog.advancedFilters(search.propertyType),
+      this.catalog.features()
     );
+    for (const chip of advanced) {
+      chips.push({
+        id: chip.id,
+        label: chip.label,
+        searchWithoutChip: { ...search, filters: chip.valuesWithoutChip }
+      });
+    }
+
+    return chips;
   });
 
-  /**
-   * Location typed/selected — only remember its placeId here.
-   * The URL (and API call) is updated when the user presses the search button.
-   */
+  constructor() {
+    this.catalog.loadCatalog();
+
+    // Wait for /api/listing-config: it tells us which URL params are filters.
+    const configReady$ = toObservable(this.catalog.isReady).pipe(filter(Boolean));
+
+    combineLatest([this.route.queryParamMap, configReady$, this.reload$])
+      .pipe(
+        // switchMap cancels the previous request when the URL changes again.
+        switchMap(([params]) => this.loadFromParams(params)),
+        takeUntilDestroyed()
+      )
+      .subscribe(({ listings, carousel }) => {
+        const pageCount = Math.max(1, listings.totalPages || Math.ceil(listings.total / PAGE_SIZE));
+
+        this.listings.set(listings.items);
+        this.hotCarousel.set(carousel);
+        this.totalResults.set(listings.total);
+        this.pageCount.set(pageCount);
+        this.page.set(Math.min(Math.max(1, listings.page), pageCount));
+      });
+  }
+
+  // ── User actions ─────────────────────────────────────────────────────────
+
+  /** Toolbar or "More filters" changed something. */
+  onSearchChange(next: ListingSearch): void {
+    this.navigate(next);
+  }
+
+  removeFilterChip(id: string): void {
+    const chip = this.filterChips().find((item) => item.id === id);
+    if (chip) this.navigate(chip.searchWithoutChip);
+  }
+
+  /** Resets every filter except purpose and location. */
+  clearAllFilters(): void {
+    const { purpose, placeId, locationName } = this.search();
+    this.navigate({ ...EMPTY_LISTING_SEARCH, purpose, placeId, locationName });
+  }
+
+  updateSort(sortId: string): void {
+    this.navigate(this.search(), { sortId });
+  }
+
+  onPageChange(page: number): void {
+    this.navigate(this.search(), { page });
+  }
+
   retryLoad(): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { retry: Date.now() },
-      queryParamsHandling: 'merge'
-    });
+    this.reload$.next();
   }
 
   retryCatalog(): void {
-    this.filtersCatalog.loadCatalog();
-  }
-
-  onSearchQueryChange(search: { name: string; placeId: string | null }): void {
-    // Selected suggestion → its placeId; typed text → null (clears the old placeId).
-    this.pendingPlaceId = search.placeId;
-  }
-
-  updateSort(value: string): void {
-    this.selectedSort.set(value);
-    const sort = this.toSortParams(value);
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { ...sort, page: 1, limit: PAGE_SIZE },
-      queryParamsHandling: 'merge'
-    });
+    this.catalog.loadCatalog();
   }
 
   openListingDetail(id: string): void {
@@ -148,375 +216,150 @@ export class ListingsPageComponent {
 
   onFavoriteToggled(id: string): void {
     this.listings.update((items) =>
-      items.map((item) =>
-        item.id === id
-          ? {
-            ...item,
-            favorite: !item.favorite
-          }
-          : item
-      )
+      items.map((item) => (item.id === id ? { ...item, favorite: !item.favorite } : item))
     );
   }
 
-  constructor() {
-    this.filtersCatalog.loadCatalog();
+  // ── URL → state → API ────────────────────────────────────────────────────
 
-    effect(() => {
-      const typeOpts = this.filtersCatalog.propertyTypeOptions();
-      if (typeOpts.length <= 1) return;
+  private loadFromParams(params: ParamMap) {
+    const search = this.readSearch(params);
+    const sort = this.findSort(params.get('sortBy'), params.get('sortOrder'));
+    const page = Math.max(1, Math.floor(Number(params.get('page')) || 1));
+    const isHot = params.get('isHot') === 'true';
 
-      this.buyFields.update((fields) =>
-        fields.map((f) => (f.id === 'primaryType' ? { ...f, options: typeOpts } : f))
-      );
-      this.rentFields.update((fields) =>
-        fields.map((f) => (f.id === 'primaryType' ? { ...f, options: typeOpts } : f))
-      );
-    });
+    this.search.set(search);
+    this.selectedSort.set(sort.id);
+    this.page.set(page);
+    this.isHotBrowse.set(isHot);
+    this.loadError.set(null);
 
-    // URL params → switchMap cancels the previous in-flight API call automatically.
-    this.route.queryParamMap
+    if (search.placeId) {
+      this.listingsService.saveLastPlace(search.placeId, search.locationName);
+    }
+
+    const listings$ = this.listingsService
+      .getListings(this.toPropertySearch(search, sort, page, isHot))
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        switchMap((params) => {
-          this.syncFilterFieldsFromParams(params);
-          const query = this.mapQueryParamsToRequest(params);
-          this.page.set(query.page ?? 1);
-          this.selectedSort.set(this.fromSortParams(query.sortBy, query.sortOrder));
-          this.selectedMode.set(query.purpose === 'For Rent' ? 'rent' : 'buy');
-          this.isHotBrowse.set(query.isHot === true);
-          this.hotPlaceId.set(query.placeId ?? '');
-
-          const locationName = params.get('locationName');
-          this.searchQuery.set(locationName ?? '');
-          this.selectedCityLabel.set(locationName || 'All locations');
-
-          if (query.placeId) {
-            this.listingsService.saveLastPlace(query.placeId, locationName ?? undefined);
-          }
-
-          this.loadError.set(null);
-          const listings$ = this.listingsService.getListings(query).pipe(
-            catchError((err) => {
-              console.error('Failed to load listings', err);
-              this.loadError.set('Could not load properties. Please try again.');
-              return of({ items: [] as ListingItem[], page: 1, totalPages: 0, total: 0 });
-            })
-          );
-          const carousel$ =
-            query.placeId && !query.isHot
-              ? this.listingsService.getHotCarousel({
-                  placeId: query.placeId,
-                  purpose: query.purpose
-                }).pipe(catchError(() => of([] as ListingItem[])))
-              : of([] as ListingItem[]);
-
-          return forkJoin({ listings: listings$, carousel: carousel$ });
-        })
-      )
-      .subscribe({
-        next: ({ listings, carousel }) => {
-        const result = listings;
-        const responseTotal = Number.isFinite(result.total)
-          ? Math.max(0, Math.floor(result.total))
-          : result.items.length;
-        const viablePageCount = Number.isFinite(result.totalPages) && result.totalPages > 0
-          ? Math.floor(result.totalPages)
-          : Math.max(1, Math.ceil(responseTotal / PAGE_SIZE));
-        const responsePage = Number.isFinite(result.page)
-          ? Math.max(1, Math.floor(result.page))
-          : 1;
-
-        this.listings.set(result.items);
-        this.hotCarousel.set(carousel);
-        this.totalResults.set(responseTotal);
-        this.pageCount.set(viablePageCount);
-        this.page.set(Math.min(responsePage, viablePageCount));
-        },
-        error: () => {
+        catchError(() => {
           this.loadError.set('Could not load properties. Please try again.');
-          this.listings.set([]);
-          this.hotCarousel.set([]);
-        }
-      });
+          return of(EMPTY_RESULT);
+        })
+      );
+
+    const carousel$ =
+      search.placeId && !isHot
+        ? this.listingsService
+            .getHotCarousel({ placeId: search.placeId, purpose: search.purpose })
+            .pipe(catchError(() => of([] as ListingItem[])))
+        : of([] as ListingItem[]);
+
+    return forkJoin({ listings: listings$, carousel: carousel$ });
   }
 
-  private mapQueryParamsToRequest(params: import('@angular/router').ParamMap): ListingsQueryParams {
-    const subKey    = params.get('subtype');
-    const rawTop    = params.get('propertyType') ?? params.get('category');
-    const placeId    = params.get('placeId');
-
-    let propertyTypeTop: string | undefined;
-    let subtypeValue: string | undefined;
-
-    const isCategory = (v: string | null | undefined) =>
-      this.filtersCatalog.isKnownCategorySlug(v);
-
-    if (isCategory(rawTop)) {
-      propertyTypeTop = rawTop!;
-    }
-
-    if (subKey && subKey !== 'any') {
-      subtypeValue = subKey;
-      if (!propertyTypeTop) {
-        const grp = this.filtersCatalog.categoryForSubtypeSlug(subKey);
-        if (grp) propertyTypeTop = grp;
-      }
-    }
-
-    if (rawTop && rawTop !== 'any' && !isCategory(rawTop) && (!subKey || subKey === 'any')) {
-      const resolvedName = this.filtersCatalog.resolveSubtypeSlug(rawTop);
-      if (resolvedName) {
-        propertyTypeTop = this.filtersCatalog.categoryForSubtypeSlug(resolvedName) ?? undefined;
-        subtypeValue    = resolvedName;
-      } else {
-        // Not a known subtype (or catalog not loaded yet) — keep it as propertyType.
-        propertyTypeTop = rawTop;
-      }
-    }
-
-    if (propertyTypeTop === 'any') propertyTypeTop = undefined;
+  private readSearch(params: ParamMap): ListingSearch {
+    const propertyType = params.get('propertyType') || null;
 
     return {
-      page: Math.max(1, Math.floor(this.toNumber(params.get('page')) ?? 1)),
-      limit: PAGE_SIZE,
-      purpose: (params.get('purpose') as 'For Sale' | 'For Rent' | null) ?? undefined,
-      status: (params.get('status') as 'Draft' | 'Published' | null) ?? undefined,
-      propertyType: propertyTypeTop,
-      subtype: subtypeValue,
-      placeId: placeId ?? undefined,
-      // Keep accepting the toolbar's route key while sending the API's
-      // supported city/area filters.
-      city: params.get('city') ?? params.get('locationName') ?? undefined,
-      area: params.get('area') ?? undefined,
-      locationName: params.get('locationName') ?? undefined,
+      purpose: params.get('purpose') === 'For Rent' ? 'For Rent' : 'For Sale',
+      placeId: params.get('placeId') || null,
+      locationName: params.get('locationName') ?? '',
+      propertyType,
+      subtype: params.get('subtype') || null,
       minPrice: this.toNumber(params.get('minPrice')),
       maxPrice: this.toNumber(params.get('maxPrice')),
-      bedrooms: this.toNumber(params.get('bedrooms')),
-      sortBy: params.get('sortBy') ?? 'createdAt',
-      sortOrder: (params.get('sortOrder') as 'asc' | 'desc' | null) ?? 'desc',
-      isHot: params.get('isHot') === 'true'
+      // Only filters that apply to the selected category are read.
+      filters: readFilterValues(params, this.catalog.advancedFilters(propertyType))
     };
   }
 
-  private syncFilterFieldsFromParams(params: import('@angular/router').ParamMap): void {
-    let primary = params.get('propertyType') ?? params.get('category') ?? 'any';
-    let subtype = params.get('subtype') ?? 'any';
-
-    if (primary !== 'any' && !this.filtersCatalog.isKnownCategorySlug(primary)) {
-      const resolvedSlug = this.filtersCatalog.resolveSubtypeSlug(primary);
-      if (resolvedSlug) {
-        if (subtype === 'any') subtype = resolvedSlug;
-        primary = this.filtersCatalog.categoryForSubtypeSlug(resolvedSlug) ?? 'any';
-      }
-    }
-
-    if (!this.filtersCatalog.isKnownCategorySlug(primary) && subtype !== 'any') {
-      const cat = this.filtersCatalog.categoryForSubtypeSlug(subtype);
-      if (cat) primary = cat;
-    }
-
-    const locationName = params.get('locationName') ?? '';
-    const beds = params.get('bedrooms') ?? 'any';
-    this.buyFields.update((fields) =>
-      this.patchCategoryTypeFields(fields, primary, subtype, locationName, beds)
-    );
-    this.rentFields.update((fields) =>
-      this.patchCategoryTypeFields(fields, primary, subtype, locationName, beds)
-    );
-
-    // Price range popover shows whatever min/max is in the URL.
-    this.minPrice.set(this.toNumber(params.get('minPrice')));
-    this.maxPrice.set(this.toNumber(params.get('maxPrice')));
-  }
-
-  private patchCategoryTypeFields(
-    fields: FilterSelectConfig[],
-    category: string,
-    subtype: string,
-    locationName: string = '',
-    beds: string = 'any'
-  ): FilterSelectConfig[] {
-    const typeOpts = this.filtersCatalog.propertyTypeOptions();
-    const catValue = typeOpts.some((o) => o.id === category) ? category : 'any';
-    const subtypeOpts = this.filtersCatalog.getSubtypeOptions(catValue);
-    const subtypeValue = subtypeOpts.some((o) => o.id === subtype) ? subtype : 'any';
-
-    return fields.map((field) => {
-      if (field.id === 'primaryType') {
-        return { ...field, value: catValue, options: typeOpts };
-      }
-      if (field.id === 'subtype') {
-        return { ...field, value: subtypeValue, options: subtypeOpts };
-      }
-      if (field.id === 'locationName') {
-        return { ...field, value: locationName };
-      }
-      if (field.id === 'beds') {
-        // Fall back to 'any' if the URL value isn't an option in this mode (e.g. 4 in rent).
-        const bedsValue = field.options.some((o) => o.id === beds) ? beds : 'any';
-        return { ...field, value: bedsValue };
-      }
-      return field;
-    });
-  }
-
-  private buildModeFields(
-    mode: 'buy' | 'rent',
-    category: string,
-    subtype: string
-  ): FilterSelectConfig[] {
-    const typeOpts = this.filtersCatalog.propertyTypeOptions();
-    const subtypeOpts = this.filtersCatalog.getSubtypeOptions(category);
-    const subtypeValue = subtypeOpts.some((o) => o.id === subtype) ? subtype : 'any';
-
-    // Option id = number of bedrooms sent to the API as `bedrooms`.
-    const bedsDefault = 'any';
-    const bedsOptionsBuy: FilterSelectConfig['options'] = [
-      { id: 'any', label: 'Any' },
-      { id: '1', label: '1+ Beds' },
-      { id: '2', label: '2+ Beds' },
-      { id: '3', label: '3+ Beds' },
-      { id: '4', label: '4+ Beds' }
-    ];
-    const bedsOptionsRent: FilterSelectConfig['options'] = [
-      { id: 'any', label: 'Any' },
-      { id: '0', label: 'Studio' },
-      { id: '1', label: '1+ Beds' },
-      { id: '2', label: '2+ Beds' },
-      { id: '3', label: '3+ Beds' }
-    ];
-
-    // Price is not a dropdown field any more — it's the price range popover
-    // in property-filters, which sends minPrice / maxPrice directly.
-    const shared: FilterSelectConfig[] = [
-      {
-        id: 'city',
-        label: 'City',
-        icon: 'location_city',
-        placeholder: 'Search city',
-        value: '',
-        options: [],
-        locationRole: 'city'
-      },
-      {
-        id: 'area',
-        label: 'Area',
-        icon: 'pin_drop',
-        placeholder: 'Neighbourhood, road, restaurant',
-        value: '',
-        options: [],
-        locationRole: 'area'
-      },
-      {
-        id: 'primaryType',
-        label: 'Property type',
-        icon: 'domain',
-        placeholder: 'Property type',
-        value: typeOpts.some((o) => o.id === category) ? category : 'any',
-        options: typeOpts
-      },
-      {
-        id: 'subtype',
-        label: 'Subtype',
-        icon: 'format_list_bulleted',
-        placeholder: 'Subtype',
-        value: subtypeValue,
-        options: subtypeOpts
-      },
-      {
-        id: 'beds',
-        label: 'Bedrooms',
-        icon: 'bed',
-        placeholder: 'Bedrooms',
-        value: bedsDefault,
-        options: mode === 'buy' ? bedsOptionsBuy : bedsOptionsRent
-      }
-    ];
-
-    return shared;
-  }
-
-  private toNumber(value: string | null): number | undefined {
-    if (value === null || value === '') return undefined;
-    const parsed = Number(value);
-    return Number.isNaN(parsed) ? undefined : parsed;
-  }
-
-  private fromSortParams(sortBy?: string, sortOrder?: 'asc' | 'desc'): string {
-    if (sortBy === 'price' && sortOrder === 'asc') return 'price-low';
-    if (sortBy === 'price' && sortOrder === 'desc') return 'price-high';
-    return 'newest';
-  }
-
-  private toSortParams(sortId: string): { sortBy: string; sortOrder: 'asc' | 'desc' } {
-    if (sortId === 'price-low') return { sortBy: 'price', sortOrder: 'asc' };
-    if (sortId === 'price-high') return { sortBy: 'price', sortOrder: 'desc' };
-    return { sortBy: 'createdAt', sortOrder: 'desc' };
-  }
-
-  /** Search button pressed — the only place filters are applied to the URL / API. */
-  onSearchSubmitted(payload: PropertyFilterPayload): void {
-    this.applyFiltersToQuery(payload);
-  }
-
-  onPageChange(next: number): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { page: next, limit: PAGE_SIZE },
-      queryParamsHandling: 'merge'
-    });
-  }
-
-  private applyFiltersToQuery(payload: PropertyFilterPayload): void {
-    const fieldValue = (id: string): string | null => {
-      const field = payload.fields.find((item) => item.id === id);
-      return field?.value ?? null;
-    };
-
-    const primaryType = fieldValue('primaryType');
-    const subtype = fieldValue('subtype');
-    const beds = fieldValue('beds');
-    const areaRaw = fieldValue('area');
-    const area =
-      areaRaw && typeof areaRaw === 'string' && areaRaw.trim() !== '' ? areaRaw.trim() : null;
-    const city = fieldValue('city')?.trim() || null;
-
-    // Min/max typed or picked by the user in the price range popover (or More filters).
-    const minPrice = payload.manualMinPrice;
-    const maxPrice = payload.manualMaxPrice;
-    const purpose =
-      payload.purposeOverride !== undefined
-        ? payload.purposeOverride
-        : payload.mode === 'buy'
-          ? 'For Sale'
-          : 'For Rent';
-
-    const queryParams: Record<string, string | number | null> = {
-      page: 1,
+  private toPropertySearch(
+    search: ListingSearch,
+    sort: SortChoice,
+    page: number,
+    isHot: boolean
+  ): PropertySearch {
+    return {
+      page,
       limit: PAGE_SIZE,
-      purpose,
-      locationName: city || area || null,
-      city: city || null,
-      area: city ? null : area,
-      propertyType: !primaryType || primaryType === 'any' ? null : primaryType,
-      subtype: !subtype || subtype === 'any' ? null : subtype,
-      category: null,
-      minPrice: minPrice ?? null,
-      maxPrice: maxPrice ?? null,
-      bedrooms: !beds || beds === 'any' ? null : beds,
-      placeId:
-        this.pendingPlaceId !== undefined
-          ? this.pendingPlaceId
-          : this.route.snapshot.queryParamMap.get('placeId'),
-      isHot: this.route.snapshot.queryParamMap.get('isHot') === 'true' ? 'true' : null
+      purpose: search.purpose,
+      placeId: search.placeId ?? undefined,
+      propertyType: search.propertyType ?? undefined,
+      subtype: search.subtype ?? undefined,
+      minPrice: search.minPrice ?? undefined,
+      maxPrice: search.maxPrice ?? undefined,
+      sortBy: sort.sortBy,
+      sortOrder: sort.sortOrder,
+      filters: search.filters,
+      isHot
+    };
+  }
+
+  // ── State → URL ──────────────────────────────────────────────────────────
+
+  /**
+   * Writes the whole search to the URL. Filter and sort changes go back to page 1.
+   * The query params are replaced, not merged, so removed filters disappear.
+   */
+  private navigate(search: ListingSearch, options: { sortId?: string; page?: number } = {}): void {
+    const sort = SORT_CHOICES.find((choice) => choice.id === (options.sortId ?? this.selectedSort()))
+      ?? DEFAULT_SORT;
+
+    const queryParams: Params = {
+      purpose: search.purpose,
+      placeId: search.placeId,
+      locationName: search.locationName,
+      propertyType: search.propertyType,
+      subtype: search.subtype,
+      minPrice: search.minPrice,
+      maxPrice: search.maxPrice,
+      ...search.filters,
+      sortBy: sort.sortBy,
+      sortOrder: sort.sortOrder,
+      page: options.page ?? 1,
+      isHot: this.isHotBrowse() ? 'true' : null
     };
 
-    this.pendingPlaceId = undefined;
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams,
-      queryParamsHandling: 'merge'
+      queryParams: this.withoutEmptyValues(queryParams)
     });
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────────────────
+
+  /** Changes the category: clears the subtype and filters that don't apply to it. */
+  private withCategory(search: ListingSearch, propertyType: string | null): ListingSearch {
+    return {
+      ...search,
+      propertyType,
+      subtype: null,
+      filters: keepApplicableValues(search.filters, this.catalog.advancedFilters(propertyType))
+    };
+  }
+
+  private findSort(sortBy: string | null, sortOrder: string | null): SortChoice {
+    return (
+      SORT_CHOICES.find((choice) => choice.sortBy === sortBy && choice.sortOrder === sortOrder)
+      ?? DEFAULT_SORT
+    );
+  }
+
+  private describePrice(min: number | null, max: number | null): string {
+    if (min !== null && max !== null) return `${formatNumber(min)} – ${formatNumber(max)}`;
+    if (min !== null) return `${formatNumber(min)}+`;
+    return `up to ${formatNumber(max!)}`;
+  }
+
+  private toNumber(value: string | null): number | null {
+    if (!value) return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  }
+
+  private withoutEmptyValues(params: Params): Params {
+    return Object.fromEntries(
+      Object.entries(params).filter(([, value]) => value != null && value !== '')
+    );
   }
 }

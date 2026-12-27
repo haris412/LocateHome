@@ -1,3 +1,5 @@
+import { FilterValues, ListingFeature, ListingFilterDefinition } from './listing-config.models';
+
 export type FilterMode = 'buy' | 'rent';
 
 export interface FilterTabItem {
@@ -33,37 +35,18 @@ export interface SortOption {
   label: string;
 }
 
-export interface MoreFiltersFormValue {
-  minArea: string;
-  maxArea: string;
-  bedrooms: string;
-  bathrooms: string;
-  purpose: string;
-  furnishing: string;
-  amenity: string;
-  feature: string;
-  verifiedOnly: boolean;
-  withPhotos: boolean;
-}
-
+/** What the "More filters" drawer needs to render. */
 export interface MoreFiltersOverlayData {
-  filters: MoreFiltersFormValue;
-  bedroomOptions: FilterOption[];
+  /** Filters that apply to the selected category (price excluded — it lives in the toolbar). */
+  filters: ListingFilterDefinition[];
+  features: ListingFeature[];
+  /** Subtypes of the selected category; empty when no category is selected. */
+  subtypeOptions: FilterOption[];
+  subtype: string | null;
+  values: FilterValues;
 }
 
 export interface MoreFiltersOverlayResult {
-  filters: MoreFiltersFormValue;
+  subtype: string | null;
+  values: FilterValues;
 }
-
-export const EMPTY_MORE_FILTERS: MoreFiltersFormValue = {
-  minArea: '',
-  maxArea: '',
-  bedrooms: 'any',
-  bathrooms: 'any',
-  purpose: 'any',
-  furnishing: 'any',
-  amenity: '',
-  feature: '',
-  verifiedOnly: false,
-  withPhotos: false
-};

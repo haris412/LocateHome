@@ -1,0 +1,17 @@
+@if (chips().length) {
+<div class="active-filters" aria-label="Applied filters">
+  @for (chip of chips(); track chip.id) {
+  <button type="button"
+          class="active-filters__chip"
+          (click)="removed.emit(chip.id)"
+          [attr.aria-label]="'Remove ' + chip.label + ' filter'">
+    <span>{{ chip.label }}</span>
+    <mat-icon fontSet="material-symbols-outlined" inline>close</mat-icon>
+  </button>
+  }
+
+  <button type="button" class="active-filters__clear" (click)="clearedAll.emit()">
+    Clear all filters
+  </button>
+</div>
+}
