@@ -91,6 +91,7 @@ export class ListingsPageComponent {
   readonly listings = signal<ListingItem[]>([]);
   readonly hotCarousel = signal<ListingItem[]>([]);
   readonly totalResults = signal(0);
+  readonly pageSize = PAGE_SIZE;
   readonly pageCount = signal(1);
   readonly loadError = signal<string | null>(null);
   readonly catalogError = this.catalog.hasError;

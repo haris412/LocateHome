@@ -43,6 +43,12 @@ function shownAgentIsVerified(property: ListingsApiProperty): boolean {
   return !!contact && !!owner && contact === owner;
 }
 
+function displayStat(value: unknown): string {
+  if (value === null || value === undefined) return '—';
+  const text = String(value).trim();
+  return !text || text === 'null' || text === 'undefined' ? '—' : text;
+}
+
 function amenityItems(property: ListingsApiProperty): PropertyAmenityItem[] {
   const rows: Array<{ flag?: boolean; icon: string; label: string }> = [
     { flag: property.hasWifi, icon: 'wifi', label: 'Wi‑Fi' },
@@ -122,8 +128,8 @@ export function mapApiPropertyToDetailView(property: ListingsApiProperty): Prope
     price,
     addressLine: property.fullAddress,
     stats: [
-      { value: String(property.numBedrooms), label: 'Bedrooms', icon: 'bed' },
-      { value: String(property.numBathrooms), label: 'Bathrooms', icon: 'bathtub' },
+      { value: displayStat(property.numBedrooms), label: 'Bedrooms', icon: 'bed' },
+      { value: displayStat(property.numBathrooms), label: 'Bathrooms', icon: 'bathtub' },
       ...(areaValue ? [{ value: areaValue, label: 'Living area', icon: 'straighten' }] : []),
       ...(propertyType ? [{ value: propertyType, label: 'Type', icon: 'apartment' }] : [])
     ],

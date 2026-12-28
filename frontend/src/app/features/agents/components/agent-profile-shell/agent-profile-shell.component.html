@@ -144,11 +144,10 @@
         [subtitle]="listings().length ? 'Properties currently represented by this agent.' : ''" />
 
       @if (listings().length) {
-        <div class="agent-profile-shell__listings-grid">
-          @for (listing of listings(); track listing.id) {
-            <app-listing-card [item]="listing" (cardClicked)="listingSelected.emit($event)" />
-          }
-        </div>
+        <app-listings-grid
+          [items]="listings()"
+          viewMode="grid"
+          (cardClicked)="listingSelected.emit($event)" />
       } @else {
         <div class="agent-profile-shell__empty-listings">
           <mat-icon class="icon-property" fontSet="material-symbols-outlined">home_work</mat-icon>

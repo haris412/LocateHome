@@ -49,7 +49,7 @@
           {{ voiceActive() ? 'graphic_eq' : 'mic' }}
         </mat-icon>
       </button>
-    } @else {
+    } @else if (showSearchAction()) {
       <mat-icon class="icon-search" matSuffix fontSet="material-symbols-outlined" aria-hidden="true">
         search
       </mat-icon>

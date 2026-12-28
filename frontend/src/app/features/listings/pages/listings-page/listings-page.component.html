@@ -45,11 +45,18 @@
                      (cardClicked)="openListingDetail($event)"
                      (favoriteToggled)="onFavoriteToggled($event)" />
 
+  @if (totalResults() > 0) {
   <div class="listings-page__pagination">
     <app-pagination
       [page]="page()"
       [pageCount]="pageCount()"
+      [total]="totalResults()"
+      [pageSize]="pageSize"
+      resultLabel="properties"
+      resultLabelSingular="property"
+      [showResultRange]="true"
       (pageChange)="onPageChange($event)"
       ariaLabel="Listings pagination" />
   </div>
+  }
 </section>

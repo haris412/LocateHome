@@ -1,8 +1,11 @@
 <div class="listings-results-header">
   <h2 class="listings-results-header__title">
-    Showing {{ resultsCount() }} properties in {{ locationLabel() }}
+    Showing {{ resultsCount() }}
+    {{ resultsCount() === 1 ? resultNounSingular() : resultNoun() }}
+    in {{ locationLabel() }}
   </h2>
 
+  @if (sortOptions().length) {
   <div class="listings-results-header__controls">
     <div class="listings-results-header__sort-group">
       <span class="listings-results-header__sort-label">Sort by:</span>
@@ -36,4 +39,5 @@
       </button>
     </div> -->
   </div>
+  }
 </div>

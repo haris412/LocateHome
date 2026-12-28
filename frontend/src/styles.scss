@@ -566,6 +566,10 @@ mat-error {
   color: var(--font-main) !important;
 }
 
+.mat-mdc-text-field-wrapper .mat-mdc-form-field-flex .mat-mdc-floating-label {
+  font-size: 22px !important;
+}
+
 .mat-mdc-form-field.mat-focused .mdc-floating-label {
   color: var(--primary) !important;
 }

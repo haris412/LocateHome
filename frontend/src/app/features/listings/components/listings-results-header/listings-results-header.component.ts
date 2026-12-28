@@ -14,9 +14,11 @@ export type ListingsViewMode = 'grid' | 'list';
 })
 export class ListingsResultsHeaderComponent {
   readonly resultsCount = input.required<number>();
+  readonly resultNoun = input('properties');
+  readonly resultNounSingular = input('property');
   readonly locationLabel = input('All locations');
-  readonly selectedSort = input.required<string>();
-  readonly sortOptions = input.required<readonly SortOption[]>();
+  readonly selectedSort = input('');
+  readonly sortOptions = input<readonly SortOption[]>([]);
   readonly selectedView = input<ListingsViewMode>('grid');
 
   readonly sortChanged = output<string>();

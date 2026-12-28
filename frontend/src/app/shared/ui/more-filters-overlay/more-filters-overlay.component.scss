@@ -110,11 +110,33 @@
       min-width: 0;
       background: var(--surface);
       color: var(--font-main);
+      font-size: clamp(0.75rem, 0.82vw, 0.95rem);
+      line-height: 1.2;
+    }
+
+    .mat-button-toggle-label-content {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      padding-inline: clamp(0.3rem, 0.65vw, 0.7rem);
+      white-space: nowrap;
     }
 
     .mat-button-toggle-checked {
       background: var(--primary-soft);
       color: var(--primary);
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    &__toggle-grid {
+      .mat-button-toggle {
+        font-size: 0.75rem;
+      }
+
+      .mat-button-toggle-label-content {
+        padding-inline: 0.25rem;
+      }
     }
   }
 

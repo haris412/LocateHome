@@ -67,6 +67,7 @@ export class LocationSearchFieldComponent {
   readonly value       = input('');
   readonly prefixIcon  = input<string | null>(null);
   readonly voiceAction = input(false);
+  readonly showSearchAction = input(true);
   readonly voiceDisabled = input(false);
   readonly voiceActive = input(false);
   readonly voiceExpanded = input(false);

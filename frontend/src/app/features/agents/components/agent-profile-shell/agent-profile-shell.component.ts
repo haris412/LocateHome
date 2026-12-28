@@ -4,10 +4,10 @@ import { RouterLink } from '@angular/router';
 
 import { AgentItem } from '../../../../core/models/agent.model';
 import { ListingItem } from '../../../../core/models/listing.models';
-import { ListingCardComponent } from '../../../../shared/ui/listing-card/listing-card.component';
 import { InfoChipComponent } from '../../../../shared/ui/info-chip/info-chip.component';
 import { SemanticBadgeComponent } from '../../../../shared/ui/semantic-badge/semantic-badge.component';
 import { SectionHeadingComponent } from '../../../../shared/ui/section-heading/section-heading.component';
+import { ListingsGridComponent } from '../../../listings/components/listings-grid/listings-grid.component';
 
 @Component({
   selector: 'app-agent-profile-shell',
@@ -15,10 +15,10 @@ import { SectionHeadingComponent } from '../../../../shared/ui/section-heading/s
   imports: [
     MatIconModule,
     RouterLink,
-    ListingCardComponent,
     InfoChipComponent,
     SemanticBadgeComponent,
-    SectionHeadingComponent
+    SectionHeadingComponent,
+    ListingsGridComponent
   ],
   templateUrl: './agent-profile-shell.component.html',
   styleUrl: './agent-profile-shell.component.scss',

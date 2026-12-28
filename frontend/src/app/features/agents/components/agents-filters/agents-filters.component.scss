@@ -38,12 +38,12 @@ app-filter-shell {
   }
 
   &__command-bar {
-    min-height: 82px;
-    padding: 0.85rem;
+    min-height: 64px;
+    padding: 0.7rem;
     border: 1px solid color-mix(in srgb, var(--border-soft) 82%, var(--surface) 18%);
     border-radius: var(--radius-lg);
     background: var(--surface);
-    box-shadow: var(--shadow-soft);
+    box-shadow: none;
   }
 
   &__row {
@@ -58,29 +58,28 @@ app-filter-shell {
     min-width: 0;
   }
 
-  &__field-group {
-    display: grid;
-    gap: 0.35rem;
+  &__field {
+    width: 100%;
   }
 
-  &__field-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.42rem;
+  &__clear {
     color: var(--font-secondary);
-    font-size: var(--font-size-body-sm);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--line-height-compact);
 
-    .mat-icon {
-      width: 1rem;
-      height: 1rem;
-      font-size: var(--font-size-body);
+    &:hover:not(:disabled),
+    &:focus-visible:not(:disabled) {
+      color: var(--primary);
+    }
+
+    &:disabled {
+      opacity: 0.45;
     }
   }
 
-  &__field {
-    width: 100%;
+  &__clear-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.25rem;
+    line-height: 1;
   }
 
   &__place-sub {

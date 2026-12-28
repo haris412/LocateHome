@@ -7,15 +7,15 @@ import { of } from 'rxjs';
 import { AgentFilters, AgentItem } from '@/core/models/agent.model';
 import { AgentsService } from '../../services/agents.service';
 import { AgentsFiltersComponent } from '../../components/agents-filters/agents-filters.component';
-import { AgentsHeroComponent } from '../../components/agents-hero/agents-hero.component';
 import { AgentCardComponent } from '../../../../shared/ui/agent-card/agent-card.component';
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination.component';
+import { ListingsResultsHeaderComponent } from '../../../listings/components/listings-results-header/listings-results-header.component';
 
 const PAGE_SIZE = 6;
 
 @Component({
   selector: 'app-agents-page',
-  imports: [AgentsHeroComponent, AgentsFiltersComponent, AgentCardComponent, PaginationComponent],
+  imports: [AgentsFiltersComponent, AgentCardComponent, PaginationComponent, ListingsResultsHeaderComponent],
   templateUrl: './agents-page.component.html',
   styleUrl: './agents-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -31,8 +31,10 @@ export class AgentsPageComponent {
   readonly page      = signal(1);
   readonly loading   = signal(false);
   readonly loadError = signal<string | null>(null);
+  readonly locationLabel = signal('All locations');
 
   protected readonly skeletons = new Array<null>(PAGE_SIZE).fill(null);
+  protected readonly pageSize = PAGE_SIZE;
 
   constructor() {
     this.route.queryParamMap
@@ -45,6 +47,7 @@ export class AgentsPageComponent {
         switchMap((params) => {
           const p = Number(params.get('page')) || 1;
           this.page.set(p);
+          this.locationLabel.set(params.get('location') || 'All locations');
 
           return this.agentsService.getAgents({
             page:       p,

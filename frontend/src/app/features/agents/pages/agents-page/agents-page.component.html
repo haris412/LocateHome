@@ -1,27 +1,16 @@
 <div class="agents-page">
 
-  <app-agents-hero />
-
   <div class="container filters-wrapper">
     <app-agents-filters (filtersChange)="onFiltersChange($event)" />
   </div>
 
   <div class="container agents-section">
 
-    <div class="section-header d-flex flex-wrap align-items-center justify-content-between">
-      <div>
-        <h2>All Agents</h2>
-        <p>
-          @if (loading()) {
-            Loading agents&hellip;
-          } @else if (total() > 0) {
-            {{ total() }} agent{{ total() === 1 ? '' : 's' }} found
-          } @else {
-            Browse premium agents and search by location.
-          }
-        </p>
-      </div>
-    </div>
+    <app-listings-results-header
+      [resultsCount]="total()"
+      resultNoun="agents"
+      resultNounSingular="agent"
+      [locationLabel]="locationLabel()" />
 
     @if (loading()) {
       <div class="row g-4 mt-2">
@@ -49,11 +38,16 @@
         }
       </div>
 
-      @if (pageCount() > 1) {
-        <div class="mt-5 d-flex justify-content-center">
+      @if (total() > 0) {
+        <div class="mt-5">
           <app-pagination
             [page]="page()"
             [pageCount]="pageCount()"
+            [total]="total()"
+            [pageSize]="pageSize"
+            resultLabel="agents"
+            resultLabelSingular="agent"
+            [showResultRange]="true"
             (pageChange)="onPageChange($event)"
             ariaLabel="Agents pagination" />
         </div>

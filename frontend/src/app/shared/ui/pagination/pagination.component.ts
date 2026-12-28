@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 
 type PageToken = number | '…';
 
 @Component({
   selector: 'app-pagination',
+  imports: [MatIconModule],
   templateUrl: './pagination.component.html',
   styleUrl: './pagination.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -12,6 +14,11 @@ export class PaginationComponent {
   readonly page = input.required<number>();        // 1-based
   readonly pageCount = input.required<number>();   // total pages (>= 1)
   readonly ariaLabel = input<string>('Pagination');
+  readonly total = input<number | null>(null);
+  readonly pageSize = input<number | null>(null);
+  readonly resultLabel = input('results');
+  readonly resultLabelSingular = input<string | null>(null);
+  readonly showResultRange = input(false);
 
   readonly pageChange = output<number>();
 
@@ -20,6 +27,24 @@ export class PaginationComponent {
 
   readonly canPrev = computed(() => this.safePage() > 1);
   readonly canNext = computed(() => this.safePage() < this.safeCount());
+  readonly hasResults = computed(() => (this.total() ?? 0) > 0);
+  readonly hasRange = computed(() => this.showResultRange() && this.total() !== null && this.hasResults());
+  readonly isVisible = computed(() =>
+    this.total() === null
+      ? this.safeCount() > 1
+      : this.hasResults() && (this.safeCount() > 1 || this.hasRange())
+  );
+  readonly resultRange = computed(() => {
+    const total = this.total();
+    const size = positiveInteger(this.pageSize() ?? 0, 0);
+    if (total === null || total <= 0 || size <= 0) return '';
+    const start = (this.safePage() - 1) * size + 1;
+    const end = Math.min(this.safePage() * size, total);
+    const noun = total === 1 && this.resultLabelSingular() ? this.resultLabelSingular() : this.resultLabel();
+    return start === 1 && end === total
+      ? `Showing all ${total} ${noun}`
+      : `Showing ${start}-${end} of ${total} ${noun}`;
+  });
 
   readonly tokens = computed<PageToken[]>(() => {
     const current = this.safePage();
@@ -59,6 +84,14 @@ export class PaginationComponent {
 
   isActive(token: PageToken): boolean {
     return typeof token === 'number' && token === this.safePage();
+  }
+
+  isEllipsis(token: PageToken): boolean {
+    return typeof token !== 'number';
+  }
+
+  goToToken(token: PageToken): void {
+    if (typeof token === 'number') this.goTo(token);
   }
 }
 
