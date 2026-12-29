@@ -45,16 +45,18 @@
     <h1 class="listing-detail-shell__listing-title">{{ vm().listingTitle }}</h1>
     <div class="listing-detail-shell__location-row">
       <mat-icon class="icon-location" fontSet="material-symbols-outlined" inline>location_on</mat-icon>
-      <span class="listing-detail-shell__address">{{ vm().addressLine }}</span>
-      @if (vm().mapLink) {
-        <a [href]="vm().mapLink"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="listing-detail-shell__map-link">
-          <mat-icon class="icon-location" fontSet="material-symbols-outlined" inline>map</mat-icon>
-          <span>View on map</span>
-        </a>
-      }
+      <div class="listing-detail-shell__address-content">
+        <span class="listing-detail-shell__address">{{ vm().addressLine }}</span>
+        @if (vm().mapLink) {
+          <a [href]="vm().mapLink"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="listing-detail-shell__map-link">
+            <mat-icon class="icon-location" fontSet="material-symbols-outlined" inline>map</mat-icon>
+            <span>View on map</span>
+          </a>
+        }
+      </div>
     </div>
   </section>
 

@@ -45,6 +45,7 @@
               class="home-header__menu-toggle"
               [class.home-header__menu-toggle--open]="mobileMenuOpen()"
               [attr.aria-expanded]="mobileMenuOpen()"
+              aria-controls="mobile-navigation-panel"
               [attr.aria-label]="mobileMenuOpen() ? 'Close navigation' : 'Open navigation'"
               (click)="toggleMobileMenu()">
         <span class="home-header__menu-icon-wrap"
@@ -66,6 +67,9 @@
 
     @if (mobileMenuOpen()) {
     <div class="home-header__mobile-menu"
+         id="mobile-navigation-panel"
+         role="region"
+         aria-label="Mobile navigation panel"
          animate.enter="home-header__mobile-menu--enter"
          animate.leave="home-header__mobile-menu--leave">
       <nav class="home-header__mobile-nav"

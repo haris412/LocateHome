@@ -9,8 +9,24 @@
     <button type="button" class="pagination__btn" [disabled]="!canPrev()" (click)="prev()" aria-label="Previous page">
       <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">chevron_left</mat-icon>
     </button>
-    <div class="pagination__pages" role="list">
+    <div class="pagination__pages pagination__pages--full" role="list">
       @for (t of tokens(); track $index) {
+        @if (isEllipsis(t)) {
+          <span class="pagination__ellipsis" aria-hidden="true">…</span>
+        } @else {
+          <button type="button"
+                  class="pagination__page"
+                  [class.pagination__page--active]="isActive(t)"
+                  (click)="goToToken(t)"
+                  [attr.aria-current]="isActive(t) ? 'page' : null"
+                  [attr.aria-label]="'Go to page ' + t">
+            {{ t }}
+          </button>
+        }
+      }
+    </div>
+    <div class="pagination__pages pagination__pages--compact" role="list">
+      @for (t of compactTokens(); track $index) {
         @if (isEllipsis(t)) {
           <span class="pagination__ellipsis" aria-hidden="true">…</span>
         } @else {

@@ -1,19 +1,13 @@
-import { ListingsApiProperty, ListingPurpose } from '../../../core/models/listing.models';
+import { ListingsApiProperty } from '../../../core/models/listing.models';
 import {
   PropertyAmenityItem,
   PropertyDetailViewModel,
   PropertyVideoItem
 } from '../../../core/models/property-detail.vm';
 import { resolvePropertyImageUrlForDisplay } from './property-image-url.util';
+import { formatListingPrice } from './format-listing-price.util';
 
 const DEFAULT_AGENT_IMAGE = 'assets/svgs/agent_avatar.svg';
-
-function formatPrice(price: number, purpose: ListingPurpose): string {
-  const formatted = new Intl.NumberFormat('en-US', {
-    maximumFractionDigits: 0
-  }).format(price);
-  return purpose === 'For Rent' ? `$${formatted} / mo` : `$${formatted}`;
-}
 
 function ownerUserId(property: ListingsApiProperty): string | undefined {
   const u = property.userId;
@@ -43,10 +37,10 @@ function shownAgentIsVerified(property: ListingsApiProperty): boolean {
   return !!contact && !!owner && contact === owner;
 }
 
-function displayStat(value: unknown): string {
-  if (value === null || value === undefined) return '—';
+function displayStat(value: unknown): string | undefined {
+  if (value === null || value === undefined) return undefined;
   const text = String(value).trim();
-  return !text || text === 'null' || text === 'undefined' ? '—' : text;
+  return !text || text === 'null' || text === 'undefined' ? undefined : text;
 }
 
 function amenityItems(property: ListingsApiProperty): PropertyAmenityItem[] {
@@ -75,7 +69,7 @@ export function mapApiPropertyToDetailView(property: ListingsApiProperty): Prope
   const imageUrls = sortedImages.map((img) => resolvePropertyImageUrlForDisplay(img.url));
   const primaryImage = resolvePropertyImageUrlForDisplay(thumb?.url ?? '');
 
-  const price = formatPrice(property.price, property.purpose);
+  const price = formatListingPrice(property.price, property.purpose);
 
   const aboutText = (property.propertyDescription ?? '').trim();
   const paragraphs = aboutText
@@ -107,6 +101,14 @@ export function mapApiPropertyToDetailView(property: ListingsApiProperty): Prope
 
   const line2 = [property.neighborhood, property.city].filter(Boolean).join(' · ');
   const breadcrumbLabel = line2 || property.listingTitle;
+  const stats: PropertyDetailViewModel['stats'] = [];
+  const bedrooms = displayStat(property.numBedrooms);
+  const bathrooms = displayStat(property.numBathrooms);
+
+  if (bedrooms !== undefined) stats.push({ value: bedrooms, label: 'Bedrooms', icon: 'bed' });
+  if (bathrooms !== undefined) stats.push({ value: bathrooms, label: 'Bathrooms', icon: 'bathtub' });
+  if (areaValue) stats.push({ value: areaValue, label: 'Living area', icon: 'straighten' });
+  if (propertyType) stats.push({ value: propertyType, label: 'Type', icon: 'apartment' });
 
   return {
     id: property._id,
@@ -127,12 +129,7 @@ export function mapApiPropertyToDetailView(property: ListingsApiProperty): Prope
     },
     price,
     addressLine: property.fullAddress,
-    stats: [
-      { value: displayStat(property.numBedrooms), label: 'Bedrooms', icon: 'bed' },
-      { value: displayStat(property.numBathrooms), label: 'Bathrooms', icon: 'bathtub' },
-      ...(areaValue ? [{ value: areaValue, label: 'Living area', icon: 'straighten' }] : []),
-      ...(propertyType ? [{ value: propertyType, label: 'Type', icon: 'apartment' }] : [])
-    ],
+    stats,
     about: {
       title: 'About this property',
       paragraphs

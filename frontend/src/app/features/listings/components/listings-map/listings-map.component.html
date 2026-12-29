@@ -20,22 +20,13 @@
              aria-label="Selected property preview"
              [style.left.px]="previewPosition().left"
              [style.top.px]="previewPosition().top">
-      <button type="button" class="listings-map__preview-close" aria-label="Close property preview" (click)="closePreview()">×</button>
-      <img [src]="item.imageUrl" [alt]="item.title" />
-      <div class="listings-map__preview-body">
-        <div class="listings-map__preview-price">{{ item.price }}</div>
-        <h3>{{ item.title }}</h3>
-        <p>{{ item.address }}</p>
-        <small>{{ item.beds ?? '—' }} beds · {{ item.baths ?? '—' }} baths · {{ item.area }}</small>
-        <button type="button" class="listings-map__preview-link" (click)="navigateToProperty.emit(item.id)">View property</button>
-        @if (group.items.length > 1) {
-          <div class="listings-map__group-controls">
-            <button type="button" (click)="selectPrevious()" aria-label="Previous property">‹</button>
-            <span>{{ selectedGroupIndex() + 1 }} of {{ group.items.length }}</span>
-            <button type="button" (click)="selectNext()" aria-label="Next property">›</button>
-          </div>
-        }
-      </div>
+      <app-listing-card class="listings-map__preview-card"
+                        [item]="item"
+                        variant="compact"
+                        [showAddress]="false"
+                        [showCloseAction]="true"
+                        (cardClicked)="navigateToProperty.emit($event)"
+                        (closeRequested)="closePreview()" />
     </article>
   }
 </div>

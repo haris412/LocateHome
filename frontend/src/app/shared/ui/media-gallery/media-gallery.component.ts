@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, computed, input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, HostListener, computed, input, Output } from '@angular/core';
 import { MediaGalleryOverlayComponent } from '../media-gallery-overlay/media-gallery-overlay.component';
 import { MatIconModule } from '@angular/material/icon';
 import { SemanticBadgeComponent } from '../semantic-badge/semantic-badge.component';
@@ -35,6 +35,7 @@ export class MediaGalleryComponent {
 
   isOverlayOpen = false;
   selectedIndex = 0;
+  private touchStartX: number | null = null;
 
   openOverlay(index: number): void {
     this.selectedIndex = index;
@@ -43,5 +44,41 @@ export class MediaGalleryComponent {
 
   closeOverlay(): void {
     this.isOverlayOpen = false;
+  }
+
+  showPrevious(): void {
+    const count = this.displayImages().length;
+    if (count < 2) return;
+    this.selectedIndex = (this.selectedIndex - 1 + count) % count;
+  }
+
+  showNext(): void {
+    const count = this.displayImages().length;
+    if (count < 2) return;
+    this.selectedIndex = (this.selectedIndex + 1) % count;
+  }
+
+  onTouchStart(event: TouchEvent): void {
+    this.touchStartX = event.changedTouches[0]?.clientX ?? null;
+  }
+
+  onTouchEnd(event: TouchEvent): void {
+    if (this.touchStartX === null) return;
+    const endX = event.changedTouches[0]?.clientX ?? this.touchStartX;
+    const deltaX = endX - this.touchStartX;
+    this.touchStartX = null;
+    if (Math.abs(deltaX) < 40) return;
+    deltaX > 0 ? this.showPrevious() : this.showNext();
+  }
+
+  @HostListener('keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.showPrevious();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.showNext();
+    }
   }
 }

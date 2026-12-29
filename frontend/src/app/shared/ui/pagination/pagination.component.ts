@@ -69,6 +69,16 @@ export class PaginationComponent {
     return out;
   });
 
+  readonly compactTokens = computed<PageToken[]>(() => {
+    const current = this.safePage();
+    const total = this.safeCount();
+
+    if (total <= 4) return range(1, total);
+    if (current <= 2) return [1, 2, '…', total];
+    if (current >= total - 1) return [1, '…', total - 1, total];
+    return [1, '…', current, '…', total];
+  });
+
   goTo(target: number) {
     const next = clamp(target, 1, this.safeCount());
     if (next !== this.safePage()) this.pageChange.emit(next);

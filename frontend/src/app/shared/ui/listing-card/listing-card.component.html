@@ -36,18 +36,29 @@
       [label]="item().rent ? 'For Rent' : 'For Sale'"
       [variant]="item().rent ? 'rent' : 'sale'" />
 
-    <button type="button"
-            class="listing-card__favorite"
-            [class.listing-card__favorite--active]="item().favorite"
-            [attr.aria-label]="item().favorite ? 'Remove from favourites' : 'Add to favourites'"
-            (click)="onFavoriteClick($event)">
-      <mat-icon class="listing-card__favorite-icon icon-favourite"
-                fontSet="material-symbols-outlined"
-                [class.is-active]="item().favorite"
-                inline>
-        favorite
-      </mat-icon>
-    </button>
+    <div class="listing-card__actions">
+      <button type="button"
+              class="listing-card__favorite"
+              [class.listing-card__favorite--active]="item().favorite"
+              [attr.aria-label]="item().favorite ? 'Remove from favourites' : 'Add to favourites'"
+              (click)="onFavoriteClick($event)">
+        <mat-icon class="listing-card__favorite-icon icon-favourite"
+                  fontSet="material-symbols-outlined"
+                  [class.is-active]="item().favorite"
+                  inline>
+          favorite
+        </mat-icon>
+      </button>
+
+      @if (showCloseAction()) {
+        <button type="button"
+                class="listing-card__close"
+                aria-label="Close property preview"
+                (click)="onCloseClick($event)">
+          <mat-icon fontSet="material-symbols-outlined" inline>close</mat-icon>
+        </button>
+      }
+    </div>
   </div>
 
   <div class="listing-card__body">
@@ -70,7 +81,7 @@
         {{ item().title }}
       </h3>
 
-      @if (item().address.trim()) {
+      @if (showAddress() && item().address.trim()) {
       <p class="listing-card__address">
         <mat-icon class="icon-location" fontSet="material-symbols-outlined"
                   inline>

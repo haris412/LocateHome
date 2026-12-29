@@ -40,9 +40,10 @@
   }
 
   &__metrics {
-    display: flex;
-    align-items: stretch;
-    gap: 0.6rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.45rem;
     align-self: flex-start;
     margin-left: auto;
     padding: 0.4rem 0.55rem;
@@ -100,9 +101,9 @@
   }
 
   &__metric {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.2rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.08rem;
     min-width: 0;
     color: var(--font-main);
     cursor: help;
@@ -112,6 +113,14 @@
     &:focus-visible {
       transform: translateY(-2px);
       color: var(--primary);
+    }
+
+    &-value {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      min-width: 0;
     }
 
     &-icon {
@@ -127,9 +136,13 @@
       font-weight: var(--font-weight-semibold);
     }
 
-    span {
+    &-label {
+      display: none;
       color: inherit;
-      font-size: var(--font-size-caption);
+      font-size: .625rem;
+      line-height: 1.1;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
   }
@@ -224,18 +237,68 @@
   }
 }
 
+@media (max-width: 991.98px) {
+  .agent-form__profile {
+    align-items: center;
+  }
+
+  .agent-form__metric-label {
+    display: block;
+    font-size: .6875rem;
+    line-height: 1;
+    letter-spacing: normal;
+  }
+
+  .agent-form__metrics {
+    flex-basis: 13rem;
+    height: auto;
+    min-height: 0;
+    padding-block: .2rem;
+    overflow: visible;
+  }
+
+  .agent-form__metric {
+    gap: 0;
+    line-height: 1;
+  }
+}
+
 @media (max-width: 575.98px) {
+  .agent-form__metrics {
+    flex: 0 1 13rem;
+    gap: .3rem;
+    padding: .3rem .35rem;
+  }
+
+  .agent-form__metric {
+    min-width: 2.5rem;
+  }
+
+  .agent-form__metric-icon {
+    width: .95rem;
+    height: .95rem;
+    font-size: .95rem;
+  }
+
+  .agent-form__metric strong {
+    font-size: .75rem;
+  }
+
+  .agent-form__metric-label {
+    font-size: .6875rem;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+@media (max-width: 359.98px) {
   .agent-form__profile {
     flex-wrap: wrap;
   }
 
   .agent-form__metrics {
+    flex: 1 0 100%;
     width: 100%;
     margin-left: 0;
-    justify-content: flex-end;
-  }
-
-  .agent-form__metric {
-    flex: 1 1 0;
   }
 }

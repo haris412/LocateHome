@@ -1,7 +1,10 @@
 :host {
-  display: block;
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
+
+app-footer-section { margin-top: auto; }
 
 .back-to-top {
   position: fixed;

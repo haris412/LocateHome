@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, Params, NavigationEnd } from '@angular/router';
+import { HostListener } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { filter } from 'rxjs/operators';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -41,12 +42,23 @@ export class HeaderComponent {
     return this.router.url;
   });
 
+  constructor() {
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe(() => this.closeMobileMenu());
+  }
+
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update(value => !value);
   }
 
   closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closeMobileMenu();
   }
 
   onNavClick(item: HeaderNavItem): void {

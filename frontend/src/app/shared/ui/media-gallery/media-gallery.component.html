@@ -1,6 +1,10 @@
 <div
   class="media-gallery"
   [class.media-gallery--multiple]="hasMultipleImages()"
+  [attr.tabindex]="hasMultipleImages() ? 0 : null"
+  [attr.aria-label]="hasMultipleImages() ? 'Property photo gallery. Use the arrow keys to change photos.' : null"
+  (touchstart)="onTouchStart($event)"
+  (touchend)="onTouchEnd($event)"
 >
   <div class="media-gallery__primary">
     <div
@@ -25,9 +29,23 @@
 
       <img
         class="media-gallery__img"
-        [src]="displayImages()[0]"
+        [src]="displayImages()[selectedIndex] || displayImages()[0]"
         [attr.alt]="listingTitle() ? listingTitle() + ' — main photo' : 'Property main photo'"
       />
+
+      @if (hasMultipleImages()) {
+        <button type="button" class="media-gallery__nav media-gallery__nav--previous"
+                aria-label="Previous property photo"
+                (click)="$event.stopPropagation(); showPrevious()">
+          <mat-icon fontSet="material-symbols-outlined" inline>chevron_left</mat-icon>
+        </button>
+        <button type="button" class="media-gallery__nav media-gallery__nav--next"
+                aria-label="Next property photo"
+                (click)="$event.stopPropagation(); showNext()">
+          <mat-icon fontSet="material-symbols-outlined" inline>chevron_right</mat-icon>
+        </button>
+        <span class="media-gallery__count" aria-live="polite">{{ selectedIndex + 1 }} / {{ displayImages().length }}</span>
+      }
 
       @if (gallery().showPlay) {
         <button

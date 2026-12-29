@@ -32,6 +32,8 @@ export class ListingCardComponent implements AfterViewInit, OnDestroy {
   readonly item = input.required<ListingItem>();
   readonly variant = input<'default' | 'compact' | 'standalone'>('default');
   readonly highlighted = input(false);
+  readonly showAddress = input(true);
+  readonly showCloseAction = input(false);
 
   @ViewChild('titleTooltip') private titleTooltip?: ElementRef<HTMLElement>;
   @ViewChild('addressTooltip') private addressTooltip?: ElementRef<HTMLElement>;
@@ -45,6 +47,7 @@ export class ListingCardComponent implements AfterViewInit, OnDestroy {
 
   @Output() readonly favoriteToggled = new EventEmitter<string>();
   @Output() readonly cardClicked = new EventEmitter<string>();
+  @Output() readonly closeRequested = new EventEmitter<void>();
   @Output() readonly cardHovered = new EventEmitter<string>();
   @Output() readonly cardLeft = new EventEmitter<string>();
 
@@ -56,6 +59,11 @@ export class ListingCardComponent implements AfterViewInit, OnDestroy {
   onFavoriteClick(event: MouseEvent): void {
     event.stopPropagation();
     this.favoriteToggled.emit(this.item().id);
+  }
+
+  onCloseClick(event: MouseEvent): void {
+    event.stopPropagation();
+    this.closeRequested.emit();
   }
 
   // sanitizeRent(): void {

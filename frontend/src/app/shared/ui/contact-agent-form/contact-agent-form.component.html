@@ -32,18 +32,27 @@
 
       <div class="agent-form__metrics" aria-label="Agent highlights">
         <div class="agent-form__metric" matTooltip="Agent rating" aria-label="Agent rating">
-          <mat-icon class="agent-form__metric-icon icon-rating" fontSet="material-symbols-outlined" aria-hidden="true">star</mat-icon>
-          <strong>{{ agent().rating || '4.9' }}</strong>
+          <span class="agent-form__metric-value">
+            <mat-icon class="agent-form__metric-icon icon-rating" fontSet="material-symbols-outlined" aria-hidden="true">star</mat-icon>
+            <strong>{{ agent().rating || '4.9' }}</strong>
+          </span>
+          <span class="agent-form__metric-label">Rating</span>
         </div>
 
         <div class="agent-form__metric" matTooltip="Published listings" aria-label="Published listings">
-          <mat-icon class="agent-form__metric-icon icon-property" fontSet="material-symbols-outlined" aria-hidden="true">home</mat-icon>
-          <strong>{{ agent().listings || '42' }}</strong>
+          <span class="agent-form__metric-value">
+            <mat-icon class="agent-form__metric-icon icon-property" fontSet="material-symbols-outlined" aria-hidden="true">home</mat-icon>
+            <strong>{{ agent().listings || '42' }}</strong>
+          </span>
+          <span class="agent-form__metric-label">Listings</span>
         </div>
 
         <div class="agent-form__metric" matTooltip="Average response time" aria-label="Average response time">
-          <mat-icon class="agent-form__metric-icon icon-calendar" fontSet="material-symbols-outlined" aria-hidden="true">schedule</mat-icon>
-          <strong>{{ agent().responseTime || '12m' }}</strong>
+          <span class="agent-form__metric-value">
+            <mat-icon class="agent-form__metric-icon icon-calendar" fontSet="material-symbols-outlined" aria-hidden="true">schedule</mat-icon>
+            <strong>{{ agent().responseTime || '12m' }}</strong>
+          </span>
+          <span class="agent-form__metric-label">Response</span>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, PLATFORM_ID, OnChanges, OnDestroy, SimpleChanges, computed, inject, input, output, signal } from '@angular/core';
 import { ListingItem } from '../../../../core/models/listing.models';
+import { ListingCardComponent } from '../../../../shared/ui/listing-card/listing-card.component';
 import { coordinateKey, validPropertyCoordinates, PropertyCoordinates } from '../../utils/coordinates.util';
 import { environment } from '../../../../../environments/environment';
 
@@ -27,7 +28,7 @@ export interface MapViewport {
 @Component({
   selector: 'app-listings-map',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ListingCardComponent],
   templateUrl: './listings-map.component.html',
   styleUrl: './listings-map.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -96,10 +97,17 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
     }
   }
 
-  ngOnChanges(_changes: SimpleChanges): void {
-    this.reconcileMarkers();
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['items']) {
+      this.reconcileMarkers();
+    } else if (changes['hoveredId'] || changes['selectedId']) {
+      this.refreshMarkerStyles();
+    }
+
     const active = this.activeGroup();
-    if (active && !active.items.some(item => item.id === this.selectedId())) this.activeGroup.set(null);
+    if (active && changes['selectedId'] && !active.items.some(item => item.id === this.selectedId())) {
+      this.activeGroup.set(null);
+    }
   }
 
   ngOnDestroy(): void {
@@ -151,6 +159,17 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
       marker.setIcon(this.markerIcon(group));
       marker.setZIndexOffset(this.isSelected(group) ? 1000 : this.isHovered(group) ? 500 : 0);
     }
+
+  }
+
+  private refreshMarkerStyles(): void {
+    for (const [key, marker] of this.markers) {
+      const group = this.groupItems().find(itemGroup => itemGroup.key === key);
+      if (!group) continue;
+      marker.setIcon(this.markerIcon(group));
+      marker.setZIndexOffset(this.isSelected(group) ? 1000 : this.isHovered(group) ? 500 : 0);
+    }
+
   }
 
   private positionForCurrentPage(): void {
@@ -184,7 +203,6 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
     }).addTo(this.map!);
 
     marker.on('mouseover', () => {
-      this.showGroupPreview(group);
       this.markerHovered.emit(group.items[0].id);
     });
     marker.on('mouseout', () => this.markerLeft.emit(group.items[0].id));
@@ -207,8 +225,8 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
     const point = this.map.latLngToContainerPoint([group.coordinates.latitude, group.coordinates.longitude]);
     const width = this.mapElement?.clientWidth ?? 0;
     const height = this.mapElement?.clientHeight ?? 0;
-    const previewWidth = Math.min(352, Math.max(240, width - 32));
-    const previewHeight = 210;
+    const previewWidth = Math.min(304, Math.max(240, width - 32));
+    const previewHeight = 330;
     const left = Math.min(Math.max(point.x + 18, 16), Math.max(16, width - previewWidth - 16));
     const top = Math.min(Math.max(point.y + 24, 16), Math.max(16, height - previewHeight - 16));
     this.previewPosition.set({ left, top });
@@ -222,30 +240,59 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
 
   private markerIcon(group: MarkerGroup): import('leaflet').DivIcon {
     const L = this.leaflet!;
-    const item = group.items[0];
     const selected = this.isSelected(group);
     const hovered = this.isHovered(group);
     const className = `listings-map__price-marker${selected ? ' listings-map__price-marker--selected' : ''}${hovered ? ' listings-map__price-marker--hovered' : ''}`;
-    const count = group.items.length > 1 ? `<span class="listings-map__price-count">${group.items.length}</span>` : '';
     return L.divIcon({
       className: '',
-      html: `<span class="${className}">${this.escapeHtml(item.price)}${count}</span>`,
+      html: `<span class="${className}" aria-label="Property marker"><span class="material-symbols-outlined">push_pin</span></span>`,
       iconSize: undefined,
       iconAnchor: [0, 18]
     });
   }
 
   private groupItems(): MarkerGroup[] {
-    const grouped = new Map<string, MarkerGroup>();
+    const groups: MarkerGroup[] = [];
+    const coordinateCounts = new Map<string, number>();
+    const coordinateIndexes = new Map<string, number>();
+
     for (const item of this.items()) {
       const coordinates = this.itemCoordinates(item);
       if (!coordinates) continue;
       const key = coordinateKey(coordinates);
-      const group = grouped.get(key) ?? { key, coordinates, items: [] };
-      group.items.push(item);
-      grouped.set(key, group);
+      coordinateCounts.set(key, (coordinateCounts.get(key) ?? 0) + 1);
     }
-    return [...grouped.values()];
+
+    for (const item of this.items()) {
+      const coordinates = this.itemCoordinates(item);
+      if (!coordinates) continue;
+      const key = coordinateKey(coordinates);
+      const count = coordinateCounts.get(key) ?? 1;
+      const index = coordinateIndexes.get(key) ?? 0;
+      coordinateIndexes.set(key, index + 1);
+
+      const displayCoordinates = count > 1
+        ? this.spreadDuplicateCoordinate(coordinates, index, count)
+        : coordinates;
+
+      groups.push({ key: `${key}:${item.id}`, coordinates: displayCoordinates, items: [item] });
+    }
+    return groups;
+  }
+
+  private spreadDuplicateCoordinate(
+    coordinates: PropertyCoordinates,
+    index: number,
+    count: number
+  ): PropertyCoordinates {
+    const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
+    const radius = 0.00028;
+    const longitudeScale = Math.max(Math.cos(coordinates.latitude * Math.PI / 180), 0.25);
+
+    return {
+      latitude: coordinates.latitude + Math.cos(angle) * radius,
+      longitude: coordinates.longitude + (Math.sin(angle) * radius) / longitudeScale
+    };
   }
 
   private selectCurrentGroupItem(): void {
@@ -261,7 +308,4 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
     return group.items.some(item => item.id === this.selectedId());
   }
 
-  private escapeHtml(value: string): string {
-    return value.replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character] ?? character);
-  }
 }

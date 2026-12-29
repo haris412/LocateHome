@@ -15,6 +15,7 @@ import { FilterValues } from '../../../core/models/listing-config.models';
 import { environment } from '../../../../environments/environment';
 import { resolvePropertyImageUrlForDisplay } from '../utils/property-image-url.util';
 import { validPropertyCoordinates } from '../utils/coordinates.util';
+import { formatListingPrice } from '../utils/format-listing-price.util';
 
 export interface PropertyListMatch {
   propertyId: string;
@@ -288,7 +289,7 @@ export class ListingsService {
       id: property._id,
       title: property.listingTitle,
       address: property.fullAddress,
-      price: this.formatPrice(property.price, property.purpose),
+      price: formatListingPrice(property.price, property.purpose),
       imageUrl: resolvePropertyImageUrlForDisplay(thumbnail?.url ?? ''),
       beds: (isShared ? property.sharedDetails?.totalBedrooms : property.numBedrooms) ?? null,
       baths: (isShared ? property.sharedDetails?.totalBathrooms : property.numBathrooms) ?? null,
@@ -300,11 +301,4 @@ export class ListingsService {
     };
   }
 
-  private formatPrice(price: number, purpose: ListingPurpose): string {
-    const formatted = new Intl.NumberFormat('en-US', {
-      maximumFractionDigits: 0
-    }).format(price);
-
-    return purpose === 'For Rent' ? `${formatted} / mo` : formatted;
-  }
 }

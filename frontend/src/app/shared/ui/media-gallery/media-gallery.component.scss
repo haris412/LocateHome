@@ -115,6 +115,11 @@
     font-size: var(--font-size-body-sm);
     font-weight: var(--font-weight-semibold);
   }
+
+  &__nav,
+  &__count {
+    display: none;
+  }
 }
 
 :host-context(.listing-detail-shell) {
@@ -134,6 +139,79 @@
       bottom: 0.75rem;
       padding: 0.35rem 0.7rem;
       font-size: var(--font-size-caption);
+    }
+  }
+}
+
+@media (max-width: 991.98px) {
+  :host-context(.listing-detail-shell) {
+    .media-gallery {
+      display: block;
+      outline: none;
+
+      &:focus-visible {
+        outline: 2px solid color-mix(in srgb, var(--primary) 45%, transparent);
+        outline-offset: 3px;
+      }
+
+      &__secondary {
+        display: none;
+      }
+
+      &__tile--primary {
+        height: auto;
+        aspect-ratio: 16 / 10;
+        min-height: 13rem;
+        max-height: 25rem;
+      }
+
+      &__nav {
+        position: absolute;
+        top: 50%;
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border: 1px solid var(--surface-white-25);
+        border-radius: 50%;
+        background: rgba(0, 0, 0, .48);
+        color: var(--surface);
+        transform: translateY(-50%);
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible { background: rgba(0, 0, 0, .68); }
+
+        .mat-icon {
+          width: 1.35rem;
+          height: 1.35rem;
+          font-size: 1.35rem;
+        }
+
+        &--previous { left: .75rem; }
+        &--next { right: .75rem; }
+      }
+
+      &__count {
+        position: absolute;
+        right: .75rem;
+        bottom: .75rem;
+        z-index: 3;
+        display: inline-flex;
+        min-height: 1.75rem;
+        align-items: center;
+        padding: .2rem .6rem;
+        border: 1px solid var(--surface-white-25);
+        border-radius: var(--radius-pill);
+        background: rgba(0, 0, 0, .48);
+        color: var(--surface);
+        font-size: var(--font-size-caption);
+        font-weight: var(--font-weight-semibold);
+        line-height: 1;
+      }
     }
   }
 }
