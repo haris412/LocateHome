@@ -92,3 +92,9 @@
     }
   }
 }
+
+@media (max-width: 599.98px) {
+  .listings-results-header__view-toggle {
+    display: none;
+  }
+}

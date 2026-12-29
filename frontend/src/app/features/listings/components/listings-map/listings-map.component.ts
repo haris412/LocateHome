@@ -19,6 +19,11 @@ interface PreviewPosition {
   top: number;
 }
 
+export interface MapViewport {
+  center: [number, number];
+  zoom: number;
+}
+
 @Component({
   selector: 'app-listings-map',
   standalone: true,
@@ -31,12 +36,14 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
   readonly items = input.required<readonly ListingItem[]>();
   readonly hoveredId = input<string | null>(null);
   readonly selectedId = input<string | null>(null);
+  readonly initialViewport = input<MapViewport | null>(null);
 
   readonly markerHovered = output<string>();
   readonly markerLeft = output<string>();
   readonly markerSelected = output<string>();
   readonly navigateToProperty = output<string>();
   readonly selectionCleared = output<void>();
+  readonly viewportChanged = output<MapViewport>();
 
   readonly mapReady = signal(false);
   readonly mapError = signal(false);
@@ -70,14 +77,19 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
         const group = this.activeGroup();
         if (group) this.positionPreview(group);
       });
+      this.map.on('moveend zoomend', () => this.emitViewport());
       L.tileLayer(environment.map.tileUrl, {
         attribution: environment.map.tileAttribution,
         maxZoom: environment.map.maxZoom
       }).addTo(this.map);
-      this.map.setView(environment.map.initialCenter, environment.map.initialZoom);
+      const initialViewport = this.initialViewport();
+      this.map.setView(
+        initialViewport?.center ?? environment.map.initialCenter,
+        initialViewport?.zoom ?? environment.map.initialZoom
+      );
       this.mapReady.set(true);
       this.reconcileMarkers();
-      this.positionForCurrentPage();
+      if (!initialViewport) this.positionForCurrentPage();
       requestAnimationFrame(() => this.map?.invalidateSize());
     } catch {
       this.mapError.set(true);
@@ -200,6 +212,12 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
     const left = Math.min(Math.max(point.x + 18, 16), Math.max(16, width - previewWidth - 16));
     const top = Math.min(Math.max(point.y + 24, 16), Math.max(16, height - previewHeight - 16));
     this.previewPosition.set({ left, top });
+  }
+
+  private emitViewport(): void {
+    if (!this.map) return;
+    const center = this.map.getCenter();
+    this.viewportChanged.emit({ center: [center.lat, center.lng], zoom: this.map.getZoom() });
   }
 
   private markerIcon(group: MarkerGroup): import('leaflet').DivIcon {

@@ -72,11 +72,21 @@
         [items]="listings()"
         [hoveredId]="hoveredPropertyId()"
         [selectedId]="selectedPropertyId()"
+        [initialViewport]="mapViewport()"
         (markerHovered)="onMarkerHovered($event)"
         (markerLeft)="onMarkerLeft($event)"
         (markerSelected)="onMarkerSelected($event)"
         (selectionCleared)="selectedPropertyId.set(null)"
+        (viewportChanged)="mapViewport.set($event)"
         (navigateToProperty)="openListingDetail($event)" />
+    }
+  </div>
+
+  <div class="listings-page__mobile-view-toggle" role="group" aria-label="Listings map view">
+    @if (selectedView() === 'map') {
+      <button type="button" (click)="onViewChanged('grid')">Show listings</button>
+    } @else {
+      <button type="button" (click)="onViewChanged('map')">Show map</button>
     }
   </div>
 </section>

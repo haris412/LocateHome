@@ -35,6 +35,10 @@
     position: sticky;
     top: 1rem;
   }
+
+  &__mobile-view-toggle {
+    display: none;
+  }
 }
 
 /* Map mode gets room for both usable cards and the map. Grid mode keeps the
@@ -62,8 +66,44 @@
   }
 }
 
-@media (max-width: 767.98px) {
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .listings-page--map .listings-page__results-shell--map {
+    display: block;
+  }
+
+  .listings-page--map .listings-page__cards-column {
+    display: none;
+  }
+
+  .listings-page--map .listings-page__results-shell--map app-listings-map {
+    position: relative;
+    top: auto;
+  }
+}
+
+@media (max-width: 599.98px) {
   .listings-page__results-shell--map { display: block; }
   .listings-page__results-shell--map .listings-page__cards-column { display: none; }
   .listings-page__results-shell--map app-listings-map { position: relative; top: auto; }
+
+  .listings-page__mobile-view-toggle {
+    position: fixed;
+    right: calc(4.75rem + env(safe-area-inset-right));
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 1200;
+    display: block;
+  }
+
+  .listings-page__mobile-view-toggle button {
+    min-height: 2.75rem;
+    padding: .7rem 1rem;
+    border: 1px solid var(--primary);
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-contrast);
+    box-shadow: 0 5px 16px rgba(18, 64, 118, .25);
+    font: inherit;
+    font-size: .8125rem;
+    font-weight: var(--font-weight-semibold);
+  }
 }

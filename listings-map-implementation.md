@@ -98,8 +98,18 @@ filtered total, and preserves the existing response shape.
 - Desktop Map mode uses a two-column cards/map split with a sticky map.
 - Mobile Map mode hides the card column and uses the available content area;
   the existing header toggle returns to Grid mode.
+- Portrait tablet widths use mutually exclusive Listings/Map views. Landscape
+  tablet split mode uses one card per row from 1024–1279px; wider desktop keeps
+  at most two cards per row.
+- Narrow screens show a thumb-reachable floating Show map/Show listings control
+  with safe-area spacing. Map previews become bottom-aligned compact previews
+  above that control, while desktop previews remain marker-relative.
 - Existing toolbar, filters, sorting, pagination, favorites, and navigation are
   unchanged outside the map view.
+
+View-only toggles do not navigate or issue another listings request. The parent
+retains the current Leaflet center/zoom and restores the previous listing scroll
+position when returning to Listings view.
 
 ## Layout and marker correction pass
 

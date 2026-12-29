@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { BehaviorSubject, combineLatest, forkJoin, of } from 'rxjs';
@@ -24,7 +25,7 @@ import { PropertyFiltersComponent } from '../../../../shared/ui/property-filters
 import { ListingSortField, ListingsResult, ListingsService, PropertySearch } from '../../services/listings.service';
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination.component';
 import { ListingsCarouselSectionComponent } from '../../../../shared/ui/listings-carousel-section/listings-carousel-section.component';
-import { ListingsMapComponent } from '../../components/listings-map/listings-map.component';
+import { ListingsMapComponent, MapViewport } from '../../components/listings-map/listings-map.component';
 
 const PAGE_SIZE = 20;
 
@@ -76,6 +77,7 @@ export class ListingsPageComponent {
   private readonly router = inject(Router);
   private readonly listingsService = inject(ListingsService);
   private readonly catalog = inject(FiltersCatalogService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   /** Emits to re-run the current search (used by "Retry"). */
   private readonly reload$ = new BehaviorSubject<void>(undefined);
@@ -100,8 +102,10 @@ export class ListingsPageComponent {
 
   readonly sortOptions: readonly SortOption[] = SORT_CHOICES;
   readonly selectedView = signal<'grid' | 'map'>('grid');
+  readonly mapViewport = signal<MapViewport | null>(null);
   readonly hoveredPropertyId = signal<string | null>(null);
   readonly selectedPropertyId = signal<string | null>(null);
+  private listingsScrollY = 0;
 
   readonly selectedCityLabel = computed(() => this.search().locationName || 'All locations');
 
@@ -230,13 +234,13 @@ export class ListingsPageComponent {
   }
 
   onViewChanged(view: 'grid' | 'map'): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.listingsScrollY = window.scrollY;
+    }
     this.selectedView.set(view);
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { view },
-      queryParamsHandling: 'merge',
-      replaceUrl: true
-    });
+    if (view === 'grid' && isPlatformBrowser(this.platformId)) {
+      requestAnimationFrame(() => window.scrollTo({ top: this.listingsScrollY, behavior: 'auto' }));
+    }
   }
 
   onCardHovered(id: string): void { this.hoveredPropertyId.set(id); }
