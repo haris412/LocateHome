@@ -1,0 +1,72 @@
+:host { display: block; min-width: 0; }
+
+.listings-map {
+  position: relative;
+  min-height: 34rem;
+  height: clamp(34rem, calc(100dvh - 12rem), 52rem);
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface-muted);
+
+  &__canvas { position: absolute; inset: 0; z-index: 0; }
+  &__state {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    left: auto;
+    z-index: 500;
+    max-width: 22rem;
+    padding: .75rem 1rem;
+    border: 1px solid var(--border-soft);
+    border-radius: .75rem;
+    background: var(--surface-frost);
+    color: var(--font-secondary);
+    font-size: .875rem;
+  }
+  &__price-marker {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .45rem .65rem;
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--font-main);
+    box-shadow: 0 3px 10px rgba(18, 24, 33, .18);
+    font-size: .75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+    &--hovered { border-color: var(--primary); }
+    &--selected { border-color: var(--primary); background: var(--primary); color: var(--surface); }
+  }
+  &__price-count { font-size: .6875rem; opacity: .75; }
+  &__preview {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 600;
+    display: flex;
+    width: min(22rem, calc(100% - 2rem));
+    overflow: hidden;
+    border: 1px solid var(--border-soft);
+    border-radius: .8rem;
+    background: var(--surface);
+    box-shadow: 0 12px 30px rgba(18, 24, 33, .22);
+  }
+  &__preview > img { width: 7rem; height: 7rem; object-fit: cover; flex: 0 0 7rem; }
+  &__preview-body { min-width: 0; padding: .75rem; }
+  &__preview-price { color: var(--primary); font-weight: 700; }
+  &__preview h3 { margin: .15rem 1.25rem .15rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
+  &__preview p { margin: 0 0 .25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--font-secondary); font-size: .75rem; }
+  &__preview small { color: var(--font-secondary); font-size: .7rem; }
+  &__preview-close { position: absolute; top: .2rem; right: .35rem; border: 0; background: transparent; color: var(--font-secondary); font-size: 1.25rem; line-height: 1; }
+  &__preview-link { display: block; margin-top: .45rem; border: 0; background: transparent; color: var(--primary); font-size: .75rem; font-weight: 700; padding: 0; }
+  &__group-controls { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .4rem; color: var(--font-secondary); font-size: .7rem; }
+  &__group-controls button { width: 1.75rem; height: 1.75rem; border: 1px solid var(--border-soft); border-radius: 50%; background: var(--surface); color: var(--font-main); }
+}
+
+@media (max-width: 767.98px) {
+  .listings-map { min-height: calc(100dvh - 12rem); height: calc(100dvh - 12rem); border-radius: .75rem; }
+}

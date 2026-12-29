@@ -24,6 +24,7 @@ import { PropertyFiltersComponent } from '../../../../shared/ui/property-filters
 import { ListingSortField, ListingsResult, ListingsService, PropertySearch } from '../../services/listings.service';
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination.component';
 import { ListingsCarouselSectionComponent } from '../../../../shared/ui/listings-carousel-section/listings-carousel-section.component';
+import { ListingsMapComponent } from '../../components/listings-map/listings-map.component';
 
 const PAGE_SIZE = 20;
 
@@ -63,7 +64,8 @@ const EMPTY_RESULT: ListingsResult = { items: [], page: 1, totalPages: 0, total:
     ListingsGridComponent,
     PropertyFiltersComponent,
     PaginationComponent,
-    ListingsCarouselSectionComponent
+    ListingsCarouselSectionComponent,
+    ListingsMapComponent
   ],
   templateUrl: './listings-page.component.html',
   styleUrl: './listings-page.component.scss',
@@ -97,7 +99,9 @@ export class ListingsPageComponent {
   readonly catalogError = this.catalog.hasError;
 
   readonly sortOptions: readonly SortOption[] = SORT_CHOICES;
-  readonly selectedView = signal<'grid' | 'list'>('grid');
+  readonly selectedView = signal<'grid' | 'map'>('grid');
+  readonly hoveredPropertyId = signal<string | null>(null);
+  readonly selectedPropertyId = signal<string | null>(null);
 
   readonly selectedCityLabel = computed(() => this.search().locationName || 'All locations');
 
@@ -170,6 +174,10 @@ export class ListingsPageComponent {
         const pageCount = Math.max(1, listings.totalPages || Math.ceil(listings.total / PAGE_SIZE));
 
         this.listings.set(listings.items);
+        if (this.selectedPropertyId() && !listings.items.some(item => item.id === this.selectedPropertyId())) {
+          this.selectedPropertyId.set(null);
+          this.hoveredPropertyId.set(null);
+        }
         this.hotCarousel.set(carousel);
         this.totalResults.set(listings.total);
         this.pageCount.set(pageCount);
@@ -221,6 +229,29 @@ export class ListingsPageComponent {
     );
   }
 
+  onViewChanged(view: 'grid' | 'map'): void {
+    this.selectedView.set(view);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { view },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
+
+  onCardHovered(id: string): void { this.hoveredPropertyId.set(id); }
+  onCardLeft(id: string): void {
+    if (this.hoveredPropertyId() === id) this.hoveredPropertyId.set(null);
+  }
+  onMarkerHovered(id: string): void { this.hoveredPropertyId.set(id); }
+  onMarkerLeft(id: string): void {
+    if (this.hoveredPropertyId() === id) this.hoveredPropertyId.set(null);
+  }
+  onMarkerSelected(id: string): void {
+    this.selectedPropertyId.set(id);
+    this.hoveredPropertyId.set(id);
+  }
+
   // ── URL → state → API ────────────────────────────────────────────────────
 
   private loadFromParams(params: ParamMap) {
@@ -230,6 +261,7 @@ export class ListingsPageComponent {
     const isHot = params.get('isHot') === 'true';
 
     this.search.set(search);
+    this.selectedView.set(params.get('view') === 'map' ? 'map' : 'grid');
     this.selectedSort.set(sort.id);
     this.page.set(page);
     this.isHotBrowse.set(isHot);
@@ -318,7 +350,8 @@ export class ListingsPageComponent {
       sortBy: sort.sortBy,
       sortOrder: sort.sortOrder,
       page: options.page ?? 1,
-      isHot: this.isHotBrowse() ? 'true' : null
+      isHot: this.isHotBrowse() ? 'true' : null,
+      view: this.selectedView() === 'map' ? 'map' : null
     };
 
     this.router.navigate([], {

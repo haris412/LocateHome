@@ -1,0 +1,37 @@
+<div class="listings-map" role="region" aria-label="Property map">
+  <div class="listings-map__canvas"></div>
+
+  @if (mapError()) {
+    <div class="listings-map__state" role="status">
+      Map is temporarily unavailable. Your property results remain available in Grid view.
+    </div>
+  } @else if (!mapReady()) {
+    <div class="listings-map__state" role="status">Loading map…</div>
+  } @else if (!validMarkerCount()) {
+    <div class="listings-map__state" role="status">No properties on this page have valid map coordinates.</div>
+  } @else if (validMarkerCount() < items().length) {
+    <div class="listings-map__state listings-map__state--count" role="status">{{ coordinateSummary() }}</div>
+  }
+
+  @if (activeGroup(); as group) {
+    @let item = group.items[selectedGroupIndex()];
+    <article class="listings-map__preview" tabindex="0" aria-label="Selected property preview">
+      <button type="button" class="listings-map__preview-close" aria-label="Close property preview" (click)="closePreview()">×</button>
+      <img [src]="item.imageUrl" [alt]="item.title" />
+      <div class="listings-map__preview-body">
+        <div class="listings-map__preview-price">{{ item.price }}</div>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.address }}</p>
+        <small>{{ item.beds ?? '—' }} beds · {{ item.baths ?? '—' }} baths · {{ item.area }}</small>
+        <button type="button" class="listings-map__preview-link" (click)="navigateToProperty.emit(item.id)">View property</button>
+        @if (group.items.length > 1) {
+          <div class="listings-map__group-controls">
+            <button type="button" (click)="selectPrevious()" aria-label="Previous property">‹</button>
+            <span>{{ selectedGroupIndex() + 1 }} of {{ group.items.length }}</span>
+            <button type="button" (click)="selectNext()" aria-label="Next property">›</button>
+          </div>
+        }
+      </div>
+    </article>
+  }
+</div>

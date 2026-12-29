@@ -3,7 +3,7 @@ import { SortOption } from '../../../../core/models/filter.models';
 import { SortDropdownComponent } from '../../../../shared/ui/sort-dropdown/sort-dropdown.component';
 import { MatIconModule } from '@angular/material/icon';
 
-export type ListingsViewMode = 'grid' | 'list';
+export type ListingsViewMode = 'grid' | 'map';
 
 @Component({
   selector: 'app-listings-results-header',

@@ -7,8 +7,11 @@
     <app-listing-card
       [item]="item"
       [variant]="viewMode() === 'list' ? 'compact' : 'default'"
+      [highlighted]="highlightedId() === item.id"
       (cardClicked)="onCardClicked($event)"
       (favoriteToggled)="onFavoriteToggled($event)"
+      (cardHovered)="onCardHovered($event)"
+      (cardLeft)="onCardLeft($event)"
     />
   }
 </div>

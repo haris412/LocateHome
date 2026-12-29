@@ -17,4 +17,62 @@
   &__pagination {
     width: 100%;
   }
+
+  &__results-shell {
+    display: block;
+
+    &--map {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(22rem, 1fr);
+      align-items: start;
+      gap: 1.25rem;
+    }
+  }
+
+  &__cards-column { min-width: 0; }
+
+  &__results-shell--map app-listings-map {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+/* Map mode gets room for both usable cards and the map. Grid mode keeps the
+   existing content width and four-column rules unchanged. */
+.listings-page--map {
+  width: min(100%, 1600px);
+  padding-inline: clamp(1.5rem, 2.2vw, 2rem);
+  padding-block: 1rem;
+
+  .listings-page__results-shell--map {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(1rem, 1.6vw, 1.5rem);
+  }
+
+  .listings-page__cards-column {
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  .listings-page__cards-column .listings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 40rem) {
+  .listings-page--map .listings-page__cards-column .listings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1100px) {
+  .listings-page__results-shell--map {
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .listings-page__results-shell--map { display: block; }
+  .listings-page__results-shell--map .listings-page__cards-column { display: none; }
+  .listings-page__results-shell--map app-listings-map { position: relative; top: auto; }
 }

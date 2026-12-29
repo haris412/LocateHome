@@ -13,6 +13,7 @@ import { ListingCardComponent } from '../../../../shared/ui/listing-card/listing
 export class ListingsGridComponent {
   readonly items = input.required<readonly ListingItem[]>();
   readonly viewMode = input<'grid' | 'list'>('grid');
+  readonly highlightedId = input<string | null>(null);
   readonly visibleItems = computed(() =>
     this.items().filter(item =>
       Boolean(item.id?.trim()) &&
@@ -23,6 +24,8 @@ export class ListingsGridComponent {
 
   @Output() readonly cardClicked = new EventEmitter<string>();
   @Output() readonly favoriteToggled = new EventEmitter<string>();
+  @Output() readonly cardHovered = new EventEmitter<string>();
+  @Output() readonly cardLeft = new EventEmitter<string>();
 
   onCardClicked(id: string): void {
     console.log('grid forwarding', id);
@@ -32,4 +35,7 @@ export class ListingsGridComponent {
   onFavoriteToggled(id: string): void {
     this.favoriteToggled.emit(id);
   }
+
+  onCardHovered(id: string): void { this.cardHovered.emit(id); }
+  onCardLeft(id: string): void { this.cardLeft.emit(id); }
 }

@@ -1,4 +1,4 @@
-<section class="listings-page">
+<section class="listings-page" [class.listings-page--map]="selectedView() === 'map'">
   <app-property-filters [search]="search()"
                         (searchChange)="onSearchChange($event)" />
 
@@ -34,29 +34,48 @@
                                [sortOptions]="sortOptions"
                                [selectedView]="selectedView()"
                                (sortChanged)="updateSort($event)"
-                               (viewChanged)="selectedView.set($event)" />
+                               (viewChanged)="onViewChanged($event)" />
 
   <app-listings-active-filters [chips]="filterChips()"
                                (removed)="removeFilterChip($event)"
                                (clearedAll)="clearAllFilters()" />
 
-  <app-listings-grid [items]="listings()"
-                     [viewMode]="selectedView()"
-                     (cardClicked)="openListingDetail($event)"
-                     (favoriteToggled)="onFavoriteToggled($event)" />
+  <div class="listings-page__results-shell" [class.listings-page__results-shell--map]="selectedView() === 'map'">
+    <div class="listings-page__cards-column">
+      <app-listings-grid [items]="listings()"
+                         viewMode="grid"
+                         [highlightedId]="hoveredPropertyId()"
+                         (cardClicked)="openListingDetail($event)"
+                         (favoriteToggled)="onFavoriteToggled($event)"
+                         (cardHovered)="onCardHovered($event)"
+                         (cardLeft)="onCardLeft($event)" />
 
-  @if (totalResults() > 0) {
-  <div class="listings-page__pagination">
-    <app-pagination
-      [page]="page()"
-      [pageCount]="pageCount()"
-      [total]="totalResults()"
-      [pageSize]="pageSize"
-      resultLabel="properties"
-      resultLabelSingular="property"
-      [showResultRange]="true"
-      (pageChange)="onPageChange($event)"
-      ariaLabel="Listings pagination" />
+      @if (totalResults() > 0) {
+      <div class="listings-page__pagination">
+        <app-pagination
+          [page]="page()"
+          [pageCount]="pageCount()"
+          [total]="totalResults()"
+          [pageSize]="pageSize"
+          resultLabel="properties"
+          resultLabelSingular="property"
+          [showResultRange]="true"
+          (pageChange)="onPageChange($event)"
+          ariaLabel="Listings pagination" />
+      </div>
+      }
+    </div>
+
+    @if (selectedView() === 'map') {
+      <app-listings-map
+        [items]="listings()"
+        [hoveredId]="hoveredPropertyId()"
+        [selectedId]="selectedPropertyId()"
+        (markerHovered)="onMarkerHovered($event)"
+        (markerLeft)="onMarkerLeft($event)"
+        (markerSelected)="onMarkerSelected($event)"
+        (selectionCleared)="selectedPropertyId.set(null)"
+        (navigateToProperty)="openListingDetail($event)" />
+    }
   </div>
-  }
 </section>

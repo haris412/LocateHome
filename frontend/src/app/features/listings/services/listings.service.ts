@@ -14,6 +14,7 @@ import {
 import { FilterValues } from '../../../core/models/listing-config.models';
 import { environment } from '../../../../environments/environment';
 import { resolvePropertyImageUrlForDisplay } from '../utils/property-image-url.util';
+import { validPropertyCoordinates } from '../utils/coordinates.util';
 
 export interface PropertyListMatch {
   propertyId: string;
@@ -281,6 +282,7 @@ export class ListingsService {
 
     // Shared listings keep bedroom/bathroom counts in sharedDetails.
     const isShared = property.propertyType === 'Shared';
+    const coordinates = validPropertyCoordinates(property.latitude, property.longitude);
 
     return {
       id: property._id,
@@ -293,7 +295,8 @@ export class ListingsService {
       area: `${property.areaSize} ${property.areaUnit}`,
       rent: property.purpose === 'For Rent',
       isFeatured: property.isFeatured === true,
-      isHot: property.isHot === true
+      isHot: property.isHot === true,
+      ...(coordinates ?? {})
     };
   }
 

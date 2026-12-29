@@ -63,6 +63,8 @@ export interface ListingsApiProperty {
   neighborhood?: string;
   fullAddress: string;
   mapLink?: string;
+  latitude?: number | null;
+  longitude?: number | null;
   contactName: string;
   contactEmail: string;
   contactPhoneNumber: string;
@@ -114,4 +116,6 @@ export interface ListingItem {
   rent?: boolean;
   isFeatured?: boolean;
   isHot?: boolean;
+  latitude?: number;
+  longitude?: number;
 }

@@ -17,11 +17,12 @@
       />
     </div>
 
-    <!-- <div class="listings-results-header__view-toggle" aria-label="Change results view">
+    <div class="listings-results-header__view-toggle" aria-label="Change results view">
       <button
         type="button"
         class="listings-results-header__view-btn"
         [class.listings-results-header__view-btn--active]="selectedView() === 'grid'"
+        [attr.aria-pressed]="selectedView() === 'grid'"
         (click)="viewChanged.emit('grid')"
         aria-label="Grid view"
       >
@@ -31,13 +32,14 @@
       <button
         type="button"
         class="listings-results-header__view-btn"
-        [class.listings-results-header__view-btn--active]="selectedView() === 'list'"
-        (click)="viewChanged.emit('list')"
-        aria-label="List view"
+        [class.listings-results-header__view-btn--active]="selectedView() === 'map'"
+        [attr.aria-pressed]="selectedView() === 'map'"
+        (click)="viewChanged.emit('map')"
+        aria-label="Map view"
       >
-        <mat-icon fontSet="material-symbols-outlined" inline>view_list</mat-icon>
+        <mat-icon fontSet="material-symbols-outlined" inline>map</mat-icon>
       </button>
-    </div> -->
+    </div>
   </div>
   }
 </div>

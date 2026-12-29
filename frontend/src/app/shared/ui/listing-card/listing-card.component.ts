@@ -31,6 +31,7 @@ declare const bootstrap: {
 export class ListingCardComponent implements AfterViewInit, OnDestroy {
   readonly item = input.required<ListingItem>();
   readonly variant = input<'default' | 'compact' | 'standalone'>('default');
+  readonly highlighted = input(false);
 
   @ViewChild('titleTooltip') private titleTooltip?: ElementRef<HTMLElement>;
   @ViewChild('addressTooltip') private addressTooltip?: ElementRef<HTMLElement>;
@@ -44,6 +45,8 @@ export class ListingCardComponent implements AfterViewInit, OnDestroy {
 
   @Output() readonly favoriteToggled = new EventEmitter<string>();
   @Output() readonly cardClicked = new EventEmitter<string>();
+  @Output() readonly cardHovered = new EventEmitter<string>();
+  @Output() readonly cardLeft = new EventEmitter<string>();
 
   onCardClick(): void {
     console.log('card clicked', this.item().id);
