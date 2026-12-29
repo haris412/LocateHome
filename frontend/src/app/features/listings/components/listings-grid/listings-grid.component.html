@@ -1,6 +1,7 @@
 <div
   class="listings-grid"
   [class.listings-grid--list]="viewMode() === 'list'"
+  [class.listings-grid--map-mode]="mapMode()"
   [class.listings-grid--compact]="viewMode() === 'grid' && visibleItems().length < 4"
 >
   @for (item of visibleItems(); track item.id) {

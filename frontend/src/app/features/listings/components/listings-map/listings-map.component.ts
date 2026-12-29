@@ -14,6 +14,11 @@ interface MarkerGroup {
   items: ListingItem[];
 }
 
+interface PreviewPosition {
+  left: number;
+  top: number;
+}
+
 @Component({
   selector: 'app-listings-map',
   standalone: true,
@@ -37,6 +42,7 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
   readonly mapError = signal(false);
   readonly selectedGroupIndex = signal(0);
   readonly activeGroup = signal<MarkerGroup | null>(null);
+  readonly previewPosition = signal<PreviewPosition>({ left: 16, top: 16 });
   readonly validMarkerCount = signal(0);
   readonly coordinateSummary = computed(() => {
     const total = this.items().length;
@@ -60,6 +66,10 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
       this.leaflet = await import('leaflet');
       const L = this.leaflet;
       this.map = L.map(this.mapElement, { minZoom: environment.map.minZoom, maxZoom: environment.map.maxZoom, zoomControl: true, attributionControl: true });
+      this.map.on('move zoom resize', () => {
+        const group = this.activeGroup();
+        if (group) this.positionPreview(group);
+      });
       L.tileLayer(environment.map.tileUrl, {
         attribution: environment.map.tileAttribution,
         maxZoom: environment.map.maxZoom
@@ -161,14 +171,35 @@ export class ListingsMapComponent implements OnChanges, OnDestroy {
       icon: this.markerIcon(group)
     }).addTo(this.map!);
 
-    marker.on('mouseover', () => this.markerHovered.emit(group.items[0].id));
+    marker.on('mouseover', () => {
+      this.showGroupPreview(group);
+      this.markerHovered.emit(group.items[0].id);
+    });
     marker.on('mouseout', () => this.markerLeft.emit(group.items[0].id));
     marker.on('click keypress', () => {
-      this.activeGroup.set(group);
-      this.selectedGroupIndex.set(0);
+      this.showGroupPreview(group);
       this.markerSelected.emit(group.items[0].id);
     });
     return marker;
+  }
+
+  private showGroupPreview(group: MarkerGroup): void {
+    const selectedIndex = group.items.findIndex(item => item.id === this.selectedId());
+    this.selectedGroupIndex.set(selectedIndex >= 0 ? selectedIndex : 0);
+    this.activeGroup.set(group);
+    this.positionPreview(group);
+  }
+
+  private positionPreview(group: MarkerGroup): void {
+    if (!this.map) return;
+    const point = this.map.latLngToContainerPoint([group.coordinates.latitude, group.coordinates.longitude]);
+    const width = this.mapElement?.clientWidth ?? 0;
+    const height = this.mapElement?.clientHeight ?? 0;
+    const previewWidth = Math.min(352, Math.max(240, width - 32));
+    const previewHeight = 210;
+    const left = Math.min(Math.max(point.x + 18, 16), Math.max(16, width - previewWidth - 16));
+    const top = Math.min(Math.max(point.y + 24, 16), Math.max(16, height - previewHeight - 16));
+    this.previewPosition.set({ left, top });
   }
 
   private markerIcon(group: MarkerGroup): import('leaflet').DivIcon {

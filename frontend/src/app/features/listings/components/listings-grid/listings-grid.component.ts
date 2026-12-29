@@ -13,6 +13,7 @@ import { ListingCardComponent } from '../../../../shared/ui/listing-card/listing
 export class ListingsGridComponent {
   readonly items = input.required<readonly ListingItem[]>();
   readonly viewMode = input<'grid' | 'list'>('grid');
+  readonly mapMode = input(false);
   readonly highlightedId = input<string | null>(null);
   readonly visibleItems = computed(() =>
     this.items().filter(item =>

@@ -44,8 +44,6 @@
   &__price-count { font-size: .6875rem; opacity: .75; }
   &__preview {
     position: absolute;
-    right: 1rem;
-    bottom: 1rem;
     z-index: 600;
     display: flex;
     width: min(22rem, calc(100% - 2rem));

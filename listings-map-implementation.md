@@ -138,6 +138,10 @@ too wide, it starts at the median coordinate with a bounded zoom instead of
 zooming out to surrounding countries; no marker is discarded. The known
 Lahore/Karachi coordinate mismatch remains documented and uncorrected.
 
+Map previews are positioned from the selected marker's Leaflet container point,
+clamped inside the map, and repositioned after map movement or resize. They no
+longer use a fixed bottom-corner position.
+
 Remaining release blockers are backend viewport-filter verification, tile
 provider policy/production configuration, and browser-level responsive and
 interaction validation with authorized live data.

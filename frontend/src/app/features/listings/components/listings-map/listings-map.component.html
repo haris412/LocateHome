@@ -15,7 +15,11 @@
 
   @if (activeGroup(); as group) {
     @let item = group.items[selectedGroupIndex()];
-    <article class="listings-map__preview" tabindex="0" aria-label="Selected property preview">
+    <article class="listings-map__preview"
+             tabindex="0"
+             aria-label="Selected property preview"
+             [style.left.px]="previewPosition().left"
+             [style.top.px]="previewPosition().top">
       <button type="button" class="listings-map__preview-close" aria-label="Close property preview" (click)="closePreview()">×</button>
       <img [src]="item.imageUrl" [alt]="item.title" />
       <div class="listings-map__preview-body">

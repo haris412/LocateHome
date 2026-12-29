@@ -60,3 +60,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* This rule intentionally comes after the ordinary viewport rules. Map mode
+   owns its card density and must never fall back to the four/three-column grid. */
+.listings-grid.listings-grid--map-mode {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container (max-width: 40rem) {
+  .listings-grid.listings-grid--map-mode {
+    grid-template-columns: 1fr;
+  }
+}
