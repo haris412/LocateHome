@@ -88,13 +88,18 @@
 
   .listings-page__mobile-view-toggle {
     position: fixed;
-    right: calc(4.75rem + env(safe-area-inset-right));
+    left: 50%;
     bottom: calc(1rem + env(safe-area-inset-bottom));
     z-index: 1200;
     display: block;
+    transform: translateX(-50%);
   }
 
   .listings-page__mobile-view-toggle button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
     min-height: 2.75rem;
     padding: .7rem 1rem;
     border: 1px solid var(--primary);
@@ -105,5 +110,12 @@
     font: inherit;
     font-size: .8125rem;
     font-weight: var(--font-weight-semibold);
+
+    .mat-icon {
+      width: 1.1rem;
+      height: 1.1rem;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
   }
 }

@@ -26,6 +26,7 @@ import { ListingSortField, ListingsResult, ListingsService, PropertySearch } fro
 import { PaginationComponent } from '../../../../shared/ui/pagination/pagination.component';
 import { ListingsCarouselSectionComponent } from '../../../../shared/ui/listings-carousel-section/listings-carousel-section.component';
 import { ListingsMapComponent, MapViewport } from '../../components/listings-map/listings-map.component';
+import { MatIconModule } from '@angular/material/icon';
 
 const PAGE_SIZE = 20;
 
@@ -66,7 +67,8 @@ const EMPTY_RESULT: ListingsResult = { items: [], page: 1, totalPages: 0, total:
     PropertyFiltersComponent,
     PaginationComponent,
     ListingsCarouselSectionComponent,
-    ListingsMapComponent
+    ListingsMapComponent,
+    MatIconModule
   ],
   templateUrl: './listings-page.component.html',
   styleUrl: './listings-page.component.scss',

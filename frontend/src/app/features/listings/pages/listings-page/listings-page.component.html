@@ -84,9 +84,15 @@
 
   <div class="listings-page__mobile-view-toggle" role="group" aria-label="Listings map view">
     @if (selectedView() === 'map') {
-      <button type="button" (click)="onViewChanged('grid')">Show listings</button>
+      <button type="button" (click)="onViewChanged('grid')" aria-label="Show listings">
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">view_list</mat-icon>
+        <span>Show listings</span>
+      </button>
     } @else {
-      <button type="button" (click)="onViewChanged('map')">Show map</button>
+      <button type="button" (click)="onViewChanged('map')" aria-label="Show map">
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">map</mat-icon>
+        <span>Show map</span>
+      </button>
     }
   </div>
 </section>
