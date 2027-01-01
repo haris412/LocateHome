@@ -262,8 +262,9 @@ export class ListingsService {
    * and empty values (null, undefined, '', NaN) left out.
    */
   private buildHttpParams(search: PropertySearch): HttpParams {
-    const { filters, isHot, ...base } = search;
-    const entries = Object.entries({ ...base, ...filters });
+    const { filters, isHot, userId, ...base } = search;
+    // The API filters by owner with `listedBy`; it ignores `userId`.
+    const entries = Object.entries({ ...base, listedBy: userId, ...filters });
 
     let httpParams = new HttpParams();
     for (const [key, value] of entries) {
